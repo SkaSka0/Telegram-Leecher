@@ -63,12 +63,6 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Area: `downlader/gdrive.py` (`build_service`)
 - Detail: sisa teks Colab. Ganti dengan petunjuk lokal (jalankan `gdrive_token.py`, lihat [011_GDRIVE.md](011_GDRIVE.md)). Sebaiknya dikerjakan bersamaan dengan FEAT-004.
 
-### BUG-005 · Pesan status dengan banyak link belum diuji
-- Status: perlu-uji
-- Prioritas: rendah
-- Area: `utility/task_manager.py` (`dump_task`, `src_text`), `utility/handler.py` (`SendLogs`)
-- Detail: teks dipotong di batas 4096 karakter Telegram. Uji dengan batch yang jumlah linknya cukup banyak untuk melewati batas itu.
-
 ### BUG-007 · Perintah kedua tidak membatalkan prompt perintah pertama
 - Status: direncanakan
 - Prioritas: rendah
@@ -150,3 +144,4 @@ _(Format: `ID · judul · hash commit`)_
 - TEST-001 · Uji `/lcupload` (7.8) · lolos 2026-11-27, tanpa perubahan kode
 - TEST-002 · Uji `/drupload` (7.9) · lolos 2026-11-27, tanpa perubahan kode
 - TEST-003 · Uji tombol Cancel (7.10) · lolos 2026-11-27, tanpa perubahan kode (diulang setelah BUG-001)
+- BUG-005 · Pesan status dengan banyak link · lolos uji 2026-11-27 (100 link terpecah jadi 2 pesan, tanpa perubahan kode). Catatan: baris Task Date ditambahkan setelah pemecahan tanpa cek panjang
