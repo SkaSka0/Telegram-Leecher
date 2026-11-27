@@ -27,6 +27,7 @@ Branch kerja: `lokal`
 | 7.8 | `/lcupload` | ✅ Lolos |
 | 7.9 | `/drupload` | ✅ Lolos |
 | 7.10 | Tombol Cancel | ✅ Lolos |
+| 7.11 | Batch: Regular, Compress, `/lcupload`, kegagalan (baseline BUG-001), 100 link | ✅ Lolos |
 
 Prosedur lengkap tiap uji ada di [005_TESTING.md](005_TESTING.md).
 

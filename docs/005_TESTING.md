@@ -100,3 +100,17 @@ Hasil yang benar: `folder asli utuh` (bukti patch 4.7 bekerja: `clip.mov` tidak 
 ### 7.10 Tombol Cancel ✅
 
 Mulai task dengan file yang lebih lambat (misalnya `big.bin` dengan batas split normal), tekan **Cancel ❌** di tengah proses. Hasil yang benar: pesan `#TASK_STOPPED` dengan `Reason » User Cancelled !` dan folder `BOT_WORK` terhapus. Setelah itu bot harus bisa menerima task baru.
+
+### 7.11 Batch (baseline sebelum batch-resilience) ✅
+
+Perilaku batch **sebelum** [plans/001_batch-resilience.md](plans/001_batch-resilience.md) dikerjakan. Fixture `a.txt` dan `b.txt` dari server lokal.
+
+| Uji | Input | Hasil |
+|---|---|---|
+| A | `a.txt`, `b.txt`, mode Regular | Dua file terkirim, `File Count` 2 |
+| B | Sama, mode Compress | Satu `a.txt.zip` berisi kedua file |
+| C | Sama, `/lcupload` Regular | Kedua file di `~/Downloads/Leecher`, `#LOCAL-MIRROR_COMPLETE` |
+| D | `a.txt`, `tidak-ada.txt`, `b.txt`, Regular | `#TASK_STOPPED` (`The resource was not found.`), tidak ada file terkirim, `BOT_WORK` terhapus. Ini perilaku BUG-001, bukan bug baru |
+| E | 100 link, Compress | Ringkasan sumber terpecah jadi 2 pesan, satu zip berisi 100 file |
+
+Setelah batch-resilience, uji D harus mengirim `a.txt` dan `b.txt` (matriks uji nomor 1 di rencana itu). Ulangi A sampai C dan E sebagai uji regresi.
