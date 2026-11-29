@@ -5,6 +5,7 @@ import os
 import math
 import psutil
 import logging
+from html import escape as html_escape
 from time import time
 from PIL import Image
 from os import path as ospath
@@ -54,6 +55,53 @@ def is_telegram(link):
 
 def is_torrent(link):
     return "magnet" in link or "torrent" in link
+
+
+UNSUPPORTED_DOMAINS = ("mega.nz", "terabox", "1024tera")
+
+
+def split_sources(lines, mode):
+    """Split user lines into valid sources and (line, reason) pairs that were skipped."""
+    valid, skipped = [], []
+    drive_ready = ospath.exists(Paths.access_token)
+    for raw in lines:
+        line = raw.strip()
+        if not line:
+            continue
+        if mode == "dir-leech":
+            if ospath.isabs(line) and ospath.exists(line):
+                valid.append(line)
+            else:
+                skipped.append((line, "path does not exist"))
+            continue
+        if any(d in line for d in UNSUPPORTED_DOMAINS):
+            skipped.append((line, "Mega and Terabox are not supported"))
+            continue
+        parsed = urlparse(line)
+        is_url = parsed.scheme in ("http", "https") and bool(parsed.netloc)
+        if not (is_url or line.startswith("magnet:?xt=urn:btih:")):
+            skipped.append((line, "not a link"))
+            continue
+        if is_google_drive(line) and not drive_ready:
+            skipped.append(
+                (line, "Google Drive is not set up (token.pickle not found)")
+            )
+            continue
+        valid.append(line)
+    return valid, skipped
+
+
+def skipped_notice(skipped, nothing_valid=False):
+    """Build the Telegram message that lists the skipped lines."""
+    text = f"<b>⚠️ Skipped {len(skipped)} line(s)</b>"
+    if nothing_valid:
+        text += "\n<i>No valid link is left, so no task was started. Send them again.</i>"
+    for line, reason in skipped[:15]:
+        short = line if len(line) <= 70 else line[:67] + "..."
+        text += f"\n\n<code>{html_escape(short)}</code>\n<i>{html_escape(reason)}</i>"
+    if len(skipped) > 15:
+        text += f"\n\n<i>...and {len(skipped) - 15} more</i>"
+    return text
 
 
 def getTime(seconds):

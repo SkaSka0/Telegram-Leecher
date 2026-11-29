@@ -10,7 +10,14 @@ from colab_leecher.utility.handler import cancelTask
 from .utility.variables import BOT, MSG, BotTimes, Paths
 from .utility.task_manager import taskScheduler, task_starter
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
-from .utility.helper import isLink, setThumbnail, message_deleter, send_settings
+from .utility.helper import (
+    isLink,
+    setThumbnail,
+    message_deleter,
+    send_settings,
+    split_sources,
+    skipped_notice,
+)
 from ._version import __version__, details, version_text
 
 owner_only = filters.user(OWNER)
@@ -120,11 +127,13 @@ async def handle_url(client, message):
     if src_request_msg:
         await src_request_msg.delete()
     if BOT.State.task_going == False and BOT.State.started:
-        temp_source = message.text.splitlines()
+        temp_source = [l.strip() for l in message.text.splitlines() if l.strip()]
 
         # Check for arguments in message
         for _ in range(3):
-            if temp_source[-1][0] == "[":
+            if not temp_source:
+                break
+            elif temp_source[-1][0] == "[":
                 BOT.Options.custom_name = temp_source[-1][1:-1]
                 temp_source.pop()
             elif temp_source[-1][0] == "{":
@@ -136,12 +145,12 @@ async def handle_url(client, message):
             else:
                 break
 
-        unsupported = ("mega.nz", "terabox", "1024tera")
-        if any(d in link for link in temp_source for d in unsupported):
+        temp_source, skipped = split_sources(temp_source, BOT.Mode.mode)
+        if skipped:
             await message.reply_text(
-                "<i>Mega and Terabox links are not supported in the local version.</i>",
-                quote=True,
+                skipped_notice(skipped, nothing_valid=not temp_source), quote=True
             )
+        if not temp_source:
             return
 
         BOT.SOURCE = temp_source
