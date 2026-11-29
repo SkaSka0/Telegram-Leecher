@@ -4,12 +4,41 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [008_V
 
 ## [Belum dirilis]
 
-Rencana, belum dikerjakan (lihat [plans/001_batch-resilience.md](plans/001_batch-resilience.md)). Akan menjadi **0.2.0** bila selesai:
+Rencana (lihat [007_ISSUES.md](007_ISSUES.md)): nama kustom per link (FEAT-008), akan menjadi **0.3.0**.
 
-- Unduhan YouTube tidak lagi gagal dengan `Requested format is not available`: pemilih format kini mencoba video MP4 + audio M4A, lalu video + audio terbaik, lalu berkas gabungan.
-- Satu link gagal atau tidak valid tidak lagi membatalkan seluruh batch; link bermasalah dilewati dan dilaporkan di akhir.
-- File parsial dari link yang gagal dibersihkan.
-- Nama kustom hanya diterapkan bila hasil unduhan satu file.
+## [0.2.0] - 2026-11-29
+
+Batch tahan-gagal: satu link yang bermasalah tidak lagi menghentikan seluruh task. Rencana dan keputusannya ada di [plans/001_batch-resilience.md](plans/001_batch-resilience.md).
+
+### Ditambahkan
+
+- Link yang gagal atau tidak valid dilewati dan sisanya tetap diproses. Task dibatalkan hanya bila semua link gagal, disk penuh, atau Anda menekan Cancel.
+- Laporan akhir: baris `⚠️ Failed » N link(s)` di pesan selesai, dan pesan terpisah berisi tiap link yang gagal beserta alasannya (dikirim ke dump dan chat bot).
+- Baris yang bukan link, link Mega/Terabox, dan link Google Drive (selama `token.pickle` belum ada) dilewati dengan satu pemberitahuan, tidak lagi menolak seluruh pesan.
+- File parsial dari link yang gagal (`.aria2`, `.part`, `.ytdl`, folder playlist setengah jadi) dibersihkan sebelum lanjut.
+- Kegagalan di thread yt-dlp kini terlihat sebagai kegagalan link. Playlist yang gagal sebagian tetap mengirim file yang berhasil.
+- Peringatan di laporan akhir bila nama kustom dilewati.
+- Modul `colab_leecher/utility/errors.py` (`LinkError`, `TaskAbort`) dan pelacak `LinkResults`.
+
+### Diubah
+
+- Nama kustom hanya diterapkan bila hasil unduhan tepat satu file. Bila lebih, nama dilewati, file tetap bernama asli, dan ada peringatan di laporan akhir (BUG-003).
+- Pemilih format yt-dlp memakai rantai cadangan: MP4 + M4A, lalu video + audio terbaik, lalu satu berkas gabungan.
+- Pesan error Google Drive memakai petunjuk lokal ([011_GDRIVE.md](011_GDRIVE.md)), bukan teks sel Colab (BUG-004).
+- Pencarian nama task mencoba link berurutan sampai ada nama, jadi link pertama yang mati tidak membuat nama task `UNKNOWN DOWNLOAD NAME`.
+
+### Diperbaiki
+
+- Satu link yang gagal tidak lagi membatalkan seluruh task dan menghapus file link yang sudah selesai (BUG-001).
+- Link ke pesan Telegram tanpa media tidak lagi membuat bot crash dengan `TypeError` (BUG-002).
+- Unduhan YouTube tidak lagi gagal dengan `Requested format is not available`.
+- Nama file yang terlalu panjang pada yt-dlp kini benar-benar memicu fallback ke nama berbasis ID (sebelumnya pemeriksaannya tidak pernah cocok).
+- Baris kosong di akhir pesan tidak lagi memicu `IndexError` saat membaca argumen.
+
+### Diketahui belum selesai
+
+- Nama kustom per link (FEAT-008): sampai itu ada, banyak link dengan satu nama kustom hanya menghasilkan peringatan.
+- Download Google Drive: kode ada, token belum dibuat (uji 7.5 ditunda).
 
 ## [0.1.2] - 2026-11-25
 
