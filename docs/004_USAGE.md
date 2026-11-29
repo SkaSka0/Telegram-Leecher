@@ -45,7 +45,7 @@ Aturan:
 - Nama harus **di dalam kurung siku**. Tanpa kurung, baris itu dianggap link lain.
 - Mode Regular: **sertakan ekstensi** (`[video-saya.mp4]`).
 - Mode Compress: tulis nama **tanpa** `.zip` (`[arsip-saya]`), karena `.zip` ditambahkan otomatis.
-- **Satu link per nama kustom.** Pada mode Regular, semua file hasil unduhan diganti ke nama yang sama sehingga saling menimpa. Untuk banyak link, jangan pakai nama kustom (kecuali mode Compress, di mana nama itu menjadi nama arsip).
+- **Hanya ada satu slot nama kustom per task.** Bila Anda menulis beberapa baris `[nama]`, hanya yang **paling atas** yang dipakai, dan nama itu diterapkan ke semua file hasil unduhan sehingga saling menimpa (BUG-003). Nama per link belum didukung (FEAT-008). Untuk banyak link, jangan pakai nama kustom (kecuali mode Compress, di mana nama itu menjadi nama arsip).
 
 ### Catatan `/setname`, `/zipaswd`, `/unzipaswd`
 

@@ -52,9 +52,11 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 
 ### BUG-003 · `applyCustomName` menimpa file bila hasil unduhan lebih dari satu
 - Status: direncanakan (ditangani BUG-001, langkah 10)
-- Prioritas: sedang
+- Prioritas: tinggi
 - Area: `utility/helper.py`
 - Detail: semua file diganti ke satu nama. Target: nama kustom hanya diterapkan bila hasilnya tepat satu file, selain itu dilewati dengan peringatan di laporan akhir. Aturan pemakaian saat ini ada di [004_USAGE.md](004_USAGE.md#nama-file-kustom-dan-password).
+- Teramati: 27 November 2026, `/ytupload` dengan 3 link dan satu `[nama.mp4]`. Ketiga unduhan selesai (log yt-dlp `finished`), tetapi hanya satu file terupload, karena `os.rename` menimpa file yang sudah ada tanpa peringatan. Terjadi di semua mode, bukan hanya `/ytupload`.
+- Catatan: pengguna memberi 3 nama (satu per link). `handle_url` hanya punya satu slot `BOT.Options.custom_name`, dan loop `for _ in range(3)` membaca baris dari bawah sehingga nama paling atas menimpa yang lain; lalu `applyCustomName` menerapkannya ke semua file. Kebutuhan sebenarnya (nama per link) dicatat sebagai FEAT-008.
 - Rencana: [plans/001_batch-resilience.md](plans/001_batch-resilience.md)
 
 ### BUG-004 · Pesan error Google Drive masih menyebut "Run the Google Drive Cell"
@@ -92,6 +94,13 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Prioritas: rendah
 - Area: `google_auth.py` → `gdrive_token.py`, `downlader/gdrive.py`
 - Detail: ditunda karena jarang dipakai dan butuh intervensi manual di browser. Langkah di [011_GDRIVE.md](011_GDRIVE.md); uji 7.5 di [005_TESTING.md](005_TESTING.md#75-google-drive-).
+
+### FEAT-008 · Nama kustom per link
+- Status: direncanakan
+- Prioritas: sedang
+- Area: `__main__.py` (`handle_url`), `utility/variables.py` (`BOT.Options`), `utility/helper.py` (`applyCustomName`, `get_Aria2c_Name`), `downlader/manager.py`
+- Detail: saat ini hanya ada satu `BOT.Options.custom_name`. Target: banyak baris `[nama]` dipasangkan dengan link menurut urutan (nama ke-N untuk link ke-N). Jumlah nama harus sama dengan jumlah link; bila tidak sama, pesan ditolak dengan penjelasan, bukan ditebak. Nama diterapkan per link tepat setelah link itu berhasil diunduh, memakai snapshot file per link dari rencana batch-resilience; link yang menghasilkan lebih dari satu file (playlist, folder Drive) tidak dinamai. Mode Compress tetap satu nama (nama arsip). Nama di pesan status juga per link. Batas tiga argumen pada `handle_url` perlu dilonggarkan agar nama tidak menghabiskan jatah password.
+- Prasyarat: batch-resilience selesai (butuh snapshot file per link). Rilis tersendiri (MINOR). Sebelum itu BUG-003 ditutup oleh langkah 10 batch-resilience (nama dilewati bila hasil lebih dari satu file).
 
 ### SEC-001 · `converters.py` memakai `shell=True` dengan input pengguna
 - Status: ide
