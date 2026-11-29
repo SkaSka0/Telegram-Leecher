@@ -46,18 +46,18 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Status: ide
 - Prioritas: rendah
 - Area: `downlader/ytdl.py`
-- Detail: saat ini template nama memakai `%(id)s`. Bisa diganti ke `%(title)s`, tetapi perlu diperhatikan nama yang terlalu panjang atau berisi karakter khusus. Perilaku sekarang tercatat di [004_USAGE.md](004_USAGE.md#sumber-yang-didukung).
+- Detail: saat ini template nama memakai `%(id)s`. Bisa diganti ke `%(title)s`, tetapi perlu diperhatikan nama yang terlalu panjang atau berisi karakter khusus. Perilaku sekarang tercatat di [README.md](README.md#sumber-yang-didukung).
 
 ### FEAT-002 · `/setname`, `/zipaswd`, `/unzipaswd` bertahan antar link
 - Status: ide
 - Prioritas: rendah
 - Area: `__main__.py` (`handle_url`)
-- Detail: `handle_url` mengosongkan ketiganya setiap kali link dikirim, sehingga perintah itu hanya berlaku bila dikirim setelah link. Perbaikan: biarkan pengaturan bertahan dan reset hanya setelah task selesai. Catatan pemakaian di [004_USAGE.md](004_USAGE.md#catatan-setname-zipaswd-unzipaswd).
+- Detail: `handle_url` mengosongkan ketiganya setiap kali link dikirim, sehingga perintah itu hanya berlaku bila dikirim setelah link. Perbaikan: biarkan pengaturan bertahan dan reset hanya setelah task selesai. Catatan pemakaian di [README.md](README.md#catatan-setname-zipaswd-unzipaswd).
 
 ### FEAT-003 · Layanan systemd untuk menjalankan bot otomatis
 - Status: ide
 - Prioritas: rendah
-- Detail: langkah sudah ditulis di [003_SETUP.md](003_SETUP.md#langkah-5-service-systemd-opsional), tinggal dipasang dan diuji.
+- Detail: langkah sudah ditulis di [README.md](README.md#menjalankan-sebagai-layanan-systemd), tinggal dipasang dan diuji.
 
 ### FEAT-004 · Token Google Drive dan uji 7.5
 - Status: ide
@@ -110,7 +110,7 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 ### FEAT-007 · Pindahkan konfigurasi dari `credentials.json` ke `.env`
 - Status: direncanakan
 - Prioritas: sedang
-- Area: `colab_leecher/__init__.py`, `requirements.txt`, `.gitignore`, `.env.example` (baru), `docs/003_SETUP.md`, `docs/002_DEPENDENCIES.md`
+- Area: `colab_leecher/__init__.py`, `requirements.txt`, `.gitignore`, `.env.example` (baru), `docs/README.md`
 - Detail: konfigurasi dibaca dari environment (`API_ID`, `API_HASH`, `BOT_TOKEN`, `USER_ID`, `DUMP_ID`) lewat `python-dotenv`. Loader mengubah `API_ID`, `USER_ID`, `DUMP_ID` menjadi `int`, memvalidasi awalan `-100` pada `DUMP_ID`, dan gagal dengan pesan jelas bila ada nilai kosong. `credentials.json` tetap diterima sebagai cadangan selama satu rilis lalu dihapus. Manfaat: TEST-004 tidak butuh `credentials.json` palsu, dan layanan systemd (FEAT-003) bisa memakai `EnvironmentFile=`. Bukan perbaikan keamanan, karena kedua format sama-sama berkas teks yang di-gitignore.
 - Catatan: `.env` ditambahkan ke `.gitignore`, `.env.example` berisi placeholder dan di-commit. `my_bot.session` tetap rahasia dan sudah di-gitignore. `_version.py` tidak boleh mengimpor apa pun dari paket, supaya `./run.sh --version` tetap jalan tanpa konfigurasi.
 - Prasyarat: TEST-001 sampai TEST-003 sudah selesai. Rilis tersendiri (MINOR), jangan digabung dengan batch resilience (0.2.0).
