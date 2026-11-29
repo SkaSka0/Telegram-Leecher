@@ -317,6 +317,15 @@ def failed_report(failed):
     return texts
 
 
+def warnings_report(warnings):
+    """Build one message that lists the notes collected during the task."""
+    text = f"<b>⚠️ Warnings » {len(warnings)}</b>"
+    for note in warnings[:3]:
+        note = note if len(note) <= 400 else note[:397] + "..."
+        text += f"\n\n<i>{html_escape(note)}</i>"
+    return text
+
+
 async def SendLogs(is_leech: bool):
     global Transfer, Messages
     final_text = f"<b>☘️ File Count:</b>  <code>{len(Transfer.sent_file)}</code>\n\n<b>📜 Logs:</b>\n"
@@ -402,13 +411,17 @@ async def SendLogs(is_leech: bool):
                 Err += f"\n\n<i>⚠️ If You are Unknown with this **ERROR**, Then Forward This Message in [Colab Leecher Discussion](https://t.me/Colab_Leecher_Discuss) Where [Xron Trix](https://t.me/XronTrix) may fix it</i>"
                 await MSG.status_msg.reply_text(text=Err)
 
+        report_texts = []
         if LinkResults.failed:
-            for text in failed_report(LinkResults.failed):
-                for target in (MSG.sent_msg, MSG.status_msg):
-                    try:
-                        await target.reply_text(text=text, parse_mode=ParseMode.HTML)
-                    except Exception as e:
-                        logging.error(f"Error sending the failed links report: {e}")
+            report_texts.extend(failed_report(LinkResults.failed))
+        if LinkResults.warnings:
+            report_texts.append(warnings_report(LinkResults.warnings))
+        for text in report_texts:
+            for target in (MSG.sent_msg, MSG.status_msg):
+                try:
+                    await target.reply_text(text=text, parse_mode=ParseMode.HTML)
+                except Exception as e:
+                    logging.error(f"Error sending the final report: {e}")
 
     BOT.State.started = False
     BOT.State.task_going = False

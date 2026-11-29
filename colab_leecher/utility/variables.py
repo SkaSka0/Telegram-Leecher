@@ -75,6 +75,7 @@ class TaskError:
 class LinkResults:
     ok = []  # links that finished
     failed = []  # (link, reason) pairs
+    warnings = []  # notes shown in the final report
 
 
 class BotTimes:

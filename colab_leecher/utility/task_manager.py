@@ -79,6 +79,7 @@ async def taskScheduler():
     Transfer.up_bytes = [0, 0]
     LinkResults.ok.clear()
     LinkResults.failed.clear()
+    LinkResults.warnings.clear()
     YTDL.error = ""
     Messages.download_name = ""
     Messages.task_msg = ""

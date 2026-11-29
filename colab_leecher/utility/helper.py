@@ -22,6 +22,7 @@ from colab_leecher.utility.variables import (
     BotTimes,
     Messages,
     Paths,
+    LinkResults,
 )
 
 
@@ -350,11 +351,20 @@ def isTimeOver():
 
 def applyCustomName():
     if len(BOT.Options.custom_name) != 0 and BOT.Mode.type not in ["zip", "undzip"]:
-        files = os.listdir(Paths.down_path)
-        for file_ in files:
-            current_name = ospath.join(Paths.down_path, file_)
-            new_name = ospath.join(Paths.down_path, BOT.Options.custom_name)
-            os.rename(current_name, new_name)
+        entries = os.listdir(Paths.down_path)
+        if not entries:
+            return
+        if len(entries) > 1:
+            LinkResults.warnings.append(
+                f"The custom name {BOT.Options.custom_name} was skipped: {len(entries)} files "
+                "were downloaded and a single name would overwrite them. The files keep "
+                "their original names. Send one link per task to use a custom name."
+            )
+            logging.warning("Custom name skipped: more than one downloaded file")
+            return
+        current_name = ospath.join(Paths.down_path, entries[0])
+        new_name = ospath.join(Paths.down_path, BOT.Options.custom_name)
+        os.rename(current_name, new_name)
 
 
 def speedETA(start, done, total):
