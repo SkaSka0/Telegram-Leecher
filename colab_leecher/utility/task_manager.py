@@ -27,7 +27,6 @@ from colab_leecher.utility.handler import (
     SendLogs,
     cancelTask,
 )
-from colab_leecher.utility.errors import LinkError, TaskAbort
 from colab_leecher.utility.variables import (
     BOT,
     MSG,
@@ -160,26 +159,21 @@ async def taskScheduler():
         reply_markup=keyboard(),
     )
 
-    try:
-        await calDownSize(BOT.SOURCE)
+    await calDownSize(BOT.SOURCE)
 
-        if not is_dir:
-            await get_d_name(BOT.SOURCE[0])
-        else:
-            Messages.download_name = ospath.basename(BOT.SOURCE[0])
+    if not is_dir:
+        await get_d_name(BOT.SOURCE)
+    else:
+        Messages.download_name = ospath.basename(BOT.SOURCE[0])
 
-        if is_zip:
-            zip_path = ospath.join(Paths.BASE_DOWN_PATH, Messages.download_name)
-            makedirs(zip_path, exist_ok=True)
-            Paths.down_path = zip_path
+    if is_zip:
+        zip_path = ospath.join(Paths.BASE_DOWN_PATH, Messages.download_name)
+        makedirs(zip_path, exist_ok=True)
+        Paths.down_path = zip_path
 
-        BotTimes.current_time = time()
+    BotTimes.current_time = time()
 
-        await Do_Leech(BOT.SOURCE, is_dir, BOT.Mode.ytdl, is_zip, is_unzip, is_dualzip)
-    except (LinkError, TaskAbort) as e:
-        # Temporary: removed once calDownSize and get_d_name isolate failures per link
-        await cancelTask(str(e))
-        return
+    await Do_Leech(BOT.SOURCE, is_dir, BOT.Mode.ytdl, is_zip, is_unzip, is_dualzip)
 
 
 async def Do_Leech(source, is_dir, is_ytdl, is_zip, is_unzip, is_dualzip):

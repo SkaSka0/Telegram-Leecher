@@ -117,7 +117,10 @@ def _all_failed_reason() -> str:
 
 async def downloadManager(source, is_ytdl: bool):
     BotTimes.task_start = datetime.now()
+    pre_failed = {l for l, _ in LinkResults.failed}
     for i, link in enumerate(source):
+        if link in pre_failed:
+            continue
         before = snapshot_files(Paths.down_path)
         try:
             await download_one(link, i + 1, is_ytdl)
@@ -140,52 +143,81 @@ async def downloadManager(source, is_ytdl: bool):
         await cancelTask(_all_failed_reason())
 
 
+def _drive_error_text(e: Exception) -> str:
+    text = str(e)
+    if "File not found" in text:
+        return "The file link you gave either does not exist or you do not have access to it."
+    if "Failed to retrieve" in text:
+        return "Authorization error with Google. Make sure token.pickle was generated."
+    return f"Error in G-API: {e}"
+
+
+async def _size_of(link: str) -> int:
+    """Return the download size of one link in bytes, or raise LinkError."""
+    if is_google_drive(link):
+        await build_service()
+        file_id = await getIDFromURL(link)
+        try:
+            meta = getFileMetadata(file_id)
+        except Exception as e:
+            raise LinkError(_drive_error_text(e)) from e
+        if meta.get("mimeType") == "application/vnd.google-apps.folder":
+            size = get_Gfolder_size(file_id)
+            if size < 0:
+                raise LinkError("Could not read the size of the Drive folder.")
+            return size
+        if "size" not in meta:
+            raise LinkError(
+                "This Drive item has no size (Google Docs, Sheets and similar files cannot be downloaded)."
+            )
+        return int(meta["size"])
+    if is_telegram(link):
+        media, _ = await media_Identifier(link)
+        return media.file_size
+    return 0
+
+
 async def calDownSize(sources):
-    global TRANSFER_INFO
     for link in natsorted(sources):
-        if is_google_drive(link):
-            await build_service()
-            id = await getIDFromURL(link)
-            try:
-                meta = getFileMetadata(id)
-            except Exception as e:
-                if "File not found" in str(e):
-                    err = "The file link you gave either doesn't exist or You don't have access to it!"
-                elif "Failed to retrieve" in str(e):
-                    err = "Authorization Error with Google ! Make Sure you generated token.pickle !"
-                else:
-                    err = f"Error in G-API: {e}"
-                logging.error(err)
-                await cancelTask(err)
-            else:
-                if meta.get("mimeType") == "application/vnd.google-apps.folder":
-                    Transfer.total_down_size += get_Gfolder_size(id)
-                else:
-                    Transfer.total_down_size += int(meta["size"])
-        elif is_telegram(link):
-            media, _ = await media_Identifier(link)
-            if media is not None:
-                size = media.file_size
-                Transfer.total_down_size += size
-            else:
-                logging.error("Couldn't Download Telegram Message")
-        else:
-            pass
+        if link in {l for l, _ in LinkResults.failed}:
+            continue
+        try:
+            Transfer.total_down_size += await _size_of(link)
+        except LinkError as e:
+            LinkResults.failed.append((link, e.reason))
+            logging.error(f"Skipped link (size lookup): {e.reason}")
+        except Exception as e:
+            logging.exception("Unexpected error during size lookup")
+            LinkResults.failed.append((link, f"Unexpected error: {e}"))
 
 
-async def get_d_name(link: str):
-    global Messages, Gdrive
+async def _name_of(link: str) -> str:
+    if is_google_drive(link):
+        file_id = await getIDFromURL(link)
+        return getFileMetadata(file_id)["name"]
+    if is_telegram(link):
+        media, message = await media_Identifier(link)
+        return media_Name(media, message)
+    if is_ytdl_link(link):
+        return await get_YT_Name(link)
+    return get_Aria2c_Name(link)
+
+
+async def get_d_name(sources):
+    """Set Messages.download_name from the first link that yields a name."""
     if len(BOT.Options.custom_name) != 0:
         Messages.download_name = BOT.Options.custom_name
         return
-    if is_google_drive(link):
-        id = await getIDFromURL(link)
-        meta = getFileMetadata(id)
-        Messages.download_name = meta["name"]
-    elif is_telegram(link):
-        media, message = await media_Identifier(link)
-        Messages.download_name = media_Name(media, message)
-    elif is_ytdl_link(link):
-        Messages.download_name = await get_YT_Name(link)
-    else:
-        Messages.download_name = get_Aria2c_Name(link)
+    failed = {l for l, _ in LinkResults.failed}
+    for link in sources:
+        if link in failed:
+            continue
+        try:
+            name = await _name_of(link)
+        except Exception as e:
+            logging.warning(f"Could not get a name for {link}: {e}")
+            continue
+        if name and name != "UNKNOWN DOWNLOAD NAME":
+            Messages.download_name = name
+            return
+    Messages.download_name = "UNKNOWN DOWNLOAD NAME"
