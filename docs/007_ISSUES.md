@@ -100,6 +100,7 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Prioritas: sedang
 - Area: `__main__.py` (`handle_url`), `utility/variables.py` (`BOT.Options`), `utility/helper.py` (`applyCustomName`, `get_Aria2c_Name`), `downlader/manager.py`
 - Detail: saat ini hanya ada satu `BOT.Options.custom_name`. Target: banyak baris `[nama]` dipasangkan dengan link menurut urutan (nama ke-N untuk link ke-N). Jumlah nama harus sama dengan jumlah link; bila tidak sama, pesan ditolak dengan penjelasan, bukan ditebak. Nama diterapkan per link tepat setelah link itu berhasil diunduh, memakai snapshot file per link dari rencana batch-resilience; link yang menghasilkan lebih dari satu file (playlist, folder Drive) tidak dinamai. Mode Compress tetap satu nama (nama arsip). Nama di pesan status juga per link. Batas tiga argumen pada `handle_url` perlu dilonggarkan agar nama tidak menghabiskan jatah password.
+- Kasus uji nyata: `/ytupload` dengan tiga link `.m3u8` dan tiga baris `[Secret teaching eps 01]` sampai `03` harus menghasilkan tiga file dengan nama itu. Nama tanpa ekstensi otomatis diberi ekstensi file asli (`.mp4`), supaya jenis file dan pemutaran tetap benar.
 - Prasyarat: batch-resilience selesai (butuh snapshot file per link). Rilis tersendiri (MINOR). Sebelum itu BUG-003 ditutup oleh langkah 10 batch-resilience (nama dilewati bila hasil lebih dari satu file).
 
 ### SEC-001 · `converters.py` memakai `shell=True` dengan input pengguna
