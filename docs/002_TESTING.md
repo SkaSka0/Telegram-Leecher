@@ -47,7 +47,7 @@ Salin link pesan dokumen dari channel dump (Copy Link, bentuk `https://t.me/c/<i
 
 ### 7.5 Google Drive ⏸
 
-Ditunda sampai token Google Drive dibuat (lihat [011_GDRIVE.md](011_GDRIVE.md)).
+Ditunda sampai token Google Drive dibuat (lihat [008_GDRIVE.md](008_GDRIVE.md)).
 
 ### 7.6 Konversi video ✅
 

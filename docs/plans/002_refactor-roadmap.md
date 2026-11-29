@@ -2,17 +2,17 @@
 
 Menggantikan `ROADMAP.md` lama (era Colab). Bagian yang sudah tidak relevan dibuang: sinkronisasi README untuk Mega/Terabox, `ProcessPoolExecutor` Mega, parsing progres Mega, retry Terabox, dan urutan pengujian yang bergantung pada notebook Colab.
 
-Pelacak per item ada di [007_ISSUES.md](../007_ISSUES.md). Berkas ini hanya menyimpan **alasan dan urutan**.
+Pelacak per item ada di [004_ISSUES.md](../004_ISSUES.md). Berkas ini hanya menyimpan **alasan dan urutan**.
 
 ## Prasyarat (jangan mulai refactor sebelum ini)
 
-1. Uji 7.8, 7.9, 7.10 di [005_TESTING.md](../005_TESTING.md) lolos.
+1. Uji 7.8, 7.9, 7.10 di [002_TESTING.md](../002_TESTING.md) lolos.
 2. [001_batch-resilience.md](001_batch-resilience.md) selesai. Rencana itu mengambil alih "standarisasi penanganan error" (`LinkError` / `TaskAbort`), jadi refactor lain tidak boleh dibangun di atas pola error yang lama.
 3. `git status --short` bersih.
 
 ## Patch era Colab yang sudah ada di kode
 
-Sudah ada di kode, tetapi belum tercatat di [010_PATCHES.md](../010_PATCHES.md) maupun [009_CHANGELOG.md](../009_CHANGELOG.md). Catat saat verifikasi selesai.
+Sudah ada di kode, tetapi belum tercatat di [007_PATCHES.md](../007_PATCHES.md) maupun [006_CHANGELOG.md](../006_CHANGELOG.md). Catat saat verifikasi selesai.
 
 | Patch | Berkas | Status | Verifikasi |
 |---|---|---|---|

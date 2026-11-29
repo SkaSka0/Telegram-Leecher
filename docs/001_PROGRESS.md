@@ -8,9 +8,9 @@ Branch kerja: `lokal`
 | Area | Status |
 |---|---|
 | Setup (kredensial, paket, venv, dependency) | ✅ Selesai |
-| Patch kode 4.1 sampai 4.17 | ✅ Selesai ([010_PATCHES.md](010_PATCHES.md)) |
+| Patch kode 4.1 sampai 4.17 | ✅ Selesai ([007_PATCHES.md](007_PATCHES.md)) |
 | Bot berjalan lokal, filter owner terbukti menolak akun lain | ✅ Selesai |
-| Token Google Drive | ⏸ Ditunda ([011_GDRIVE.md](011_GDRIVE.md)) |
+| Token Google Drive | ⏸ Ditunda ([008_GDRIVE.md](008_GDRIVE.md)) |
 | Batch tahan-gagal, rilis 0.2.0 | ✅ Selesai ([plans/001_batch-resilience.md](plans/001_batch-resilience.md)) |
 | Layanan systemd | ⬜ Opsional |
 
@@ -31,16 +31,16 @@ Branch kerja: `lokal`
 | 7.11 | Batch: Regular, Compress, `/lcupload`, kegagalan (baseline BUG-001), 100 link | ✅ Lolos |
 | 7.12 | Regresi batch-resilience (20 skenario, termasuk Cancel) | ✅ Lolos |
 
-Prosedur lengkap tiap uji ada di [005_TESTING.md](005_TESTING.md).
+Prosedur lengkap tiap uji ada di [002_TESTING.md](002_TESTING.md).
 
 ## Langkah berikutnya
 
 1. ✅ Uji **7.8** sampai **7.12** selesai (27 sampai 29 November 2026).
 2. ✅ Batch resilience selesai dan dirilis sebagai **0.2.0** (29 November 2026).
-3. **FEAT-008**: nama kustom per link, rilis **0.3.0**. Kasus uji nyata ada di [007_ISSUES.md](007_ISSUES.md).
+3. **FEAT-008**: nama kustom per link, rilis **0.3.0**. Kasus uji nyata ada di [004_ISSUES.md](004_ISSUES.md).
 4. Rapikan sisa: perbarui README.md utama ke cara pakai lokal dan tautkan folder docs/ (CHORE-003).
-5. Pilih pekerjaan dari [007_ISSUES.md](007_ISSUES.md).
-6. Opsional: [011_GDRIVE.md](011_GDRIVE.md) dan layanan systemd.
+5. Pilih pekerjaan dari [004_ISSUES.md](004_ISSUES.md).
+6. Opsional: [008_GDRIVE.md](008_GDRIVE.md) dan layanan systemd.
 
 ## Log keputusan
 

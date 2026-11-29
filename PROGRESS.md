@@ -1,6 +1,6 @@
 # Progress Refactor
 
-Daftar centang untuk pekerjaan **refactor** setelah konversi Colab ke lokal. Alasan dan urutan ada di [docs/plans/002_refactor-roadmap.md](docs/plans/002_refactor-roadmap.md). Pelacak per item ada di [docs/007_ISSUES.md](docs/007_ISSUES.md). Status konversi lokal dan hasil uji fitur ada di [docs/001_PROGRESS.md](docs/001_PROGRESS.md).
+Daftar centang untuk pekerjaan **refactor** setelah konversi Colab ke lokal. Alasan dan urutan ada di [docs/plans/002_refactor-roadmap.md](docs/plans/002_refactor-roadmap.md). Pelacak per item ada di [docs/004_ISSUES.md](docs/004_ISSUES.md). Status konversi lokal dan hasil uji fitur ada di [docs/001_PROGRESS.md](docs/001_PROGRESS.md).
 
 > Centang item hanya setelah perbaikannya ter-commit di kode, bukan saat baru dibahas atau direncanakan.
 
@@ -9,7 +9,7 @@ Daftar centang untuk pekerjaan **refactor** setelah konversi Colab ke lokal. Ala
 ## Prasyarat (kerjakan lebih dulu)
 
 - [x] Uji 7.8 `/lcupload`, 7.9 `/drupload`, 7.10 tombol Cancel lolos
-      ([docs/005_TESTING.md](docs/005_TESTING.md))
+      ([docs/002_TESTING.md](docs/002_TESTING.md))
 - [x] [Batch resilience](docs/plans/001_batch-resilience.md) selesai (BUG-001).
       Ini juga menutup item lama "ganti `except Exception: pass` / bare
       `logging.error` dengan propagasi atau notifikasi ke pengguna"
@@ -51,7 +51,7 @@ Belum boleh dianggap selesai sebelum diuji.
 - [ ] CHORE-005: sederhanakan `YouTubeDL()` (`ytdl.py`)
 - [ ] FEAT-005: ganti dua kali `aria2c` di `get_Aria2c_Name` dengan satu
       permintaan `HEAD` (dengan fallback nama dari URL)
-- [ ] FEAT-008: nama kustom per link (`handle_url`, `downloadManager`), rencana di [docs/007_ISSUES.md](docs/007_ISSUES.md)
+- [ ] FEAT-008: nama kustom per link (`handle_url`, `downloadManager`), rencana di [docs/004_ISSUES.md](docs/004_ISSUES.md)
 - [ ] Keputusan: dukungan multi-task. Default tidak dikerjakan
 
 ---
@@ -71,5 +71,5 @@ Belum boleh dianggap selesai sebelum diuji.
 ## Ad-hoc
 
 - [ ] Rancang format caption tetap untuk upload video (data dari JSON eksternal,
-      bukan dari berkas video). Belum ada entri di 007_ISSUES.md; tambahkan sebagai
+      bukan dari berkas video). Belum ada entri di 004_ISSUES.md; tambahkan sebagai
       FEAT baru bila dikerjakan

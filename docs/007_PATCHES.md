@@ -458,5 +458,5 @@ Diverifikasi uji 7.10 (27 November 2026): tidak ada traceback saat Cancel di ten
 
 ### Belum dikerjakan (opsional)
 
-- Hapus `google_auth.py` (versi Colab; diganti `gdrive_token.py` saat [011_GDRIVE.md](011_GDRIVE.md) dikerjakan).
+- Hapus `google_auth.py` (versi Colab; diganti `gdrive_token.py` saat [008_GDRIVE.md](008_GDRIVE.md) dikerjakan).
 - Perbarui `README.md` ke cara pakai lokal (instalasi, `run.sh`, daftar fitur final).

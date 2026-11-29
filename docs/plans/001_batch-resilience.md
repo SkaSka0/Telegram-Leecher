@@ -1,8 +1,8 @@
 # Rencana: Satu Link Gagal Tidak Menghentikan Batch
 
 **Status:** rencana, keputusan sudah dikonfirmasi (27 November 2026), belum dikerjakan.
-**Pelacak:** [BUG-001 di 007_ISSUES.md](../007_ISSUES.md)
-**Prasyarat:** uji 7.8, 7.9, dan 7.10 di [005_TESTING.md](../005_TESTING.md) selesai, dan `git status --short` bersih.
+**Pelacak:** [BUG-001 di 004_ISSUES.md](../004_ISSUES.md)
+**Prasyarat:** uji 7.8, 7.9, dan 7.10 di [002_TESTING.md](../002_TESTING.md) selesai, dan `git status --short` bersih.
 
 ## Masalah
 
@@ -96,7 +96,7 @@ if not LinkResults.ok:
 | Berkas | Perubahan |
 |---|---|
 | `aria2.py` | `RuntimeError` hasil patch 4.14 menjadi `LinkError`; exit code 9 (disk penuh) menjadi `TaskAbort` |
-| `gdrive.py` | `getIDFromURL` dan `gDownloadFile`: `cancelTask` diganti `raise LinkError`. `build_service` (token hilang, berformat lama, atau refresh gagal) menjadi `LinkError` dengan alasan netral (`Google Drive is not set up ... See docs/011_GDRIVE.md.`), karena hanya link Drive yang terdampak |
+| `gdrive.py` | `getIDFromURL` dan `gDownloadFile`: `cancelTask` diganti `raise LinkError`. `build_service` (token hilang, berformat lama, atau refresh gagal) menjadi `LinkError` dengan alasan netral (`Google Drive is not set up ... See docs/008_GDRIVE.md.`), karena hanya link Drive yang terdampak |
 | `telegram.py` | `media_Identifier` melempar `LinkError` bila pesan atau media tidak ada, dan tidak lagi memanggil `cancelTask` atau mengembalikan `None` |
 | `ytdl.py` | `get_YT_Name` melempar `LinkError`; lihat poin 5 untuk thread |
 
@@ -139,7 +139,7 @@ def cleanup_new_files(path: str, before: set) -> None:
 - Pisahkan baris menjadi **valid** (URL `http(s)`, magnet, path yang ada) dan **dilewati** (bukan link, atau domain tidak didukung).
 - Bila ada yang dilewati, balas satu pesan: "Skipped N line(s): ..." dan lanjutkan dengan yang valid.
 - Bila tidak ada yang valid, tolak seluruh pesan seperti sekarang.
-- Link Google Drive juga dilewati dengan pemberitahuan selama `token.pickle` belum ada (Drive masih ditunda, [011_GDRIVE.md](../011_GDRIVE.md)). Begitu token dibuat, link Drive otomatis diproses lagi tanpa perubahan kode.
+- Link Google Drive juga dilewati dengan pemberitahuan selama `token.pickle` belum ada (Drive masih ditunda, [008_GDRIVE.md](../008_GDRIVE.md)). Begitu token dibuat, link Drive otomatis diproses lagi tanpa perubahan kode.
 - Ini mengubah patch 4.13 dari "tolak seluruh pesan" menjadi "lewati baris Mega/Terabox dan beri tahu". **Sudah dikonfirmasi** (lihat bagian keputusan).
 
 ### 9. Laporan akhir (`SendLogs` di `handler.py`)
@@ -169,7 +169,7 @@ Setiap langkah diuji sebelum commit berikutnya, mulai dari langkah 1 sampai 3 (t
 
 ## Matriks uji
 
-Gunakan server HTTP lokal dari [005_TESTING.md](../005_TESTING.md) dengan `a.txt`, `b.txt`, dan satu link yang sengaja 404 (`http://127.0.0.1:8000/tidak-ada.txt`).
+Gunakan server HTTP lokal dari [002_TESTING.md](../002_TESTING.md) dengan `a.txt`, `b.txt`, dan satu link yang sengaja 404 (`http://127.0.0.1:8000/tidak-ada.txt`).
 
 | # | Input | Hasil yang benar |
 |---|---|---|

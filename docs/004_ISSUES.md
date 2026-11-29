@@ -12,7 +12,7 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 | `FEAT` | Fitur atau peningkatan baru |
 | `CHORE` | Kebersihan repo, dokumentasi, tanpa perubahan perilaku |
 | `SEC` | Keamanan dan ketahanan |
-| `TEST` | Uji yang tertunda ([005_TESTING.md](005_TESTING.md)) |
+| `TEST` | Uji yang tertunda ([002_TESTING.md](002_TESTING.md)) |
 
 **Status:** `ide` → `perlu-uji` (belum pasti ada) → `direncanakan` (sudah jelas, belum jalan) → `dikerjakan` → `selesai`.
 
@@ -63,7 +63,7 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Status: ide
 - Prioritas: rendah
 - Area: `google_auth.py` → `gdrive_token.py`, `downlader/gdrive.py`
-- Detail: ditunda karena jarang dipakai dan butuh intervensi manual di browser. Langkah di [011_GDRIVE.md](011_GDRIVE.md); uji 7.5 di [005_TESTING.md](005_TESTING.md#75-google-drive-).
+- Detail: ditunda karena jarang dipakai dan butuh intervensi manual di browser. Langkah di [008_GDRIVE.md](008_GDRIVE.md); uji 7.5 di [002_TESTING.md](002_TESTING.md#75-google-drive-).
 
 ### FEAT-008 · Nama kustom per link
 - Status: direncanakan
@@ -93,7 +93,7 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 ### CHORE-002 · Ganti `google_auth.py` dengan `gdrive_token.py`
 - Status: ide
 - Prioritas: rendah
-- Detail: dikerjakan bersama FEAT-004. Langkah di [011_GDRIVE.md](011_GDRIVE.md).
+- Detail: dikerjakan bersama FEAT-004. Langkah di [008_GDRIVE.md](008_GDRIVE.md).
 
 ### CHORE-003 · Perbarui `README.md` utama ke cara pakai lokal
 - Status: ide

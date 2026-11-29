@@ -40,7 +40,7 @@ Bot Telegram berbasis [Pyrofork](https://github.com/Mayuri-Chan/pyrofork) untuk 
 | Direct link | Lewat aria2 |
 | YouTube (`youtube.com`, `youtu.be`) | Lewat yt-dlp. Nama file hasil berupa ID video; tambahkan `[nama.mp4]` untuk nama lain |
 | Link pesan Telegram (`t.me/c/...`) | Bot harus menjadi member chat itu |
-| Google Drive | Butuh `token.pickle` ([011_GDRIVE.md](011_GDRIVE.md)) |
+| Google Drive | Butuh `token.pickle` ([008_GDRIVE.md](008_GDRIVE.md)) |
 | Magnet/torrent | Lewat aria2, tidak dijamin |
 | Path lokal | Hanya `/drupload` |
 | Mega, Terabox | **Tidak didukung** (dihapus) |
@@ -91,7 +91,7 @@ Sinkronkan jam sistem agar tidak muncul error `msg_id is too low/high` dari Tele
 timedatectl set-ntp true
 ```
 
-Pastikan tidak ada konfigurasi aria2 pribadi yang berisi `daemon=true` (`~/.aria2/aria2.conf` atau `~/.config/aria2/aria2.conf`). Gejalanya ada di [006_TROUBLESHOOTING.md](006_TROUBLESHOOTING.md).
+Pastikan tidak ada konfigurasi aria2 pribadi yang berisi `daemon=true` (`~/.aria2/aria2.conf` atau `~/.config/aria2/aria2.conf`). Gejalanya ada di [003_TROUBLESHOOTING.md](003_TROUBLESHOOTING.md).
 
 Verifikasi; semua baris wajib harus berawalan `ok`:
 
@@ -122,7 +122,7 @@ uv venv --python 3.12 .venv
 uv pip install -r requirements.txt
 ```
 
-Branch `lokal` adalah branch kerja dan sudah memuat seluruh perubahan dari versi Colab. Branch `main` tetap sebagai cadangan versi Colab; bila Anda mengerjakan dari `main`, terapkan dulu patch di [010_PATCHES.md](010_PATCHES.md).
+Branch `lokal` adalah branch kerja dan sudah memuat seluruh perubahan dari versi Colab. Branch `main` tetap sebagai cadangan versi Colab; bila Anda mengerjakan dari `main`, terapkan dulu patch di [007_PATCHES.md](007_PATCHES.md).
 
 Aktivasi venv di fish dengan `source .venv/bin/activate.fish`, atau panggil `.venv/bin/python` langsung (lebih aman). Bila `python` biasa menghasilkan `ModuleNotFoundError: uvloop`, venv belum aktif.
 
@@ -328,13 +328,13 @@ docs/                            => Dokumentasi (berkas ini dan lainnya)
 | Berkas | Isi | Kapan dibaca |
 |---|---|---|
 | [001_PROGRESS.md](001_PROGRESS.md) | Status terkini, hasil uji, langkah berikutnya, log keputusan, riwayat commit | **Mulai dari sini bila melanjutkan pekerjaan** |
-| [005_TESTING.md](005_TESTING.md) | Prosedur uji fitur dengan file uji lokal | Menguji setelah perubahan |
-| [006_TROUBLESHOOTING.md](006_TROUBLESHOOTING.md) | Gejala dan solusinya | Ada error |
-| [007_ISSUES.md](007_ISSUES.md) | Pelacak tunggal bug, fitur, dan perbaikan yang belum dikerjakan | Memilih pekerjaan berikutnya |
-| [008_VERSIONING.md](008_VERSIONING.md) | Aturan penomoran `MAJOR.MINOR.PATCH`, cara merilis, cara melihat versi | Sebelum merilis versi baru |
-| [009_CHANGELOG.md](009_CHANGELOG.md) | Ringkasan fitur dan perbaikan per versi | Mengecek apa yang berubah |
-| [010_PATCHES.md](010_PATCHES.md) | Semua perubahan kode dari versi Colab, lengkap dengan commit | Mengerjakan dari branch `main`, atau memahami kenapa kode berbeda |
-| [011_GDRIVE.md](011_GDRIVE.md) | Token Google Drive (ditunda) | Kalau butuh download dari Drive |
+| [002_TESTING.md](002_TESTING.md) | Prosedur uji fitur dengan file uji lokal | Menguji setelah perubahan |
+| [003_TROUBLESHOOTING.md](003_TROUBLESHOOTING.md) | Gejala dan solusinya | Ada error |
+| [004_ISSUES.md](004_ISSUES.md) | Pelacak tunggal bug, fitur, dan perbaikan yang belum dikerjakan | Memilih pekerjaan berikutnya |
+| [005_VERSIONING.md](005_VERSIONING.md) | Aturan penomoran `MAJOR.MINOR.PATCH`, cara merilis, cara melihat versi | Sebelum merilis versi baru |
+| [006_CHANGELOG.md](006_CHANGELOG.md) | Ringkasan fitur dan perbaikan per versi | Mengecek apa yang berubah |
+| [007_PATCHES.md](007_PATCHES.md) | Semua perubahan kode dari versi Colab, lengkap dengan commit | Mengerjakan dari branch `main`, atau memahami kenapa kode berbeda |
+| [008_GDRIVE.md](008_GDRIVE.md) | Token Google Drive (ditunda) | Kalau butuh download dari Drive |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Panduan berkontribusi | Sebelum mengirim perubahan |
 | [plans/001_batch-resilience.md](plans/001_batch-resilience.md) | Rencana batch tahan-gagal (selesai di 0.2.0) | Memahami desain penanganan error |
 | [plans/002_refactor-roadmap.md](plans/002_refactor-roadmap.md) | Alasan dan urutan refactor | Sebelum mulai refactor |
@@ -343,7 +343,7 @@ Daftar centang refactor ada di [../PROGRESS.md](../PROGRESS.md).
 
 ## Berkontribusi
 
-Kontribusi sangat disambut, baik berupa laporan bug, perbaikan, maupun fitur. Baca [CONTRIBUTING.md](CONTRIBUTING.md) untuk alur kerja, konvensi commit, dan daftar periksa sebelum mengirim perubahan. Pekerjaan yang masih terbuka ada di [007_ISSUES.md](007_ISSUES.md).
+Kontribusi sangat disambut, baik berupa laporan bug, perbaikan, maupun fitur. Baca [CONTRIBUTING.md](CONTRIBUTING.md) untuk alur kerja, konvensi commit, dan daftar periksa sebelum mengirim perubahan. Pekerjaan yang masih terbuka ada di [004_ISSUES.md](004_ISSUES.md).
 
 ## Lisensi dan kredit
 

@@ -20,9 +20,9 @@ Terima kasih sudah tertarik berkontribusi ke Telegram Leecher (lokal). Dokumen i
 ## Cara berkontribusi
 
 - Laporkan bug atau usulkan fitur lewat issue.
-- Ambil pekerjaan dari [007_ISSUES.md](007_ISSUES.md). Entri berstatus `direncanakan` sudah jelas dan siap dikerjakan.
+- Ambil pekerjaan dari [004_ISSUES.md](004_ISSUES.md). Entri berstatus `direncanakan` sudah jelas dan siap dikerjakan.
 - Perbaiki dokumentasi: salah ketik, langkah yang kurang jelas, atau bagian yang tidak sesuai kode.
-- Tambahkan uji ke [005_TESTING.md](005_TESTING.md) atau uji unit (TEST-004).
+- Tambahkan uji ke [002_TESTING.md](002_TESTING.md) atau uji unit (TEST-004).
 
 Untuk perubahan besar, buka issue lebih dulu agar arah pekerjaan disepakati sebelum Anda menulis kode. Rencana panjang disimpan di folder [plans/](plans/).
 
@@ -36,13 +36,13 @@ Sertakan informasi berikut supaya bug bisa direproduksi:
 4. Hasil yang diharapkan dan hasil yang terjadi.
 5. Potongan log yang relevan, **setelah menghapus** token, hash, dan ID pribadi.
 
-Cek dulu [006_TROUBLESHOOTING.md](006_TROUBLESHOOTING.md); banyak gejala umum sudah tercatat di sana.
+Cek dulu [003_TROUBLESHOOTING.md](003_TROUBLESHOOTING.md); banyak gejala umum sudah tercatat di sana.
 
 ## Mengusulkan fitur
 
-Jelaskan masalah yang ingin diselesaikan, bukan hanya solusinya. Periksa [Ruang lingkup](README.md#sumber-yang-didukung) dan [007_ISSUES.md](007_ISSUES.md) agar tidak duplikat. Hal yang sengaja **tidak** dikerjakan: dukungan multi-task, integrasi Mega dan Terabox, dan resolver GDTot/Sharer.
+Jelaskan masalah yang ingin diselesaikan, bukan hanya solusinya. Periksa [Ruang lingkup](README.md#sumber-yang-didukung) dan [004_ISSUES.md](004_ISSUES.md) agar tidak duplikat. Hal yang sengaja **tidak** dikerjakan: dukungan multi-task, integrasi Mega dan Terabox, dan resolver GDTot/Sharer.
 
-Entri baru di [007_ISSUES.md](007_ISSUES.md) memakai prefiks ID `BUG`, `FEAT`, `CHORE`, `SEC`, atau `TEST` dengan nomor yang naik terus (jangan memakai ulang nomor), dan template di berkas itu.
+Entri baru di [004_ISSUES.md](004_ISSUES.md) memakai prefiks ID `BUG`, `FEAT`, `CHORE`, `SEC`, atau `TEST` dengan nomor yang naik terus (jangan memakai ulang nomor), dan template di berkas itu.
 
 ## Menyiapkan lingkungan pengembangan
 
@@ -56,7 +56,7 @@ uv venv --python 3.12 .venv
 uv pip install -r requirements.txt
 ```
 
-Gunakan **bot dan channel dump uji milik Anda sendiri**, bukan milik orang lain. Siapkan fixture uji dengan server HTTP lokal seperti di [005_TESTING.md](005_TESTING.md); jangan mengujinya terhadap situs pihak ketiga.
+Gunakan **bot dan channel dump uji milik Anda sendiri**, bukan milik orang lain. Siapkan fixture uji dengan server HTTP lokal seperti di [002_TESTING.md](002_TESTING.md); jangan mengujinya terhadap situs pihak ketiga.
 
 Pada fish, aktifkan venv dengan `source .venv/bin/activate.fish` atau panggil `.venv/bin/python` langsung. Hindari sintaks bash-only (misalnya heredoc `<<'EOF'`) di perintah yang Anda tulis di dokumentasi; pakai `printf`, `python -c '...'`, atau editor.
 
@@ -128,22 +128,22 @@ git commit -m "fix(aria2): pass the link as an argument list" -m "get_Aria2c_Nam
 
 ## Pengujian
 
-Proyek ini belum punya rangkaian uji otomatis (TEST-004 masih terbuka), sehingga perubahan diuji manual dengan prosedur di [005_TESTING.md](005_TESTING.md).
+Proyek ini belum punya rangkaian uji otomatis (TEST-004 masih terbuka), sehingga perubahan diuji manual dengan prosedur di [002_TESTING.md](002_TESTING.md).
 
 Minimal sebelum mengirim perubahan:
 
 1. Bot berjalan tanpa traceback (`./run.sh`) dan akun selain owner tidak mendapat balasan.
-2. Uji **fitur yang Anda ubah** sesuai nomor uji yang relevan di [005_TESTING.md](005_TESTING.md).
+2. Uji **fitur yang Anda ubah** sesuai nomor uji yang relevan di [002_TESTING.md](002_TESTING.md).
 3. Jalankan regresi untuk jalur yang disentuh: Regular, Compress, Extract, dan Split bila menyentuh `handler.py`; matriks batch (7.11 dan 7.12) bila menyentuh `manager.py` atau downloader; uji Cancel (7.10) bila menyentuh `cancelTask`, `Leech()`, atau proses yang berjalan lama.
 4. Setelah uji, pastikan tidak ada proses sisa (`pgrep -a aria2c` harus kosong) dan `git status --short` hanya menampilkan perubahan yang Anda maksudkan.
 
-Bila Anda memperbaiki bug, tambahkan skenarionya ke [005_TESTING.md](005_TESTING.md). Bila uji sementara mengubah konstanta (misalnya `SPLIT_SIZE_MB`), **jangan di-commit**; kembalikan dengan `git checkout -- <berkas>`.
+Bila Anda memperbaiki bug, tambahkan skenarionya ke [002_TESTING.md](002_TESTING.md). Bila uji sementara mengubah konstanta (misalnya `SPLIT_SIZE_MB`), **jangan di-commit**; kembalikan dengan `git checkout -- <berkas>`.
 
 ## Versi dan changelog
 
-Penomoran memakai Semantic Versioning (`MAJOR.MINOR.PATCH`); aturan lengkap ada di [008_VERSIONING.md](008_VERSIONING.md).
+Penomoran memakai Semantic Versioning (`MAJOR.MINOR.PATCH`); aturan lengkap ada di [005_VERSIONING.md](005_VERSIONING.md).
 
-- Perubahan **kode** menaikkan versi sekali per rilis (bukan per commit): ubah `__version__` di `colab_leecher/_version.py`, pindahkan isi `[Belum dirilis]` di [009_CHANGELOG.md](009_CHANGELOG.md) ke bagian versi baru, lalu beri tag `git tag -a vX.Y.Z`.
+- Perubahan **kode** menaikkan versi sekali per rilis (bukan per commit): ubah `__version__` di `colab_leecher/_version.py`, pindahkan isi `[Belum dirilis]` di [006_CHANGELOG.md](006_CHANGELOG.md) ke bagian versi baru, lalu beri tag `git tag -a vX.Y.Z`.
 - Perubahan **dokumentasi saja** (`docs/`, `README.md`) tidak menaikkan versi dan tidak diberi tag.
 - Entri CHANGELOG ditulis dalam bahasa Indonesia, ringkas, dikelompokkan: **Ditambahkan**, **Diubah**, **Diperbaiki**, **Dihapus**, **Keamanan**.
 - Nomor versi hanya ditulis di `_version.py`, CHANGELOG, dan tag git.
@@ -155,10 +155,10 @@ Pemelihara repo yang akan membuat rilisnya; kontributor cukup mengisi `[Belum di
 - [ ] Menargetkan branch `lokal` dan menyebut ID issue (`BUG-006`, `FEAT-008`, dst.)
 - [ ] Satu commit per langkah, pesan commit berbahasa Inggris bergaya Conventional Commits
 - [ ] Hanya berkas yang dimaksudkan yang di-commit; tidak ada kredensial, `my_bot.session*`, `.venv/`, atau `Thumbnail.jpg`
-- [ ] Diuji manual sesuai [005_TESTING.md](005_TESTING.md), dan hasilnya dijelaskan di deskripsi PR
+- [ ] Diuji manual sesuai [002_TESTING.md](002_TESTING.md), dan hasilnya dijelaskan di deskripsi PR
 - [ ] Penanganan error memakai `LinkError` / `TaskAbort`; tidak ada `shell=True` baru dengan input pengguna; handler baru memakai `owner_only`
-- [ ] Dokumentasi diperbarui: [README.md](README.md), [005_TESTING.md](005_TESTING.md), [006_TROUBLESHOOTING.md](006_TROUBLESHOOTING.md), atau [007_ISSUES.md](007_ISSUES.md) bila relevan (entri yang selesai dipindah ke bagian "Selesai" beserta hash commit)
-- [ ] `[Belum dirilis]` di [009_CHANGELOG.md](009_CHANGELOG.md) diisi untuk perubahan kode
+- [ ] Dokumentasi diperbarui: [README.md](README.md), [002_TESTING.md](002_TESTING.md), [003_TROUBLESHOOTING.md](003_TROUBLESHOOTING.md), atau [004_ISSUES.md](004_ISSUES.md) bila relevan (entri yang selesai dipindah ke bagian "Selesai" beserta hash commit)
+- [ ] `[Belum dirilis]` di [006_CHANGELOG.md](006_CHANGELOG.md) diisi untuk perubahan kode
 
 ## Keamanan
 

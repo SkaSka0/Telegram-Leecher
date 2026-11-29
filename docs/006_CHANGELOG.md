@@ -1,10 +1,10 @@
 # Changelog
 
-Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [008_VERSIONING.md](008_VERSIONING.md) (`MAJOR.MINOR.PATCH`). Detail teknis tiap perubahan kode ada di [010_PATCHES.md](010_PATCHES.md).
+Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_VERSIONING.md](005_VERSIONING.md) (`MAJOR.MINOR.PATCH`). Detail teknis tiap perubahan kode ada di [007_PATCHES.md](007_PATCHES.md).
 
 ## [Belum dirilis]
 
-Rencana (lihat [007_ISSUES.md](007_ISSUES.md)): nama kustom per link (FEAT-008), akan menjadi **0.3.0**.
+Rencana (lihat [004_ISSUES.md](004_ISSUES.md)): nama kustom per link (FEAT-008), akan menjadi **0.3.0**.
 
 ## [0.2.0] - 2026-11-29
 
@@ -24,7 +24,7 @@ Batch tahan-gagal: satu link yang bermasalah tidak lagi menghentikan seluruh tas
 
 - Nama kustom hanya diterapkan bila hasil unduhan tepat satu file. Bila lebih, nama dilewati, file tetap bernama asli, dan ada peringatan di laporan akhir (BUG-003).
 - Pemilih format yt-dlp memakai rantai cadangan: MP4 + M4A, lalu video + audio terbaik, lalu satu berkas gabungan.
-- Pesan error Google Drive memakai petunjuk lokal ([011_GDRIVE.md](011_GDRIVE.md)), bukan teks sel Colab (BUG-004).
+- Pesan error Google Drive memakai petunjuk lokal ([008_GDRIVE.md](008_GDRIVE.md)), bukan teks sel Colab (BUG-004).
 - Pencarian nama task mencoba link berurutan sampai ada nama, jadi link pertama yang mati tidak membuat nama task `UNKNOWN DOWNLOAD NAME`.
 
 ### Diperbaiki
@@ -54,7 +54,7 @@ Batch tahan-gagal: satu link yang bermasalah tidak lagi menghentikan seluruh tas
 - Perintah `/version` yang menampilkan metadata tersebut.
 - Baris versi pada balasan `/start` dan pada log saat bot mulai.
 - `./run.sh --version` untuk melihat versi tanpa menjalankan bot.
-- Dokumen `002_DEPENDENCIES.md` (daftar paket sistem Arch Linux) dan `008_VERSIONING.md`.
+- Dokumen daftar paket sistem Arch Linux (kini ada di `README.md`) dan `005_VERSIONING.md`.
 
 ## [0.1.0] - 2026-11-25
 
