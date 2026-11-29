@@ -328,6 +328,8 @@ git commit -m "refactor: remove Terabox integration" -m "The downloader depended
 
 ### 4.13 Tolak link Mega/Terabox sejak awal (`__main__.py`)
 
+> Diperbarui di 0.2.0: baris Mega/Terabox kini dilewati dengan satu pemberitahuan lewat `split_sources`, tidak lagi menolak seluruh pesan.
+
 Di `handle_url`, tambahkan **tepat di atas** `BOT.SOURCE = temp_source` (indentasi 8 spasi):
 
 ```python
@@ -348,6 +350,8 @@ git commit -m "feat(handler): reject unsupported Mega and Terabox links up front
 ```
 
 ### 4.14 Task harus dibatalkan saat aria2c gagal (`downlader/aria2.py`)
+
+> Diperbarui di 0.2.0: `RuntimeError` diganti `LinkError` (atau `TaskAbort` bila disk penuh). Satu link yang gagal tidak lagi membatalkan seluruh task.
 
 Sebelumnya kegagalan aria2c hanya dicatat ke log, lalu bot melaporkan `#LEECH_COMPLETE` dengan 0 file. Di akhir `aria2_Download`, ganti blok `if exit_code != 0:` dengan:
 

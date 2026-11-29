@@ -114,3 +114,43 @@ Perilaku batch **sebelum** [plans/001_batch-resilience.md](plans/001_batch-resil
 | E | 100 link, Compress | Ringkasan sumber terpecah jadi 2 pesan, satu zip berisi 100 file |
 
 Setelah batch-resilience, uji D harus mengirim `a.txt` dan `b.txt` (matriks uji nomor 1 di rencana itu). Ulangi A sampai C dan E sebagai uji regresi.
+
+### 7.12 Regresi batch-resilience ✅
+
+Matriks 20 skenario dijalankan sebelum merilis 0.2.0 dan semuanya lolos. Dua server uji dipakai: `http.server` di port 8000 untuk file biasa, dan server kecil di port 8001 untuk unduhan yang terputus dan yang lambat.
+
+| Kelompok | Skenario |
+|---|---|
+| Batch dan kegagalan (10) | Link 404 di tengah dan di posisi pertama, semua link gagal, baris bukan link, Mega/Terabox, Drive tanpa token, YouTube tidak valid, pesan Telegram tanpa media, unduhan terputus di tengah (`/putus.bin`) |
+| Mode lain (5) | Compress dengan satu link gagal, Extract, `/lcupload`, `/drupload`, `/ytupload` |
+| Nama kustom (2) | Dua file dengan satu nama (dilewati dengan peringatan), satu file dengan satu nama |
+| Cancel (3) | Saat `DOWNLOADING`, saat `UPLOADING`, dan task baru sesudahnya |
+
+Server port 8001 (simpan sebagai `/tmp/test_server.py`, jalankan di terminal terpisah):
+
+    import time
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+
+    class H(BaseHTTPRequestHandler):
+        def do_GET(self):
+            slow = self.path.startswith("/lambat")
+            size = 200_000_000 if slow else 50_000_000
+            self.send_response(200)
+            self.send_header("Content-Length", str(size))
+            self.end_headers()
+            try:
+                if slow:
+                    for _ in range(2000):
+                        self.wfile.write(b"x" * 100_000)
+                        self.wfile.flush()
+                        time.sleep(0.05)
+                else:
+                    self.wfile.write(b"x" * 1_000_000)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
+
+    ThreadingHTTPServer(("127.0.0.1", 8001), H).serve_forever()
+
+`/putus.bin` menjanjikan 50 MB tetapi berhenti setelah 1 MB: link harus ditandai gagal dan tidak ada file sisa di hasil. `/lambat.bin` mengalir sekitar 2 MB per detik selama sekitar 100 detik, dipakai untuk menguji Cancel saat status `DOWNLOADING`; sesudahnya `pgrep -a aria2c` harus kosong.

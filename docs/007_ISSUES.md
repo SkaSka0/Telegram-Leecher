@@ -35,36 +35,6 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 
 ## Terbuka
 
-### BUG-001 · Satu link gagal atau tidak valid membatalkan seluruh batch
-- Status: direncanakan
-- Prioritas: tinggi
-- Area: `downlader/manager.py`, `aria2.py`, `gdrive.py`, `telegram.py`, `ytdl.py`, `utility/handler.py`, `__main__.py`
-- Detail: satu link bermasalah membatalkan seluruh task dan menghapus file link yang sudah selesai. Target: link bermasalah dilewati, ada ringkasan di akhir, task dibatalkan hanya bila semua link gagal.
-- Rencana: [plans/001_batch-resilience.md](plans/001_batch-resilience.md)
-- Prasyarat: TEST-001 sampai TEST-003 sudah selesai; tinggal `git status --short` bersih.
-
-### BUG-002 · `media_Identifier` mengembalikan `None` untuk pesan tanpa media
-- Status: direncanakan (ditangani BUG-001, langkah 3)
-- Prioritas: tinggi
-- Area: `downlader/telegram.py`
-- Detail: link ke pesan teks membuat pemanggil crash dengan `TypeError: cannot unpack`. Bila `get_messages` gagal, `message` juga `None` dan memicu `AttributeError`. Seharusnya gagal dengan pesan jelas.
-- Rencana: [plans/001_batch-resilience.md](plans/001_batch-resilience.md)
-
-### BUG-003 · `applyCustomName` menimpa file bila hasil unduhan lebih dari satu
-- Status: direncanakan (ditangani BUG-001, langkah 10)
-- Prioritas: tinggi
-- Area: `utility/helper.py`
-- Detail: semua file diganti ke satu nama. Target: nama kustom hanya diterapkan bila hasilnya tepat satu file, selain itu dilewati dengan peringatan di laporan akhir. Aturan pemakaian saat ini ada di [004_USAGE.md](004_USAGE.md#nama-file-kustom-dan-password).
-- Teramati: 27 November 2026, `/ytupload` dengan 3 link dan satu `[nama.mp4]`. Ketiga unduhan selesai (log yt-dlp `finished`), tetapi hanya satu file terupload, karena `os.rename` menimpa file yang sudah ada tanpa peringatan. Terjadi di semua mode, bukan hanya `/ytupload`.
-- Catatan: pengguna memberi 3 nama (satu per link). `handle_url` hanya punya satu slot `BOT.Options.custom_name`, dan loop `for _ in range(3)` membaca baris dari bawah sehingga nama paling atas menimpa yang lain; lalu `applyCustomName` menerapkannya ke semua file. Kebutuhan sebenarnya (nama per link) dicatat sebagai FEAT-008.
-- Rencana: [plans/001_batch-resilience.md](plans/001_batch-resilience.md)
-
-### BUG-004 · Pesan error Google Drive masih menyebut "Run the Google Drive Cell"
-- Status: direncanakan (ditangani BUG-001, langkah 3)
-- Prioritas: rendah
-- Area: `downlader/gdrive.py` (`build_service`)
-- Detail: sisa teks Colab. Ganti dengan petunjuk lokal (jalankan `gdrive_token.py`, lihat [011_GDRIVE.md](011_GDRIVE.md)). Sebaiknya dikerjakan bersamaan dengan FEAT-004.
-
 ### BUG-007 · Perintah kedua tidak membatalkan prompt perintah pertama
 - Status: direncanakan
 - Prioritas: rendah
@@ -153,5 +123,9 @@ _(Format: `ID · judul · hash commit`)_
 - CHORE-001 · Hapus `main.py` (launcher Colab) · 59d6464
 - TEST-001 · Uji `/lcupload` (7.8) · lolos 2026-11-27, tanpa perubahan kode
 - TEST-002 · Uji `/drupload` (7.9) · lolos 2026-11-27, tanpa perubahan kode
-- TEST-003 · Uji tombol Cancel (7.10) · lolos 2026-11-27, tanpa perubahan kode (diulang setelah BUG-001)
+- TEST-003 · Uji tombol Cancel (7.10) · lolos 2026-11-27, tanpa perubahan kode, diulang dan lolos 2026-11-29 setelah batch-resilience
 - BUG-005 · Pesan status dengan banyak link · lolos uji 2026-11-27 (100 link terpecah jadi 2 pesan, tanpa perubahan kode). Catatan: baris Task Date ditambahkan setelah pemecahan tanpa cek panjang
+- BUG-001 · Satu link gagal atau tidak valid membatalkan seluruh batch · edb242d
+- BUG-002 · `media_Identifier` mengembalikan `None` untuk pesan tanpa media · 2d4c12a
+- BUG-003 · `applyCustomName` menimpa file bila hasil unduhan lebih dari satu · edb242d (nama per link: FEAT-008)
+- BUG-004 · Pesan error Google Drive masih menyebut sel Colab · 2d4c12a

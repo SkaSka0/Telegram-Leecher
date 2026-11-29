@@ -1,6 +1,6 @@
 # Progress
 
-Terakhir diperbarui: 27 November 2026
+Terakhir diperbarui: 29 November 2026
 Branch kerja: `lokal`
 
 ## Status
@@ -11,6 +11,7 @@ Branch kerja: `lokal`
 | Patch kode 4.1 sampai 4.17 | ✅ Selesai ([010_PATCHES.md](010_PATCHES.md)) |
 | Bot berjalan lokal, filter owner terbukti menolak akun lain | ✅ Selesai |
 | Token Google Drive | ⏸ Ditunda ([011_GDRIVE.md](011_GDRIVE.md)) |
+| Batch tahan-gagal, rilis 0.2.0 | ✅ Selesai ([plans/001_batch-resilience.md](plans/001_batch-resilience.md)) |
 | Layanan systemd | ⬜ Opsional |
 
 ## Hasil uji fitur
@@ -28,16 +29,18 @@ Branch kerja: `lokal`
 | 7.9 | `/drupload` | ✅ Lolos |
 | 7.10 | Tombol Cancel | ✅ Lolos |
 | 7.11 | Batch: Regular, Compress, `/lcupload`, kegagalan (baseline BUG-001), 100 link | ✅ Lolos |
+| 7.12 | Regresi batch-resilience (20 skenario, termasuk Cancel) | ✅ Lolos |
 
 Prosedur lengkap tiap uji ada di [005_TESTING.md](005_TESTING.md).
 
-## Langkah berikutnya (berurutan)
+## Langkah berikutnya
 
-1. ✅ Uji **7.8**, **7.9**, **7.10** selesai (27 November 2026).
-2. Kerjakan [plans/001_batch-resilience.md](plans/001_batch-resilience.md): satu link gagal atau tidak valid tidak boleh menghentikan seluruh batch.
-3. Rapikan sisa: perbarui README.md utama ke cara pakai lokal dan tautkan folder docs/ (CHORE-003).
-4. Pilih pekerjaan dari [007_ISSUES.md](007_ISSUES.md).
-5. Opsional: [011_GDRIVE.md](011_GDRIVE.md) dan layanan systemd.
+1. ✅ Uji **7.8** sampai **7.12** selesai (27 sampai 29 November 2026).
+2. ✅ Batch resilience selesai dan dirilis sebagai **0.2.0** (29 November 2026).
+3. **FEAT-008**: nama kustom per link, rilis **0.3.0**. Kasus uji nyata ada di [007_ISSUES.md](007_ISSUES.md).
+4. Rapikan sisa: perbarui README.md utama ke cara pakai lokal dan tautkan folder docs/ (CHORE-003).
+5. Pilih pekerjaan dari [007_ISSUES.md](007_ISSUES.md).
+6. Opsional: [011_GDRIVE.md](011_GDRIVE.md) dan layanan systemd.
 
 ## Log keputusan
 
@@ -49,10 +52,13 @@ Prosedur lengkap tiap uji ada di [005_TESTING.md](005_TESTING.md).
 | Download Google Drive: kode dipertahankan, token ditunda | Jarang dipakai dan pembuatan token butuh intervensi manual |
 | Konfigurasi aria2 pribadi dinonaktifkan di sistem (file `aria2.conf` diganti nama jadi `.bak`), kode bot tidak diubah | Berisi `daemon=true` (sisa percobaan RPC dengan UI web), membuat `aria2c` langsung ke background |
 | `thinkbroadband.com` tidak dipakai sebagai link uji | Diblokir dari jaringan ini (aria2c exit code 22) |
-| Kegagalan aria2c membatalkan seluruh task (patch 4.14) | Lebih baik dari melaporkan "selesai" dengan 0 file. **Akan diubah** menjadi per-link oleh rencana batch |
+| Kegagalan aria2c membatalkan seluruh task (patch 4.14) | Lebih baik dari melaporkan "selesai" dengan 0 file. **Sudah diubah** menjadi per-link di 0.2.0 |
 | `/drupload` mode Regular tidak mengonversi video (patch 4.7) | Melindungi file asli di folder pengguna |
 | Shell fish, pesan commit berbahasa Inggris, satu commit per langkah | Preferensi kerja |
 | `main.py` (launcher Colab) dihapus | Digantikan `run.sh`; tidak ada kode yang mengimpornya |
+| Satu link yang gagal dilewati, task dibatalkan hanya bila semua gagal, disk penuh, atau Cancel (0.2.0) | Menggantikan perilaku patch 4.14 yang membatalkan seluruh task dan menghapus file link yang sudah selesai |
+| Token Google Drive yang belum ada dianggap kegagalan per link | Hanya link Drive yang terdampak; link lain tetap diproses |
+| Nama kustom hanya diterapkan bila hasil unduhan satu file; nama per link ditunda ke FEAT-008 | Mencegah file saling menimpa tanpa memperbesar rilis 0.2.0 |
 
 ## Riwayat commit (urutan)
 
@@ -75,5 +81,16 @@ Prosedur lengkap tiap uji ada di [005_TESTING.md](005_TESTING.md).
 17. `build: add run script for the local environment`
 18. `fix(aria2): abort the task when aria2c fails`
 19. `fix(telegram): build a file name for media without one`
+20. `feat(errors): add LinkError and TaskAbort exceptions`
+21. `feat(task): track per-link results during a batch`
+22. `refactor(downloaders): raise LinkError or TaskAbort instead of cancelling the task`
+23. `fix(ytdl): propagate thread failures and per-entry playlist errors`
+24. `fix(ytdl): select formats with a fallback chain`
+25. `fix(manager): remove partial files left behind by a failed link`
+26. `refactor(manager): isolate failures per link and cancel only when all fail`
+27. `fix(manager): do not abort on size or name lookup errors`
+28. `feat(handler): skip invalid lines instead of rejecting the whole message`
+29. `feat(report): list failed links in the final report`
+30. `fix(helper): apply the custom name only when one file was downloaded`
 
 Periksa dengan `git log --oneline`; `git status --short` harus kosong.
