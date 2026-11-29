@@ -2,7 +2,7 @@
 
 Uji dikerjakan **satu per satu** dengan file uji lokal yang disajikan lewat server HTTP sementara, supaya tidak bergantung pada jaringan luar. Status hasil uji ada di [001_PROGRESS.md](001_PROGRESS.md).
 
-Sebelum mulai, bot harus sudah jalan (`./run.sh`, lihat [003_SETUP.md](003_SETUP.md)).
+Sebelum mulai, bot harus sudah jalan (`./run.sh`, lihat [README.md](README.md#instalasi)).
 
 ### Link uji
 
