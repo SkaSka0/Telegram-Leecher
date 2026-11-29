@@ -12,6 +12,8 @@ from natsort import natsorted
 from datetime import datetime
 from os import makedirs, path as ospath
 from colab_leecher.uploader.telegram import upload_file
+from html import escape as html_escape
+from pyrogram.enums import ParseMode
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from colab_leecher.utility.variables import (
     BOT,
@@ -20,6 +22,7 @@ from colab_leecher.utility.variables import (
     Messages,
     Paths,
     Transfer,
+    LinkResults,
 )
 from colab_leecher.utility.converters import (
     archive,
@@ -297,6 +300,23 @@ async def cancelTask(Reason: str):
             if BOT.TASK is not None:
                 BOT.TASK.cancel()
 
+def failed_report(failed):
+    """Build the messages that list every failed link, each under 4096 characters."""
+    head = f"<b>⚠️ Failed Links » {len(failed)}</b>"
+    texts, current = [], head
+    for n, (link, reason) in enumerate(failed, 1):
+        link = link if len(link) <= 400 else link[:397] + "..."
+        reason = reason if len(reason) <= 400 else reason[:397] + "..."
+        entry = f"\n\n({str(n).zfill(2)}) <code>{html_escape(link)}</code>\n<i>{html_escape(reason)}</i>"
+        if len(current) + len(entry) >= 4096:
+            texts.append(current)
+            current = entry.lstrip("\n")
+        else:
+            current += entry
+    texts.append(current)
+    return texts
+
+
 async def SendLogs(is_leech: bool):
     global Transfer, Messages
     final_text = f"<b>☘️ File Count:</b>  <code>{len(Transfer.sent_file)}</code>\n\n<b>📜 Logs:</b>\n"
@@ -315,11 +335,17 @@ async def SendLogs(is_leech: bool):
         else sizeUnit(Transfer.total_down_size)
     )
 
+    failed_n = len(LinkResults.failed)
+    failed_line = (
+        f"├<b>⚠️ Failed » </b><code>{failed_n} link(s)</code>\n" if failed_n else ""
+    )
+
     last_text = (
         f"\n\n<b>#{(BOT.Mode.mode).upper()}_COMPLETE 🔥</b>\n\n"
         + f"╭<b>📛 Name » </b><code>{Messages.download_name}</code>\n"
         + f"├<b>📦 Size » </b><code>{size}</code>\n"
         + file_count
+        + failed_line
         + f"╰<b>🍃 Saved Time »</b> <code>{getTime((datetime.now() - BotTimes.start_time).seconds)}</code>"
     )
 
@@ -375,6 +401,14 @@ async def SendLogs(is_leech: bool):
                 Err = f"<b>Error Sending logs » </b><i>{e}</i>"
                 Err += f"\n\n<i>⚠️ If You are Unknown with this **ERROR**, Then Forward This Message in [Colab Leecher Discussion](https://t.me/Colab_Leecher_Discuss) Where [Xron Trix](https://t.me/XronTrix) may fix it</i>"
                 await MSG.status_msg.reply_text(text=Err)
+
+        if LinkResults.failed:
+            for text in failed_report(LinkResults.failed):
+                for target in (MSG.sent_msg, MSG.status_msg):
+                    try:
+                        await target.reply_text(text=text, parse_mode=ParseMode.HTML)
+                    except Exception as e:
+                        logging.error(f"Error sending the failed links report: {e}")
 
     BOT.State.started = False
     BOT.State.task_going = False
