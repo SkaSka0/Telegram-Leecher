@@ -6,7 +6,7 @@ import yt_dlp
 from asyncio import sleep
 from threading import Thread
 from os import makedirs, path as ospath
-from colab_leecher.utility.handler import cancelTask
+from colab_leecher.utility.errors import LinkError
 from colab_leecher.utility.variables import YTDL, MSG, Messages, Paths
 from colab_leecher.utility.helper import getTime, keyboard, sizeUnit, status_bar, sysINFO
 
@@ -158,10 +158,8 @@ async def get_YT_Name(link):
     with yt_dlp.YoutubeDL({"logger": MyLogger()}) as ydl:
         try:
             info = ydl.extract_info(link, download=False)
-            if "title" in info and info["title"]: 
+            if "title" in info and info["title"]:
                 return info["title"]
-            else:
-                return "UNKNOWN DOWNLOAD NAME"
-        except Exception as e:
-            await cancelTask(f"Can't Download from this link. Because: {str(e)}")
             return "UNKNOWN DOWNLOAD NAME"
+        except Exception as e:
+            raise LinkError(f"Cannot download from this link. Because: {e}")

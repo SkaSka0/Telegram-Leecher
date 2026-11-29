@@ -6,6 +6,7 @@ import logging
 import subprocess
 from datetime import datetime
 from colab_leecher.utility.helper import sizeUnit, status_bar
+from colab_leecher.utility.errors import LinkError, TaskAbort
 from colab_leecher.utility.variables import BOT, Aria2c, Paths, Messages, BotTimes
 
 
@@ -60,7 +61,9 @@ async def aria2_Download(link: str, num: int):
         else:
             reason = f"aria2c exited with code {exit_code}."
         logging.error(f"{reason} Link: {link}\nError: {error_output}")
-        raise RuntimeError(reason)
+        if exit_code == 9:
+            raise TaskAbort(reason)
+        raise LinkError(reason)
 
 def get_Aria2c_Name(link):
     if len(BOT.Options.custom_name) != 0:

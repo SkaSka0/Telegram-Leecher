@@ -5,20 +5,23 @@ import logging
 from datetime import datetime
 from os import path as ospath
 from colab_leecher import colab_bot
-from colab_leecher.utility.handler import cancelTask
+from colab_leecher.utility.errors import LinkError
 from colab_leecher.utility.variables import Transfer, Paths, Messages, BotTimes
 from colab_leecher.utility.helper import speedETA, getTime, sizeUnit, status_bar
 
 
 async def media_Identifier(link):
     parts = link.split("/")
-    message_id, message = parts[-1], None
-    msg_chat_id = "-100" + parts[4]
-    message_id, msg_chat_id = int(message_id), int(msg_chat_id)
+    try:
+        message_id = int(parts[-1])
+        msg_chat_id = int("-100" + parts[4])
+    except (ValueError, IndexError):
+        raise LinkError("Invalid Telegram message link.")
     try:
         message = await colab_bot.get_messages(msg_chat_id, message_id)
     except Exception as e:
         logging.error(f"Error getting messages {e}")
+        raise LinkError(f"Could not get the Telegram message: {e}")
 
     media = (
         message.document  # type: ignore
@@ -32,9 +35,8 @@ async def media_Identifier(link):
         or None
     )
     if media is None:
-        logging.error("Couldn't Download Telegram Message")
-        await cancelTask("Couldn't Download Telegram Message")
-        return
+        logging.error("Telegram message has no downloadable media")
+        raise LinkError("The Telegram message has no downloadable media.")
     return media, message
 
 
@@ -80,17 +82,12 @@ async def download_progress(current, total):
 
 async def TelegramDownload(link, num):
     global start_time, TRANSFER_INFO
-    media, message = await media_Identifier(link) # type: ignore
-    if media is not None:
-        name = media_Name(media, message)
-    else:
-        logging.error("Couldn't Download Telegram Message")
-        await cancelTask("Couldn't Download Telegram Message")
-        return
+    media, message = await media_Identifier(link)
+    name = media_Name(media, message)
 
     Messages.status_head = f"<b>📥 DOWNLOADING FROM » </b><i>🔗Link {str(num).zfill(2)}</i>\n\n<code>{name}</code>\n"
     start_time = datetime.now()
     file_path = ospath.join(Paths.down_path, name)
-    
-    await message.download(progress=download_progress, in_memory=False, file_name=file_path) # type: ignore
+
+    await message.download(progress=download_progress, in_memory=False, file_name=file_path)  # type: ignore
     Transfer.down_bytes.append(media.file_size)

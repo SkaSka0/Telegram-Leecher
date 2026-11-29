@@ -14,7 +14,7 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaIoBaseDownload
 
-from colab_leecher.utility.handler import cancelTask
+from colab_leecher.utility.errors import LinkError
 from colab_leecher.utility.helper import sizeUnit, getTime, speedETA, status_bar
 from colab_leecher.utility.variables import Gdrive, Messages, Paths, BotTimes, Transfer
 
@@ -28,50 +28,47 @@ async def build_service() -> None:
     Loads credentials from Paths.access_token (token.pickle). If the
     credentials are expired and a refresh token is available, they are
     refreshed automatically and the updated token is persisted back to
-    disk so subsequent runs don't need to prompt the user again.
+    disk so subsequent runs do not need to prompt the user again.
 
-    Cancels the current task via cancelTask() if the token file is
-    missing, in an outdated (pre-refresh-support) format, or if
-    refreshing fails (e.g. a revoked or invalid refresh token) —
-    instructing the user to regenerate token.pickle.
+    Raises LinkError if the token file is missing, in an outdated
+    (pre-refresh-support) format, or if refreshing fails (e.g. a revoked
+    or invalid refresh token). Only Drive links are affected, so the rest
+    of a batch can continue.
     """
     global Gdrive
 
+    setup_hint = "See docs/011_GDRIVE.md."
+
     if not ospath.exists(Paths.access_token):
-        await cancelTask(
-            "token.pickle NOT FOUND ! Stop the Bot and Run the Google "
-            "Drive Cell to Generate, then Try again !"
+        raise LinkError(
+            f"Google Drive is not set up (token.pickle not found). {setup_hint}"
         )
-        return
 
     with open(Paths.access_token, "rb") as token:
         creds = pickle.load(token)
 
     if not isinstance(creds, Credentials):
-        await cancelTask(
+        raise LinkError(
             "token.pickle is in an outdated format that does not support "
-            "automatic refresh. Please regenerate it using the updated "
-            "Google Drive Authentication cell."
+            f"automatic refresh. Regenerate it. {setup_hint}"
         )
-        return
 
     if creds.expired and creds.refresh_token:
         try:
             creds.refresh(Request())
         except Exception as error:
             logging.error(f"Failed to refresh Google Drive token: {error}")
-            await cancelTask(
+            raise LinkError(
                 "Google Drive token refresh failed (it may have been "
-                "revoked or expired beyond renewal). Please regenerate "
-                "token.pickle using the Google Drive Authentication cell."
-            )
-            return
+                f"revoked or expired beyond renewal). Regenerate token.pickle. {setup_hint}"
+            ) from error
         else:
             with open(Paths.access_token, "wb") as token_file:
                 pickle.dump(creds, token_file)
             logging.info("Google Drive token refreshed and saved.")
 
     Gdrive.service = build("drive", "v3", credentials=creds)
+
 
 async def g_DownLoad(link, num):
     global start_time, down_msg
@@ -90,13 +87,14 @@ async def getIDFromURL(link: str):
         regex = r"https:\/\/drive\.google\.com\/(?:drive(.*?)\/folders\/|file(.*?)?\/d\/)([-\w]+)"
         res = re_search(regex, link)
         if res is None:
-            await cancelTask("G-Drive ID not found in Link.")
             logging.error("G-Drive ID not found.")
-            return
-        else:
-            return res.group(3)
+            raise LinkError("G-Drive ID not found in Link.")
+        return res.group(3)
     parsed = urlparse(link)
-    return parse_qs(parsed.query)["id"][0]
+    try:
+        return parse_qs(parsed.query)["id"][0]
+    except (KeyError, IndexError):
+        raise LinkError("G-Drive ID not found in Link.")
 
 
 def getFilesByFolderID(folder_id):
@@ -180,14 +178,12 @@ async def gDownloadFile(file_id, path):
     except HttpError as error:
         err = "Sorry, the specified file or folder does not exist or is not accessible."
         logging.info(err)
-        await cancelTask(err)
-        return
+        raise LinkError(err)
     else:
         if file["mimeType"].startswith("application/vnd.google-apps"):
             err = "Sorry, the specified ID is for a Google Docs, Sheets, Slides, or Forms document. You can only download these types of files in specific formats."
             logging.info(err)
-            await cancelTask(err)
-            return
+            raise LinkError(err)
         else:
             try:
                 file_name = file.get("name", f"untitleddrivefile_{file_id}")
@@ -242,17 +238,14 @@ async def gDownloadFile(file_id, path):
                     error
                 ):
                     logging.error("Download quota for the file has been exceeded.")
-                    await cancelTask("Download quota for the file has been exceeded.")
-                    return
+                    raise LinkError("Download quota for the file has been exceeded.")
                 else:
                     logging.error("HttpError While Downloading: {0}".format(error))
-                    await cancelTask("HttpError While Downloading: {0}".format(error))
-                    return
+                    raise LinkError("HttpError While Downloading: {0}".format(error))
 
             except Exception as e:
                 logging.error("Error downloading: {0}".format(e))
-                await cancelTask("Error downloading: {0}".format(e))
-                return
+                raise LinkError("Error downloading: {0}".format(e))
 
 
 async def gDownloadFolder(folder_id, path):
