@@ -1,7 +1,9 @@
 # copyright 2023 © Xron Trix | https://github.com/Xrontrix10
 
 
+import errno
 import logging
+import re
 import yt_dlp
 from asyncio import sleep
 from threading import Thread
@@ -16,6 +18,7 @@ async def YTDL_Status(link, num):
     name = await get_YT_Name(link)
     Messages.status_head = f"<b>📥 DOWNLOADING FROM » </b><i>🔗Link {str(num).zfill(2)}</i>\n\n<code>{name}</code>\n"
 
+    YTDL.error = ""
     YTDL_Thread = Thread(target=YouTubeDL, name="YouTubeDL", args=(link,))
     YTDL_Thread.start()
 
@@ -43,6 +46,9 @@ async def YTDL_Status(link, num):
 
         await sleep(2.5)
 
+    if YTDL.error:
+        raise LinkError(YTDL.error)
+
 
 class MyLogger:
     def __init__(self):
@@ -63,6 +69,46 @@ class MyLogger:
         # if msg != "ERROR: Cancelling...":
         # print(msg)
         pass
+
+
+def _clean_error(error) -> str:
+    """Strip ANSI colour codes from a yt-dlp error message."""
+    return re.sub(r"\x1b\[[0-9;]*m", "", str(error)).strip()
+
+
+def _name_too_long(error) -> bool:
+    info = getattr(error, "exc_info", None)
+    if info and len(info) > 1 and isinstance(info[1], OSError):
+        return info[1].errno == errno.ENAMETOOLONG
+    return "File name too long" in str(error)
+
+
+def _id_outtmpl() -> dict:
+    return {
+        "default": f"{Paths.down_path}/%(id)s.%(ext)s",
+        "thumbnail": f"{Paths.thumbnail_ytdl}/%(id)s.%(ext)s",
+    }
+
+
+def _download_one(ydl, ydl_opts, video_url):
+    """Download one URL. Return None on success, or the error text.
+
+    When the file name is too long, retry once with a short id-based
+    template. Any other failure is returned instead of raised, so one bad
+    entry does not stop the rest of a playlist.
+    """
+    try:
+        ydl.download([video_url])
+        return None
+    except Exception as e:
+        if not _name_too_long(e) or ydl_opts["outtmpl"] == _id_outtmpl():
+            return _clean_error(e)
+    ydl_opts["outtmpl"] = _id_outtmpl()
+    try:
+        ydl.download([video_url])
+        return None
+    except Exception as e:
+        return _clean_error(e)
 
 
 def YouTubeDL(url):
@@ -117,42 +163,37 @@ def YouTubeDL(url):
             info_dict = ydl.extract_info(url, download=False)
             YTDL.header = "⌛ __Please WAIT a bit...__"
             if "_type" in info_dict and info_dict["_type"] == "playlist":
-                playlist_name = info_dict["title"] 
+                playlist_name = info_dict["title"]
                 if not ospath.exists(ospath.join(Paths.down_path, playlist_name)):
                     makedirs(ospath.join(Paths.down_path, playlist_name))
                 ydl_opts["outtmpl"] = {
                     "default": f"{Paths.down_path}/{playlist_name}/%(title)s.%(ext)s",
                     "thumbnail": f"{Paths.thumbnail_ytdl}/%(id)s.%(ext)s",
                 }
+                total, failures = 0, []
                 for entry in info_dict["entries"]:
-                    video_url = entry["webpage_url"]
-                    try:
-                        ydl.download([video_url])
-                    except yt_dlp.utils.DownloadError as e:
-                        if e.exc_info[0] == 36:
-                            ydl_opts["outtmpl"] = {
-                                "default": f"{Paths.down_path}/%(id)s.%(ext)s",
-                                "thumbnail": f"{Paths.thumbnail_ytdl}/%(id)s.%(ext)s",
-                            }
-                            ydl.download([video_url])
+                    if not entry:
+                        continue
+                    total += 1
+                    reason = _download_one(ydl, ydl_opts, entry["webpage_url"])
+                    if reason:
+                        failures.append(reason)
+                        logging.error(f"YTDL playlist entry failed: {reason}")
+                if total == 0:
+                    YTDL.error = "The playlist has no downloadable entries."
+                elif len(failures) == total:
+                    YTDL.error = f"All {total} playlist entries failed. First error: {failures[0]}"
+                elif failures:
+                    logging.warning(f"{len(failures)} of {total} playlist entries failed")
             else:
                 YTDL.header = ""
-                ydl_opts["outtmpl"] = {
-                    "default": f"{Paths.down_path}/%(id)s.%(ext)s",
-                    "thumbnail": f"{Paths.thumbnail_ytdl}/%(id)s.%(ext)s",
-                }
-                try:
-                    ydl.download([url])
-                except yt_dlp.utils.DownloadError as e:
-                    if e.exc_info[0] == 36:
-                        ydl_opts["outtmpl"] = {
-                            "default": f"{Paths.down_path}/%(id)s.%(ext)s",
-                            "thumbnail": f"{Paths.thumbnail_ytdl}/%(id)s.%(ext)s",
-                        }
-                        ydl.download([url])
+                ydl_opts["outtmpl"] = _id_outtmpl()
+                reason = _download_one(ydl, ydl_opts, url)
+                if reason:
+                    YTDL.error = reason
         except Exception as e:
             logging.error(f"YTDL ERROR: {e}")
-
+            YTDL.error = _clean_error(e)
 
 async def get_YT_Name(link):
     with yt_dlp.YoutubeDL({"logger": MyLogger()}) as ydl:
