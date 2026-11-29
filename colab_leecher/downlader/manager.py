@@ -7,6 +7,7 @@ from natsort import natsorted
 from datetime import datetime
 from asyncio import sleep, get_running_loop
 from colab_leecher.utility.handler import cancelTask
+from colab_leecher.utility.errors import LinkError, TaskAbort
 from colab_leecher.downlader.ytdl import YTDL_Status, get_YT_Name
 from colab_leecher.downlader.aria2 import aria2_Download, get_Aria2c_Name
 from colab_leecher.downlader.telegram import TelegramDownload, media_Identifier, media_Name
@@ -18,6 +19,8 @@ from colab_leecher.utility.variables import (
     Messages,
     Aria2c,
     BotTimes,
+    Paths,
+    LinkResults,
 )
 from colab_leecher.utility.helper import (
     isYtdlComplete,
@@ -65,56 +68,76 @@ def cleanup_new_files(path: str, before: set) -> None:
             pass
 
 
-async def downloadManager(source, is_ytdl: bool):
+async def _wait_ytdl_merge():
     message = "\n<b>Please Wait...</b> ⏳\n<i>Merging YTDL Video...</i> 🐬"
-    BotTimes.task_start = datetime.now()
+    try:
+        await MSG.status_msg.edit_text(
+            text=Messages.task_msg + Messages.status_head + message + sysINFO(),
+            reply_markup=keyboard(),
+        )
+    except Exception:
+        pass
+    while not isYtdlComplete():
+        await sleep(2)
+
+
+async def download_one(link: str, num: int, is_ytdl: bool):
+    """Download a single link. Raises LinkError or TaskAbort on failure."""
     if is_ytdl:
-        for i, link in enumerate(source):
-            await YTDL_Status(link, i + 1)
+        await YTDL_Status(link, num)
+        await _wait_ytdl_merge()
+    elif is_google_drive(link):
+        await g_DownLoad(link, num)
+    elif is_telegram(link):
+        await TelegramDownload(link, num)
+    elif is_ytdl_link(link):
+        await YTDL_Status(link, num)
+        await _wait_ytdl_merge()
+    else:
+        aria2_dn = f"<b>PLEASE WAIT ⌛</b>\n\n__Getting Download Info For__\n\n<code>{link}</code>"
         try:
             await MSG.status_msg.edit_text(
-                text=Messages.task_msg + Messages.status_head + message + sysINFO(),
-                reply_markup=keyboard(),
+                text=aria2_dn + sysINFO(), reply_markup=keyboard()
             )
-        except Exception:
-            pass
-        while not isYtdlComplete():
-            await sleep(2)
-    else:
-        for i, link in enumerate(source):
-            try:
-                if is_google_drive(link):
-                    await g_DownLoad(link, i + 1)
-                elif is_telegram(link):
-                    await TelegramDownload(link, i + 1)
-                elif is_ytdl_link(link):
-                    await YTDL_Status(link, i + 1)
-                    try:
-                        await MSG.status_msg.edit_text(
-                            text=Messages.task_msg
-                            + Messages.status_head
-                            + message
-                            + sysINFO(),
-                            reply_markup=keyboard(),
-                        )
-                    except Exception:
-                        pass
-                    while not isYtdlComplete():
-                        await sleep(2)
-                else:
-                    aria2_dn = f"<b>PLEASE WAIT ⌛</b>\n\n__Getting Download Info For__\n\n<code>{link}</code>"
-                    try:
-                        await MSG.status_msg.edit_text(
-                            text=aria2_dn + sysINFO(), reply_markup=keyboard()
-                        )
-                    except Exception as e1:
-                        print(f"Couldn't Update text ! Because: {e1}")
-                    Aria2c.link_info = False
-                    await aria2_Download(link, i + 1)
-            except Exception as Error:
-                await cancelTask(f"Download Error: {str(Error)}")
-                logging.error(f"Error While Downloading: {Error}")
-                return
+        except Exception as e1:
+            logging.warning(f"Could not update status text: {e1}")
+        Aria2c.link_info = False
+        await aria2_Download(link, num)
+
+
+def _all_failed_reason() -> str:
+    failed = LinkResults.failed
+    if len(failed) == 1:
+        return f"Download Error: {failed[0][1]}"
+    lines = [f"All {len(failed)} links failed."]
+    for n, (_, reason) in enumerate(failed, 1):
+        lines.append(f"{str(n).zfill(2)}. {reason[:150]}")
+    return "\n".join(lines)[:3000]
+
+
+async def downloadManager(source, is_ytdl: bool):
+    BotTimes.task_start = datetime.now()
+    for i, link in enumerate(source):
+        before = snapshot_files(Paths.down_path)
+        try:
+            await download_one(link, i + 1, is_ytdl)
+        except TaskAbort as e:
+            await cancelTask(f"Download Error: {e}")
+            return
+        except LinkError as e:
+            reason = e.reason
+        except Exception as e:
+            logging.exception(f"Unexpected error for link {i + 1}")
+            reason = f"Unexpected error: {e}"
+        else:
+            LinkResults.ok.append(link)
+            continue
+        cleanup_new_files(Paths.down_path, before)
+        LinkResults.failed.append((link, reason))
+        logging.error(f"Skipped link {i + 1}: {reason}")
+
+    if not LinkResults.ok:
+        await cancelTask(_all_failed_reason())
 
 
 async def calDownSize(sources):

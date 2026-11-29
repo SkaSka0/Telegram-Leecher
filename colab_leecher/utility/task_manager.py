@@ -212,6 +212,9 @@ async def Do_Leech(source, is_dir, is_ytdl, is_zip, is_unzip, is_dualzip):
     else:
         await downloadManager(source, is_ytdl)
 
+        if not BOT.State.task_going:
+            return
+
         Transfer.total_down_size = getSize(Paths.down_path)
 
         # Renaming Files With Custom Name
