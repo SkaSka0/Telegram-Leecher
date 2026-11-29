@@ -37,7 +37,7 @@ async def build_service() -> None:
     """
     global Gdrive
 
-    setup_hint = "See docs/011_GDRIVE.md."
+    setup_hint = "See docs/008_GDRIVE.md."
 
     if not ospath.exists(Paths.access_token):
         raise LinkError(

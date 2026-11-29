@@ -6,6 +6,12 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_V
 
 Rencana (lihat [004_ISSUES.md](004_ISSUES.md)): nama kustom per link (FEAT-008), akan menjadi **0.3.0**.
 
+## [0.2.1] - 2026-11-30
+
+### Diperbaiki
+
+- Pesan error Google Drive menunjuk ke `docs/008_GDRIVE.md` setelah dokumen di `docs/` dinomori ulang.
+
 ## [0.2.0] - 2026-11-29
 
 Batch tahan-gagal: satu link yang bermasalah tidak lagi menghentikan seluruh task. Rencana dan keputusannya ada di [plans/001_batch-resilience.md](plans/001_batch-resilience.md).
