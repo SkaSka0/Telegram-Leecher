@@ -1,6 +1,6 @@
 # Rencana: Satu Link Gagal Tidak Menghentikan Batch
 
-**Status:** rencana, belum dikerjakan.
+**Status:** rencana, keputusan sudah dikonfirmasi (27 November 2026), belum dikerjakan.
 **Pelacak:** [BUG-001 di 007_ISSUES.md](../007_ISSUES.md)
 **Prasyarat:** uji 7.8, 7.9, dan 7.10 di [005_TESTING.md](../005_TESTING.md) selesai, dan `git status --short` bersih.
 
@@ -31,8 +31,8 @@ Saat mengirim banyak link sekaligus, satu link yang gagal atau tidak valid memba
 
 | Jenis | Contoh | Tindakan |
 |---|---|---|
-| **Per-link** | aria2 exit 3 (tidak ditemukan), 19 (DNS), 22 (respons HTTP aneh), 24 (autentikasi), timeout; file Drive tidak ada atau akses ditolak; pesan Telegram tanpa media atau tidak bisa diakses; yt-dlp `DownloadError`; baris bukan link | Catat, bersihkan parsial, **lanjut** |
-| **Per-task** | Disk penuh (aria2 exit 9); `token.pickle` hilang atau refresh gagal; Cancel dari pengguna | **Hentikan** dengan `cancelTask` |
+| **Per-link** | aria2 exit 3 (tidak ditemukan), 19 (DNS), 22 (respons HTTP aneh), 24 (autentikasi), timeout; file Drive tidak ada atau akses ditolak; token Google Drive tidak ada, berformat lama, atau gagal di-refresh; pesan Telegram tanpa media atau tidak bisa diakses; yt-dlp `DownloadError`; baris bukan link | Catat, bersihkan parsial, **lanjut** |
+| **Per-task** | Disk penuh (aria2 exit 9); Cancel dari pengguna | **Hentikan** dengan `cancelTask` |
 
 ## Desain
 
@@ -96,7 +96,7 @@ if not LinkResults.ok:
 | Berkas | Perubahan |
 |---|---|
 | `aria2.py` | `RuntimeError` hasil patch 4.14 menjadi `LinkError`; exit code 9 (disk penuh) menjadi `TaskAbort` |
-| `gdrive.py` | `getIDFromURL` dan `gDownloadFile`: `cancelTask` diganti `raise LinkError`. `build_service` (token hilang atau refresh gagal) menjadi `TaskAbort` |
+| `gdrive.py` | `getIDFromURL` dan `gDownloadFile`: `cancelTask` diganti `raise LinkError`. `build_service` (token hilang, berformat lama, atau refresh gagal) menjadi `LinkError` dengan alasan netral (`Google Drive is not set up ... See docs/011_GDRIVE.md.`), karena hanya link Drive yang terdampak |
 | `telegram.py` | `media_Identifier` melempar `LinkError` bila pesan atau media tidak ada, dan tidak lagi memanggil `cancelTask` atau mengembalikan `None` |
 | `ytdl.py` | `get_YT_Name` melempar `LinkError`; lihat poin 5 untuk thread |
 
@@ -131,7 +131,7 @@ def cleanup_new_files(path: str, before: set) -> None:
 
 ### 7. `calDownSize` dan `get_d_name`
 
-- Bungkus per link; gagal berarti **dilewati** (ukuran tidak dihitung), tanpa `cancelTask`.
+- Bungkus per link; gagal berarti **dilewati** (ukuran tidak dihitung), tanpa `cancelTask`. Kegagalan ini dicatat ke `LinkResults.failed` dan link itu dilewati juga di `downloadManager`, supaya tidak dicoba lagi (untuk Drive tanpa token, `Gdrive.service` masih `None` dan akan menghasilkan error yang membingungkan).
 - `get_d_name` mencoba link berurutan sampai ada nama; bila semua gagal, pakai nama generik `UNKNOWN DOWNLOAD NAME`. Tidak ada pembatalan di tahap ini.
 
 ### 8. Validasi baris di `handle_url`
@@ -139,7 +139,8 @@ def cleanup_new_files(path: str, before: set) -> None:
 - Pisahkan baris menjadi **valid** (URL `http(s)`, magnet, path yang ada) dan **dilewati** (bukan link, atau domain tidak didukung).
 - Bila ada yang dilewati, balas satu pesan: "Skipped N line(s): ..." dan lanjutkan dengan yang valid.
 - Bila tidak ada yang valid, tolak seluruh pesan seperti sekarang.
-- Ini mengubah patch 4.13 dari "tolak seluruh pesan" menjadi "lewati baris Mega/Terabox dan beri tahu". **Perlu konfirmasi** (lihat bagian keputusan).
+- Link Google Drive juga dilewati dengan pemberitahuan selama `token.pickle` belum ada (Drive masih ditunda, [011_GDRIVE.md](../011_GDRIVE.md)). Begitu token dibuat, link Drive otomatis diproses lagi tanpa perubahan kode.
+- Ini mengubah patch 4.13 dari "tolak seluruh pesan" menjadi "lewati baris Mega/Terabox dan beri tahu". **Sudah dikonfirmasi** (lihat bagian keputusan).
 
 ### 9. Laporan akhir (`SendLogs` di `handler.py`)
 
@@ -183,6 +184,7 @@ Gunakan server HTTP lokal dari [005_TESTING.md](../005_TESTING.md) dengan `a.txt
 | 9 | Dua link berhasil + nama kustom `[x.txt]` | Nama kustom dilewati dengan peringatan; kedua file utuh |
 | 10 | Cancel di tengah batch | `#TASK_STOPPED` dengan `Reason » User Cancelled !`; semua dihentikan |
 | 11 | Satu link gagal di tengah batch besar | Tidak ada file parsial (`.aria2`, `.part`) di dump |
+| 12 | Link Drive (`https://drive.google.com/file/d/ABC123/view`) + `a.txt`, tanpa `token.pickle` | Link Drive dilewati dengan alasan jelas; `a.txt` tetap terkirim; tidak ada `AttributeError` atau `TypeError`. Pastikan `~/.local/share/telegram-leecher/token.pickle` tidak ada |
 
 ## Risiko
 
@@ -190,9 +192,9 @@ Gunakan server HTTP lokal dari [005_TESTING.md](../005_TESTING.md) dengan `a.txt
 - `Transfer.down_bytes` hanya boleh bertambah pada link yang berhasil, supaya persentase progres tetap benar.
 - Perubahan menyentuh banyak berkas; kerjakan bertahap dan selalu pertahankan commit kecil.
 
-## Keputusan yang perlu dikonfirmasi
+## Keputusan (dikonfirmasi 27 November 2026)
 
-1. **Baris Mega/Terabox:** dilewati dengan pemberitahuan (disarankan) atau tetap menolak seluruh pesan seperti sekarang?
-2. **Link gagal diulang otomatis?** Aria2 sudah memakai `--max-tries=3`, jadi tambahan percobaan ulang di tingkat bot tidak disarankan.
-3. **Format ringkasan:** satu pesan terpisah berisi daftar link gagal (disarankan), atau digabung ke `#LEECH_COMPLETE` saja?
-4. **Bila semua link gagal:** tetap `#TASK_STOPPED` (disarankan) atau `#LEECH_COMPLETE` dengan 0 file?
+1. **Baris Mega/Terabox:** dilewati dengan pemberitahuan. Berlaku juga untuk link Google Drive selama `token.pickle` belum ada.
+2. **Retry otomatis tingkat bot:** tidak ada; aria2 sudah memakai `--max-tries=3`.
+3. **Ringkasan link gagal:** satu pesan terpisah berisi daftar link gagal dan alasannya.
+4. **Semua link gagal:** tetap `#TASK_STOPPED` dengan daftar alasan.

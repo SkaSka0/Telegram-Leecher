@@ -58,7 +58,7 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Rencana: [plans/001_batch-resilience.md](plans/001_batch-resilience.md)
 
 ### BUG-004 · Pesan error Google Drive masih menyebut "Run the Google Drive Cell"
-- Status: ide
+- Status: direncanakan (ditangani BUG-001, langkah 3)
 - Prioritas: rendah
 - Area: `downlader/gdrive.py` (`build_service`)
 - Detail: sisa teks Colab. Ganti dengan petunjuk lokal (jalankan `gdrive_token.py`, lihat [011_GDRIVE.md](011_GDRIVE.md)). Sebaiknya dikerjakan bersamaan dengan FEAT-004.
