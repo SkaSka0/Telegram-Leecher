@@ -56,6 +56,7 @@ class YTDL:
     eta = ""
     done = ""
     left = ""
+    error = ""
 
 
 class Transfer:
@@ -69,6 +70,11 @@ class Transfer:
 class TaskError:
     state = False
     text = ""
+
+
+class LinkResults:
+    ok = []  # links that finished
+    failed = []  # (link, reason) pairs
 
 
 class BotTimes:
