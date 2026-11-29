@@ -1,6 +1,7 @@
 # copyright 2023 © Xron Trix | https://github.com/Xrontrix10
 
 
+import os
 import logging
 from natsort import natsorted
 from datetime import datetime
@@ -33,6 +34,35 @@ from colab_leecher.downlader.gdrive import (
     getFileMetadata,
     getIDFromURL,
 )
+
+
+def snapshot_files(path: str) -> set:
+    """Return the set of every file path currently under `path`."""
+    found = set()
+    for root, _, names in os.walk(path):
+        for n in names:
+            found.add(os.path.join(root, n))
+    return found
+
+
+def cleanup_new_files(path: str, before: set) -> None:
+    """Delete files created under `path` since `before` was taken.
+
+    Removes partial downloads (.aria2, .part, .ytdl, half-written files)
+    left by a failed link, then prunes the empty folders they leave behind.
+    """
+    for f in snapshot_files(path) - before:
+        try:
+            os.remove(f)
+        except OSError as e:
+            logging.warning(f"Could not remove {f}: {e}")
+    for root, _, _ in os.walk(path, topdown=False):
+        if root == path:
+            continue
+        try:
+            os.rmdir(root)  # only succeeds when the folder is empty
+        except OSError:
+            pass
 
 
 async def downloadManager(source, is_ytdl: bool):
