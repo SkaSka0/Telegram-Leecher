@@ -6,6 +6,7 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [008_V
 
 Rencana, belum dikerjakan (lihat [plans/001_batch-resilience.md](plans/001_batch-resilience.md)). Akan menjadi **0.2.0** bila selesai:
 
+- Unduhan YouTube tidak lagi gagal dengan `Requested format is not available`: pemilih format kini mencoba video MP4 + audio M4A, lalu video + audio terbaik, lalu berkas gabungan.
 - Satu link gagal atau tidak valid tidak lagi membatalkan seluruh batch; link bermasalah dilewati dan dilaporkan di akhir.
 - File parsial dari link yang gagal dibersihkan.
 - Nama kustom hanya diterapkan bila hasil unduhan satu file.

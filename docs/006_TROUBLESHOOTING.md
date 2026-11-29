@@ -17,3 +17,5 @@ Gejala yang pernah muncul selama migrasi beserta solusinya.
 | YouTube gagal / "no JS runtime" | Pasang `deno` atau `nodejs`, update `yt-dlp` |
 | Perintah terminal dengan `<<'EOF'` gagal | Itu sintaks bash. Di fish pakai `printf`, `python -c '...'`, atau editor |
 | `grep` menampilkan "binary file matches" di `__pycache__` | File bytecode lama, abaikan atau pakai `grep -I --include="*.py"` |
+| YouTube gagal dengan `Requested format is not available` | Selector `best` menuntut satu berkas gabungan video+audio yang makin jarang ada di YouTube. Bot memakai `bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/b`. Bandingkan dengan `.venv/bin/yt-dlp --simulate -f best URL` dan `.venv/bin/yt-dlp --simulate URL` |
+| Peringatan `n challenge solving failed` dari yt-dlp | Runtime JS ada tetapi paket pemecah tantangan `yt-dlp-ejs` belum terpasang. Jalankan `uv pip install -U "yt-dlp[default]"` dan cek `.venv/bin/python -c "import yt_dlp_ejs"`. Tanpa itu, format resolusi tinggi bisa hilang |
