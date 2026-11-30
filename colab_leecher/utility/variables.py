@@ -11,6 +11,7 @@ _DATA = _P.home() / ".local" / "share" / "telegram-leecher"
 
 class BOT:
     SOURCE = []
+    SOURCE_NAMES = []
     TASK = None
     SPLIT_SIZE_MB = 1950
     SPLIT_SIZE_BYTES = SPLIT_SIZE_MB * 1024 * 1024
@@ -33,6 +34,7 @@ class BOT:
         caption = "code"
         video_out = "mp4"
         custom_name = ""
+        link_name = ""
         zip_pswd = ""
         unzip_pswd = ""
 
