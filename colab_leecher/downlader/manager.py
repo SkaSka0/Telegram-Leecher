@@ -68,6 +68,71 @@ def cleanup_new_files(path: str, before: set) -> None:
             pass
 
 
+def _link_names(source) -> list:
+    """Return one custom name per link ('' keeps the original name)."""
+    names = BOT.SOURCE_NAMES
+    if len(names) != len(source) or not any(names):
+        return [""] * len(source)
+    if BOT.Mode.type != "normal":
+        LinkResults.warnings.append(
+            "The per-link names were skipped: they only apply in Regular mode. "
+            "In Compress, Extract and UnDoubleZip send a single name."
+        )
+        return [""] * len(source)
+    return names
+
+
+def _rename_thumbnail(old_base: str, new_base: str) -> None:
+    """Keep the yt-dlp thumbnail matched to a renamed video (thumbMaintainer finds it by file name)."""
+    folder = Paths.thumbnail_ytdl
+    if not os.path.isdir(folder):
+        return
+    for f in os.listdir(folder):
+        base, ext = os.path.splitext(f)
+        if base == old_base:
+            try:
+                os.rename(os.path.join(folder, f), os.path.join(folder, new_base + ext))
+            except OSError as e:
+                logging.warning(f"Could not rename the thumbnail {f}: {e}")
+            return
+
+
+def apply_link_name(before: set, name: str, num: int) -> None:
+    """Rename the single file that link `num` produced.
+
+    A link that produced more than one file (playlist, Drive folder) keeps
+    its original names, and a note goes to the final report.
+    """
+    name = name.replace("/", "-").strip()
+    if not name:
+        return
+    new_files = snapshot_files(Paths.down_path) - before
+    if len(new_files) != 1:
+        LinkResults.warnings.append(
+            f"The name {name} was skipped for link {num}: it produced "
+            f"{len(new_files)} files, which keep their original names."
+        )
+        return
+    (old_path,) = new_files
+    ext = os.path.splitext(old_path)[1]
+    if ext and not name.lower().endswith(ext.lower()):
+        name += ext
+    new_path = os.path.join(os.path.dirname(old_path), name)
+    if os.path.exists(new_path):
+        LinkResults.warnings.append(
+            f"The name {name} was skipped for link {num}: a file with that name already exists."
+        )
+        return
+    try:
+        os.rename(old_path, new_path)
+    except OSError as e:
+        LinkResults.warnings.append(f"The name {name} was skipped for link {num}: {e}")
+        return
+    _rename_thumbnail(
+        os.path.splitext(os.path.basename(old_path))[0], os.path.splitext(name)[0]
+    )
+
+
 async def _wait_ytdl_merge():
     message = "\n<b>Please Wait...</b> ⏳\n<i>Merging YTDL Video...</i> 🐬"
     try:
@@ -118,10 +183,12 @@ def _all_failed_reason() -> str:
 async def downloadManager(source, is_ytdl: bool):
     BotTimes.task_start = datetime.now()
     pre_failed = {l for l, _ in LinkResults.failed}
+    names = _link_names(source)                      # baru
     for i, link in enumerate(source):
         if link in pre_failed:
             continue
         before = snapshot_files(Paths.down_path)
+        BOT.Options.link_name = names[i]             # baru
         try:
             await download_one(link, i + 1, is_ytdl)
         except TaskAbort as e:
@@ -134,10 +201,13 @@ async def downloadManager(source, is_ytdl: bool):
             reason = f"Unexpected error: {e}"
         else:
             LinkResults.ok.append(link)
+            apply_link_name(before, names[i], i + 1)  # baru
             continue
         cleanup_new_files(Paths.down_path, before)
         LinkResults.failed.append((link, reason))
         logging.error(f"Skipped link {i + 1}: {reason}")
+
+    BOT.Options.link_name = ""                       # baru
 
     if not LinkResults.ok:
         await cancelTask(_all_failed_reason())
