@@ -6,7 +6,7 @@ from datetime import datetime
 from os import path as ospath
 from colab_leecher import colab_bot
 from colab_leecher.utility.errors import LinkError
-from colab_leecher.utility.variables import Transfer, Paths, Messages, BotTimes
+from colab_leecher.utility.variables import Transfer, Paths, Messages, BotTimes, BOT
 from colab_leecher.utility.helper import speedETA, getTime, sizeUnit, status_bar
 
 
@@ -84,8 +84,9 @@ async def TelegramDownload(link, num):
     global start_time, TRANSFER_INFO
     media, message = await media_Identifier(link)
     name = media_Name(media, message)
+    shown = BOT.Options.link_name or name
 
-    Messages.status_head = f"<b>📥 DOWNLOADING FROM » </b><i>🔗Link {str(num).zfill(2)}</i>\n\n<code>{name}</code>\n"
+    Messages.status_head = f"<b>📥 DOWNLOADING FROM » </b><i>🔗Link {str(num).zfill(2)}</i>\n\n<code>{shown}</code>\n"
     start_time = datetime.now()
     file_path = ospath.join(Paths.down_path, name)
 

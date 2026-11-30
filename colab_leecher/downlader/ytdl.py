@@ -9,15 +9,16 @@ from asyncio import sleep
 from threading import Thread
 from os import makedirs, path as ospath
 from colab_leecher.utility.errors import LinkError
-from colab_leecher.utility.variables import YTDL, MSG, Messages, Paths
+from colab_leecher.utility.variables import YTDL, MSG, Messages, Paths, BOT
 from colab_leecher.utility.helper import getTime, keyboard, sizeUnit, status_bar, sysINFO
 
 
 async def YTDL_Status(link, num):
     global Messages, YTDL
     name = await get_YT_Name(link)
-    Messages.status_head = f"<b>📥 DOWNLOADING FROM » </b><i>🔗Link {str(num).zfill(2)}</i>\n\n<code>{name}</code>\n"
+    shown = BOT.Options.link_name or name
 
+    Messages.status_head = f"<b>📥 DOWNLOADING FROM » </b><i>🔗Link {str(num).zfill(2)}</i>\n\n<code>{shown}</code>\n"
     YTDL.error = ""
     YTDL_Thread = Thread(target=YouTubeDL, name="YouTubeDL", args=(link,))
     YTDL_Thread.start()
