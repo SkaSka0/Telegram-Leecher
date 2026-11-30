@@ -10,15 +10,17 @@ from colab_leecher.utility.handler import cancelTask
 from .utility.variables import BOT, MSG, BotTimes, Paths
 from .utility.task_manager import taskScheduler, task_starter
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+from ._version import __version__, details, version_text
 from .utility.helper import (
     isLink,
     setThumbnail,
     message_deleter,
     send_settings,
-    split_sources,
+    split_sources_named,
     skipped_notice,
+    argValue,
+    names_notice,
 )
-from ._version import __version__, details, version_text
 
 owner_only = filters.user(OWNER)
 
@@ -123,29 +125,40 @@ async def handle_url(client, message):
     BOT.Options.custom_name = ""
     BOT.Options.zip_pswd = ""
     BOT.Options.unzip_pswd = ""
+    BOT.SOURCE_NAMES = []
 
     if src_request_msg:
         await src_request_msg.delete()
     if BOT.State.task_going == False and BOT.State.started:
         temp_source = [l.strip() for l in message.text.splitlines() if l.strip()]
 
-        # Check for arguments in message
-        for _ in range(3):
-            if not temp_source:
-                break
-            elif temp_source[-1][0] == "[":
-                BOT.Options.custom_name = temp_source[-1][1:-1]
-                temp_source.pop()
-            elif temp_source[-1][0] == "{":
-                BOT.Options.zip_pswd = temp_source[-1][1:-1]
-                temp_source.pop()
-            elif temp_source[-1][0] == "(":
-                BOT.Options.unzip_pswd = temp_source[-1][1:-1]
-                temp_source.pop()
+        # Argument lines sit at the bottom of the message, in any order:
+        # [name] (one per link), {zip password} and (unzip password).
+        names = []
+        while temp_source and temp_source[-1][0] in "[{(":
+            line = temp_source.pop()
+            value = argValue(line)
+            if line[0] == "[":
+                names.insert(0, value.strip())
+            elif line[0] == "{":
+                BOT.Options.zip_pswd = value
             else:
-                break
+                BOT.Options.unzip_pswd = value
 
-        temp_source, skipped = split_sources(temp_source, BOT.Mode.mode)
+        dir_mode = BOT.Mode.mode == "dir-leech"
+        if len(names) == 1:
+            # A single [name] keeps its old meaning: the archive name
+            # (Compress) or the name of the one downloaded file (Regular).
+            BOT.Options.custom_name = names.pop()
+        elif len(names) > 1 and (dir_mode or len(names) != len(temp_source)):
+            await message.reply_text(
+                names_notice(len(names), len(temp_source), dir_mode), quote=True
+            )
+            return
+
+        temp_source, skipped, source_names = split_sources_named(
+            temp_source, names, BOT.Mode.mode
+        )
         if skipped:
             await message.reply_text(
                 skipped_notice(skipped, nothing_valid=not temp_source), quote=True
@@ -154,6 +167,8 @@ async def handle_url(client, message):
             return
 
         BOT.SOURCE = temp_source
+        BOT.SOURCE_NAMES = source_names
+
         keyboard = InlineKeyboardMarkup(
             [
                 [InlineKeyboardButton("Regular", callback_data="normal")],
