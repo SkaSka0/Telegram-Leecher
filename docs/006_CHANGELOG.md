@@ -6,6 +6,24 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_V
 
 Rencana (lihat [004_ISSUES.md](004_ISSUES.md)): nama kustom per link (FEAT-008), akan menjadi **0.3.0**.
 
+## [0.3.0] - 2026-11-30
+
+### Ditambahkan
+
+- Nama kustom per link (FEAT-008): beberapa baris `[nama]` dipasangkan dengan link menurut urutan. Jumlah nama harus sama dengan jumlah link, kalau tidak pesan ditolak dengan penjelasan. `[]` mempertahankan nama asli.
+- Nama tanpa ekstensi otomatis diberi ekstensi file asli.
+- Pesan status menampilkan nama per link.
+
+### Diubah
+
+- Batas tiga baris argumen di `handle_url` dihapus. Satu `[nama]` tetap berarti nama arsip (Compress) atau nama file tunggal (Regular).
+- Nama per link hanya berlaku di mode Regular; di mode lain diabaikan dengan peringatan.
+- Argumen tanpa tanda penutup (misalnya `[nama`) tidak lagi memotong karakter terakhir.
+
+### Diperbaiki
+
+- Thumbnail yt-dlp tetap terpasang pada video yang namanya diganti.
+
 ## [0.2.1] - 2026-11-30
 
 ### Diperbaiki
