@@ -105,6 +105,42 @@ def skipped_notice(skipped, nothing_valid=False):
     return text
 
 
+def argValue(line):
+    """Return the text inside an argument line such as [name], {password} or (password)."""
+    closer = {"[": "]", "{": "}", "(": ")"}[line[0]]
+    return line[1:-1] if line.endswith(closer) else line[1:]
+
+
+def split_sources_named(lines, names, mode):
+    """Like split_sources, but keep each name paired with its link.
+
+    `names` is empty or has one entry per line. The name of a skipped line
+    is dropped together with the line.
+    """
+    valid, skipped, kept = [], [], []
+    for i, line in enumerate(lines):
+        ok, bad = split_sources([line], mode)
+        valid.extend(ok)
+        skipped.extend(bad)
+        if ok and names:
+            kept.append(names[i])
+    return valid, skipped, kept
+
+
+def names_notice(n_names, n_links, dir_mode=False):
+    """Build the Telegram message sent when the [name] lines cannot be paired."""
+    text = "<b>⚠️ No task was started</b>\n"
+    if dir_mode:
+        text += "<i>/drupload accepts one <code>[name]</code> at most; names per path are not supported.</i>"
+    else:
+        text += (
+            f"<i>You sent {n_names} <code>[name]</code> lines for {n_links} link(s). "
+            "Send one <code>[name]</code> per link in the same order, or a single one for the whole task. "
+            "Use <code>[]</code> to keep the original name of a link. Send your links again.</i>"
+        )
+    return text
+
+
 def getTime(seconds):
     seconds = int(seconds)
     days = seconds // (24 * 3600)
