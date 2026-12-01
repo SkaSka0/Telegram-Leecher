@@ -119,7 +119,7 @@ git commit -m "fix(aria2): pass the link as an argument list" -m "get_Aria2c_Nam
 - **Python 3.12**, dengan kode `async` untuk apa pun yang menyentuh Pyrogram. Jangan memblokir event loop dengan operasi lama; jalankan proses eksternal lewat `subprocess.Popen` sambil memperbarui status seperti kode yang ada.
 - **Penanganan error:** pakai `LinkError(reason)` untuk kegagalan satu link (batch lanjut) dan `TaskAbort` untuk kegagalan skala task (disk penuh dan sejenisnya). Downloader **tidak** memanggil `cancelTask` sendiri; hanya `downloadManager` dan jalur Cancel yang boleh. Detailnya di [plans/001_batch-resilience.md](plans/001_batch-resilience.md).
 - **Logging:** pakai modul `logging`, bukan `print()` (lihat CHORE-006).
-- **Shell:** untuk kode baru, jangan memakai `shell=True` dengan input pengguna (nama file, link, password). Pakai daftar argumen (lihat SEC-001 dan SEC-003).
+- **Shell:** untuk kode baru, jangan memakai `shell=True` dengan input pengguna (nama file, link, password). Pakai daftar argumen (lihat `_spawn` di `converters.py` sebagai contoh).
 - **Keamanan:** setiap handler Pyrogram baru wajib memakai filter `owner_only`. Jangan menambah jalur yang bisa dijalankan akun selain `USER_ID`.
 - **Task dibatalkan:** kode yang berjalan lama di dalam `Leech()` harus memeriksa `BOT.State.task_going` setelah tiap langkah yang memakan waktu.
 - **Folder kerja:** apa pun di bawah `Paths.WORK_PATH` dihapus bot. Jangan menyimpan data yang harus bertahan di sana.

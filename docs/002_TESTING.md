@@ -167,6 +167,34 @@ cp ep.m3u8 ep1.m3u8; cp ep.m3u8 ep2.m3u8; cp ep.m3u8 ep3.m3u8
 popd
 ```
 
+### 7.14 Tanpa shell di `converters.py` ✅
+
+Fixture tambahan di `/tmp/leech-fixtures` (nama sengaja memuat spasi dan tanda kutip):
+
+```fish
+pushd /tmp/leech-fixtures
+cp a.txt "it's a.txt"
+cp clip.mov "clip's.mov"
+cp clip_big.mp4 "big's clip.mp4"
+7z a -tzip -p'pa ss"x' enc.zip a.txt b.txt
+popd
+```
+
+Uji F butuh batas split diturunkan sementara (`SPLIT_SIZE_MB = 2`), **jangan di-commit**; kembalikan dengan `git checkout -- colab_leecher/utility/variables.py`. Setelah tiap uji, `pgrep -a aria2c; pgrep -a ffmpeg` harus kosong.
+
+| Uji | Input | Hasil |
+|---|---|---|
+| A | Compress, `a.txt`, `[a$(echo PWNED >&2)b]` | Tidak ada `PWNED` di terminal; arsip bernama literal `a$(echo PWNED >&2)b.zip` berisi `a.txt`. Sebelum perbaikan: `PWNED` muncul dua kali, zip gagal, `0 Files` |
+| B | Compress, `a.txt`, `{pa ss"x}` | Arsip terkirim; `7z x -p'pa ss"x'` membukanya |
+| C | Extract, `enc.zip`, `(pa ss"x)` | Dua file, `a.txt` dan `b.txt` |
+| D | Regular dengan Convert, `clip%27s.mov` | `clip's.mp4`, bisa diputar |
+| E | Regular, `it%27s%20a.txt` | Terkirim dengan nama `it's a.txt` |
+| F | Split video, `big%27s%20clip.mp4` | Beberapa `.partNNN.mp4`, bisa diputar |
+| G | Regresi: 7.2 A–C, 7.6 A–B, 7.7 A–B | Sama seperti sebelumnya |
+| H | `/drupload` Compress pada folder salinan | Isi zip utuh, folder asli tidak berubah |
+
+Tambahan: `grep -n "shell=True" colab_leecher/utility/converters.py` harus kosong.
+
 Nama ditulis di baris `[ ]` di bawah link. Setelah tiap uji, `pgrep -a aria2c` harus kosong.
 
 | Uji | Input | Hasil |

@@ -32,6 +32,8 @@ Catatan: refresh token otomatis **sudah selesai** (item "fitur" di roadmap lama 
 | SEC-003 | `get_Aria2c_Name` menjalankan `aria2c ... "{link}"` dengan `shell=True`. Tanda kutip di dalam link bisa merusak atau menyisipkan perintah | `downlader/aria2.py` | Satu-satunya tempat link dari pengguna masuk ke shell. Minimal: ganti ke daftar argumen. Digabung dengan SEC-001 bila memungkinkan |
 | BUG-006 | `gDownloadFolder` tidak menyaring shortcut ke Google Docs/Sheets sebelum `gDownloadFile` | `downlader/gdrive.py` | Folder Drive bisa gagal di tengah jalan. Kerjakan bersama FEAT-004 (token Drive), karena baru bisa diuji saat itu |
 
+Catatan: SEC-003 (0.3.1) dan SEC-001 (0.3.2) sudah selesai. Sisa `shell=True`/`os.system` hanya `system(f"aria2c ... {Aria2c.pic_dwn_url}")` di `task_manager.py` dengan input konstan; rapikan bersama CHORE-006.
+
 ### B. Struktur
 
 | Usulan ID | Item | Catatan |

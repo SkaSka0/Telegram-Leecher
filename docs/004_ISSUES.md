@@ -42,6 +42,30 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Detail: mengirim perintah kedua (misalnya `/lcupload`) sebelum membalas prompt perintah pertama (`/tupload`) meninggalkan dua prompt di chat. `BOT.Mode` dan `src_request_msg` global, sehingga hanya perintah terakhir yang berlaku, tetapi prompt lama tetap tampil dan menyesatkan. Target: perintah baru menggantikan yang lama (prompt lama dihapus, hanya mode terbaru yang berlaku).
 - Rencana: simpan referensi prompt aktif di satu tempat (misalnya `MSG.src_request_msg`), lalu di `task_starter` hapus prompt sebelumnya (dibungkus try/except) sebelum mengirim yang baru. Gejala "teks lain menjalankan perintah pertama" belum terlihat dari kode; konfirmasi dengan log saat dikerjakan.
 
+### BUG-008 · Kegagalan zip/7z/unrar/tar/ffmpeg dilaporkan sebagai task selesai
+- Status: direncanakan
+- Prioritas: sedang
+- Area: `utility/converters.py` (`archive`, `extract`, `splitVideo`), `utility/handler.py` (`Leech`, `SendLogs`)
+- Detail: exit code proses eksternal diabaikan. Bila alat gagal atau tidak bisa dijalankan, task tetap berakhir `#LEECH_COMPLETE` dengan 0 file. Target: cek exit code dan lemparkan error yang jelas (`TaskAbort`), supaya task berakhir `#TASK_STOPPED` dengan alasan.
+
+### BUG-008 · Kegagalan zip/7z/unrar/tar/ffmpeg dilaporkan sebagai task selesai
+- Status: direncanakan
+- Prioritas: sedang
+- Area: `utility/converters.py` (`archive`, `extract`, `splitVideo`), `utility/handler.py` (`Leech`, `SendLogs`)
+- Detail: exit code proses eksternal diabaikan. Bila alat gagal atau tidak bisa dijalankan, task tetap berakhir `#LEECH_COMPLETE` dengan 0 file. Target: cek exit code dan lemparkan `TaskAbort` dengan alasan yang jelas, supaya task berakhir `#TASK_STOPPED`.
+
+### BUG-009 · `extract` memberi `unrar` folder tujuan tanpa garis miring di akhir
+- Status: perlu-uji
+- Prioritas: rendah
+- Area: `utility/converters.py` (`extract`)
+- Detail: `unrar x` menganggap argumen terakhir sebagai folder tujuan hanya bila berakhir dengan `/`. Uji 7.2 hanya memakai zip, jadi `.rar` belum teruji. Buat fixture `.rar` lebih dulu untuk memastikan.
+
+### BUG-010 · `splitVideo` tidak membelah bila `ffprobe` gagal
+- Status: perlu-uji
+- Prioritas: rendah
+- Area: `utility/converters.py` (`splitVideo`)
+- Detail: bila `ffprobe` gagal, `bitrate = 1000` membuat durasi segmen sangat besar sehingga video tidak terpotong. Bila `bit_rate` tidak ada di JSON, terjadi `KeyError`.
+
 ### FEAT-001 · Nama file YouTube berupa judul, bukan ID video
 - Status: ide
 - Prioritas: rendah
@@ -64,12 +88,6 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Prioritas: rendah
 - Area: `google_auth.py` → `gdrive_token.py`, `downlader/gdrive.py`
 - Detail: ditunda karena jarang dipakai dan butuh intervensi manual di browser. Langkah di [008_GDRIVE.md](008_GDRIVE.md); uji 7.5 di [002_TESTING.md](002_TESTING.md#75-google-drive-).
-
-### SEC-001 · `converters.py` memakai `shell=True` dengan input pengguna
-- Status: ide
-- Prioritas: sedang
-- Area: `utility/converters.py` (`ffmpeg`, `unrar`, `7z`, `zip`, `tar`)
-- Detail: nama file dan password zip dimasukkan ke string perintah. Karakter khusus (misalnya tanda kutip tunggal pada nama file) bisa merusak perintah. Risiko rendah karena bot hanya melayani owner, tetapi layak dirapikan dengan `subprocess` berbentuk daftar argumen.
 
 ### SEC-002 · `/drupload` menerima path absolut apa pun
 - Status: ide
@@ -122,4 +140,5 @@ _(Format: `ID · judul · hash commit`)_
 - BUG-003 · `applyCustomName` menimpa file bila hasil unduhan lebih dari satu · edb242d (nama per link: FEAT-008)
 - BUG-004 · Pesan error Google Drive masih menyebut sel Colab · 2d4c12a
 - FEAT-008 · Nama kustom per link · 7b346e6 (rilis 0.3.0)
-- SEC-003 · \`get_Aria2c_Name\` memakai \`shell=True\` dengan link pengguna ·  (rilis 0.3.1)
+- SEC-003 · `get_Aria2c_Name` memakai `shell=True` dengan link pengguna · d24a7b0 (rilis 0.3.1)
+- SEC-001 · `converters.py` memakai `shell=True` dengan input pengguna · 26ced8b

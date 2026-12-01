@@ -1,6 +1,6 @@
 # Progress
 
-Terakhir diperbarui: 30 November 2026
+Terakhir diperbarui: 1 Desember 2026
 Branch kerja: `lokal`
 
 ## Status
@@ -14,6 +14,7 @@ Branch kerja: `lokal`
 | Batch tahan-gagal, rilis 0.2.0 | ✅ Selesai ([plans/001_batch-resilience.md](plans/001_batch-resilience.md)) |
 | Nama kustom per link, rilis 0.3.0 | ✅ Selesai ([004_ISSUES.md](004_ISSUES.md)) |
 | Layanan systemd | ⬜ Opsional |
+| Keamanan: tanpa `shell=True` (SEC-003, SEC-001), rilis 0.3.1 dan 0.3.2 | ✅ Selesai ([004_ISSUES.md](004_ISSUES.md)) |
 
 ## Hasil uji fitur
 
@@ -32,6 +33,7 @@ Branch kerja: `lokal`
 | 7.11 | Batch: Regular, Compress, `/lcupload`, kegagalan (baseline BUG-001), 100 link | ✅ Lolos |
 | 7.12 | Regresi batch-resilience (20 skenario, termasuk Cancel) | ✅ Lolos |
 | 7.13 | Nama kustom per link (11 skenario) | ✅ Lolos |
+| 7.14 | Tanpa shell di `converters.py` (8 skenario) | ✅ Lolos |
 
 Prosedur lengkap tiap uji ada di [002_TESTING.md](002_TESTING.md).
 
@@ -40,9 +42,10 @@ Prosedur lengkap tiap uji ada di [002_TESTING.md](002_TESTING.md).
 1. ✅ Uji **7.8** sampai **7.12** selesai (27 sampai 29 November 2026).
 2. ✅ Batch resilience selesai dan dirilis sebagai **0.2.0** (29 November 2026).
 3. ✅ **FEAT-008**: nama kustom per link selesai dan dirilis sebagai **0.3.0** (30 November 2026).
-4. Rapikan sisa: perbarui README.md utama ke cara pakai lokal dan tautkan folder docs/ (CHORE-003).
-5. Pilih pekerjaan dari [004_ISSUES.md](004_ISSUES.md).
-6. Opsional: [008_GDRIVE.md](008_GDRIVE.md) dan layanan systemd.
+4. ✅ **SEC-003** dan **SEC-001**: tanpa `shell=True`, dirilis sebagai **0.3.1** dan **0.3.2** (1 Desember 2026).
+5. Rapikan sisa: perbarui README.md utama ke cara pakai lokal dan tautkan folder docs/ (CHORE-003).
+6. Pilih pekerjaan dari [004_ISSUES.md](004_ISSUES.md).
+7. Opsional: [008_GDRIVE.md](008_GDRIVE.md) dan layanan systemd.
 
 ## Log keputusan
 
@@ -64,6 +67,7 @@ Prosedur lengkap tiap uji ada di [002_TESTING.md](002_TESTING.md).
 | Satu `[nama]` tetap satu slot (nama arsip atau nama file tunggal); dua atau lebih berarti per link dan harus sama dengan jumlah link | Menjaga cara pakai lama di Compress, karena mode belum diketahui saat pesan diparse |
 | Nama per link hanya di Regular, dipasangkan menurut posisi di pesan | Mengganti nama arsip multipart merusak Extract, dan nama tidak boleh bergeser saat satu link gagal |
 | Nama yang bentrok dengan file yang ada dilewati dengan peringatan | `os.rename` menimpa file tanpa pemberitahuan di Linux |
+| `converters.py` memakai helper `_spawn`; bila alat tidak bisa dijalankan, hasilnya None dan alur lama berlanjut | SEC-001 tidak boleh mengubah perilaku; pemeriksaan exit code dikerjakan terpisah (BUG-008) |
 
 ## Riwayat commit (urutan)
 
@@ -102,5 +106,11 @@ Prosedur lengkap tiap uji ada di [002_TESTING.md](002_TESTING.md).
 33. `feat(handler): accept one name per link in the message`
 34. `feat(manager): rename each link's file right after it downloads`
 35. `feat(status): show the per-link name while downloading`
+36. `fix(aria2): pass the link as an argument list`
+37. `fix(converters): run the ffmpeg conversion without a shell`
+38. `fix(converters): run zip and 7z without a shell`
+39. `fix(converters): run unrar, tar and 7z extraction without a shell`
+40. `fix(converters): run the ffmpeg video split without a shell`
+41. `chore(release): v0.3.2`
 
 Periksa dengan `git log --oneline`; `git status --short` harus kosong.

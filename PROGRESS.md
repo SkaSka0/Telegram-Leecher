@@ -37,6 +37,8 @@ Belum boleh dianggap selesai sebelum diuji.
 
 ## A. Keamanan dan kebenaran
 
+- [x] SEC-001: `converters.py` memakai `shell=True` dengan input pengguna
+      (`utility/converters.py`); ganti ke daftar argumen, dirilis di 0.3.2
 - [x] SEC-003: `get_Aria2c_Name` memakai `shell=True` dengan link pengguna
       (`downlader/aria2.py`); ganti ke daftar argumen
 - [ ] BUG-006: saring shortcut Google Docs/Sheets di `gDownloadFolder`

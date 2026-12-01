@@ -1,10 +1,21 @@
 # Changelog
 
 Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_VERSIONING.md](005_VERSIONING.md) (`MAJOR.MINOR.PATCH`). Detail teknis tiap perubahan kode ada di [007_PATCHES.md](007_PATCHES.md).
-
 ## [Belum dirilis]
 
-Belum ada perubahan setelah 0.3.1. Pekerjaan berikutnya ada di [004_ISSUES.md](004_ISSUES.md).
+Belum ada perubahan setelah 0.3.2. Pekerjaan berikutnya ada di [004_ISSUES.md](004_ISSUES.md).
+
+## [0.3.2] - 2026-12-01
+
+### Keamanan
+
+- `converters.py` (konversi video, zip, ekstrak, split video) tidak lagi dijalankan lewat shell (SEC-001). Nama kustom, password, dan nama file tidak bisa lagi merusak atau menyisipkan perintah.
+
+### Diperbaiki
+
+- Video yang namanya mengandung spasi atau tanda kutip kini bisa dikonversi dan di-split.
+- Compress dengan password pada path yang mengandung spasi kini berhasil.
+- Password zip atau arsip yang mengandung spasi atau tanda kutip kini berfungsi.
 
 ## [0.3.1] - 2026-12-01
 
