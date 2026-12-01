@@ -337,15 +337,20 @@ async def splitVideo(file_path, max_size, remove: bool):
     # Calculate duration in seconds
     duration = int(target_size_bits / bitrate)
 
-    cmd = f'ffmpeg -i {file_path} -c copy -f segment -segment_time {duration} -reset_timestamps 1 "{Paths.temp_zpath}/{just_name}.part%03d{extension}"'
+    cmd = [
+        "ffmpeg", "-i", file_path, "-c", "copy",
+        "-f", "segment", "-segment_time", str(duration),
+        "-reset_timestamps", "1",
+        f"{Paths.temp_zpath}/{just_name}.part%03d{extension}",
+    ]
 
     Messages.status_head = f"<b>✂️ SPLITTING » </b>\n\n<code>{filename}</code>\n"
     BotTimes.task_start = datetime.now()
 
-    proc = subprocess.Popen(cmd, shell=True)
+    proc = _spawn(cmd)
     total_size = getSize(file_path)
     total_in_unit = sizeUnit(total_size)
-    while proc.poll() is None:
+    while proc is not None and proc.poll() is None:
         speed_string, eta, percentage = speedETA(
             BotTimes.task_start, getSize(Paths.temp_zpath), total_size
         )
