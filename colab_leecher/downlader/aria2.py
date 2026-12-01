@@ -70,8 +70,8 @@ def get_Aria2c_Name(link):
         return BOT.Options.custom_name
     if BOT.Options.link_name:
         return BOT.Options.link_name
-    cmd = f'aria2c -x10 --dry-run --file-allocation=none "{link}"'
-    result = subprocess.run(cmd, stdout=subprocess.PIPE, shell=True)
+    cmd = ["aria2c", "-x10", "--dry-run", "--file-allocation=none", link]
+    result = subprocess.run(cmd, stdout=subprocess.PIPE)
     stdout_str = result.stdout.decode("utf-8")
     filename = stdout_str.split("complete: ")[-1].split("\n")[0]
     name = filename.split("/")[-1]
