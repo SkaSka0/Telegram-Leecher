@@ -4,7 +4,7 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_V
 
 ## [Belum dirilis]
 
-Rencana (lihat [004_ISSUES.md](004_ISSUES.md)): nama kustom per link (FEAT-008), akan menjadi **0.3.0**.
+Belum ada perubahan setelah 0.3.0. Pekerjaan berikutnya ada di [004_ISSUES.md](004_ISSUES.md).
 
 ## [0.3.0] - 2026-11-30
 
