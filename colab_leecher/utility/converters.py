@@ -155,11 +155,6 @@ async def sizeChecker(file_path, remove: bool):
 async def archive(path, is_split, remove: bool):
     global BOT, Messages
     dir_p, p_name = ospath.split(path)
-    r = "-r" if ospath.isdir(path) else ""
-    if is_split:
-        split = f"-s {BOT.SPLIT_SIZE_MB}m" if len(BOT.Options.zip_pswd) == 0 else f"-v{BOT.SPLIT_SIZE_MB}m"
-    else:
-        split = ""
     if len(BOT.Options.custom_name) != 0:
         name = BOT.Options.custom_name
     elif ospath.isfile(path):
@@ -170,14 +165,24 @@ async def archive(path, is_split, remove: bool):
     Messages.download_name = f"{name}.zip"
     BotTimes.task_start = datetime.now()
 
+    out_zip = f"{Paths.temp_zpath}/{name}.zip"
     if len(BOT.Options.zip_pswd) == 0:
-        cmd = f'cd "{dir_p}" && zip {r} {split} -0 "{Paths.temp_zpath}/{name}.zip" "{p_name}"'
+        cmd = ["zip"]
+        if ospath.isdir(path):
+            cmd.append("-r")
+        if is_split:
+            cmd += ["-s", f"{BOT.SPLIT_SIZE_MB}m"]
+        cmd += ["-0", out_zip, p_name]
+        proc = _spawn(cmd, cwd=dir_p or None)
     else:
-        cmd = f'7z a -mx=0 -tzip -p{BOT.Options.zip_pswd} {split} "{Paths.temp_zpath}/{name}.zip" {path}'
-    proc = subprocess.Popen(cmd, shell=True)
+        cmd = ["7z", "a", "-mx=0", "-tzip", f"-p{BOT.Options.zip_pswd}"]
+        if is_split:
+            cmd.append(f"-v{BOT.SPLIT_SIZE_MB}m")
+        cmd += [out_zip, path]
+        proc = _spawn(cmd)
     total_size = getSize(path)
     total_in_unit = sizeUnit(total_size)
-    while proc.poll() is None:
+    while proc is not None and proc.poll() is None:
         speed_string, eta, percentage = speedETA(
             BotTimes.task_start, getSize(Paths.temp_zpath), total_size
         )
