@@ -154,3 +154,31 @@ Server port 8001 (simpan sebagai `/tmp/test_server.py`, jalankan di terminal ter
     ThreadingHTTPServer(("127.0.0.1", 8001), H).serve_forever()
 
 `/putus.bin` menjanjikan 50 MB tetapi berhenti setelah 1 MB: link harus ditandai gagal dan tidak ada file sisa di hasil. `/lambat.bin` mengalir sekitar 2 MB per detik selama sekitar 100 detik, dipakai untuk menguji Cancel saat status `DOWNLOADING`; sesudahnya `pgrep -a aria2c` harus kosong.
+
+
+### 7.13 Nama kustom per link ✅
+
+Selain `a.txt` dan `b.txt` dari 7.2, buat fixture HLS (satu playlist disalin tiga kali, segmennya dipakai bersama):
+
+```fish
+pushd /tmp/leech-fixtures
+ffmpeg -y -loglevel error -f lavfi -i testsrc=duration=6:size=320x240:rate=25 -c:v libx264 -pix_fmt yuv420p -hls_time 2 -hls_playlist_type vod -hls_segment_filename '/tmp/leech-fixtures/ep%d.ts' /tmp/leech-fixtures/ep.m3u8
+cp ep.m3u8 ep1.m3u8; cp ep.m3u8 ep2.m3u8; cp ep.m3u8 ep3.m3u8
+popd
+```
+
+Nama ditulis di baris `[ ]` di bawah link. Setelah tiap uji, `pgrep -a aria2c` harus kosong.
+
+| Uji | Input | Hasil |
+|---|---|---|
+| A | `/tupload` Regular: `a.txt`, `b.txt`, `[satu.txt]`, `[dua.txt]` | Terkirim sebagai `satu.txt` dan `dua.txt` |
+| B | Sama, nama `[satu]` dan `[dua]` | `satu.txt` dan `dua.txt` (ekstensi ditambahkan) |
+| C | Tiga link, dua nama | Pesan penolakan, tidak ada task; kirim ulang yang benar, task jalan |
+| D | `a.txt`, `b.txt`, `[satu]`, `[]` | `satu.txt` dan `b.txt` (nama asli) |
+| E | `a.txt`, `tidak-ada.txt`, `b.txt` dengan tiga nama | Link 1 dan 3 bernama sesuai posisinya, link 2 tercatat gagal |
+| F | Compress, dua link, dua nama | Peringatan di laporan akhir, zip bernama default |
+| G | Regresi: satu link, `[foto-saya.jpg]` | Nama dipakai seperti sebelumnya |
+| H | Regresi: dua link, satu nama, Regular | Nama dilewati dengan peringatan, kedua file utuh |
+| I | `/ytupload`: `ep1.m3u8`, `ep2.m3u8`, `ep3.m3u8` dengan `[Secret teaching eps 01]` sampai `03` | Tiga file `.mp4` dengan nama itu, thumbnail dari videonya |
+| J | Dua nama sama (`[x]`, `[x]`) | Yang kedua dilewati dengan peringatan, tidak menimpa |
+| K | Cancel di tengah batch, lalu task baru tanpa nama | `#TASK_STOPPED`; status task baru tidak menampilkan nama lama |
