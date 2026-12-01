@@ -51,7 +51,7 @@ Belum boleh dianggap selesai sebelum diuji.
 - [ ] CHORE-005: sederhanakan `YouTubeDL()` (`ytdl.py`)
 - [ ] FEAT-005: ganti dua kali `aria2c` di `get_Aria2c_Name` dengan satu
       permintaan `HEAD` (dengan fallback nama dari URL)
-- [ ] FEAT-008: nama kustom per link (`handle_url`, `downloadManager`), rencana di [docs/004_ISSUES.md](docs/004_ISSUES.md)
+- [x] FEAT-008: nama kustom per link (`handle_url`, `downloadManager`), dirilis di 0.3.0
 - [ ] Keputusan: dukungan multi-task. Default tidak dikerjakan
 
 ---

@@ -1,6 +1,6 @@
 # Progress
 
-Terakhir diperbarui: 29 November 2026
+Terakhir diperbarui: 30 November 2026
 Branch kerja: `lokal`
 
 ## Status
@@ -12,6 +12,7 @@ Branch kerja: `lokal`
 | Bot berjalan lokal, filter owner terbukti menolak akun lain | ✅ Selesai |
 | Token Google Drive | ⏸ Ditunda ([008_GDRIVE.md](008_GDRIVE.md)) |
 | Batch tahan-gagal, rilis 0.2.0 | ✅ Selesai ([plans/001_batch-resilience.md](plans/001_batch-resilience.md)) |
+| Nama kustom per link, rilis 0.3.0 | ✅ Selesai ([004_ISSUES.md](004_ISSUES.md)) |
 | Layanan systemd | ⬜ Opsional |
 
 ## Hasil uji fitur
@@ -30,6 +31,7 @@ Branch kerja: `lokal`
 | 7.10 | Tombol Cancel | ✅ Lolos |
 | 7.11 | Batch: Regular, Compress, `/lcupload`, kegagalan (baseline BUG-001), 100 link | ✅ Lolos |
 | 7.12 | Regresi batch-resilience (20 skenario, termasuk Cancel) | ✅ Lolos |
+| 7.13 | Nama kustom per link (11 skenario) | ✅ Lolos |
 
 Prosedur lengkap tiap uji ada di [002_TESTING.md](002_TESTING.md).
 
@@ -37,7 +39,7 @@ Prosedur lengkap tiap uji ada di [002_TESTING.md](002_TESTING.md).
 
 1. ✅ Uji **7.8** sampai **7.12** selesai (27 sampai 29 November 2026).
 2. ✅ Batch resilience selesai dan dirilis sebagai **0.2.0** (29 November 2026).
-3. **FEAT-008**: nama kustom per link, rilis **0.3.0**. Kasus uji nyata ada di [004_ISSUES.md](004_ISSUES.md).
+3. ✅ **FEAT-008**: nama kustom per link selesai dan dirilis sebagai **0.3.0** (30 November 2026).
 4. Rapikan sisa: perbarui README.md utama ke cara pakai lokal dan tautkan folder docs/ (CHORE-003).
 5. Pilih pekerjaan dari [004_ISSUES.md](004_ISSUES.md).
 6. Opsional: [008_GDRIVE.md](008_GDRIVE.md) dan layanan systemd.
@@ -59,6 +61,9 @@ Prosedur lengkap tiap uji ada di [002_TESTING.md](002_TESTING.md).
 | Satu link yang gagal dilewati, task dibatalkan hanya bila semua gagal, disk penuh, atau Cancel (0.2.0) | Menggantikan perilaku patch 4.14 yang membatalkan seluruh task dan menghapus file link yang sudah selesai |
 | Token Google Drive yang belum ada dianggap kegagalan per link | Hanya link Drive yang terdampak; link lain tetap diproses |
 | Nama kustom hanya diterapkan bila hasil unduhan satu file; nama per link ditunda ke FEAT-008 | Mencegah file saling menimpa tanpa memperbesar rilis 0.2.0 |
+| Satu `[nama]` tetap satu slot (nama arsip atau nama file tunggal); dua atau lebih berarti per link dan harus sama dengan jumlah link | Menjaga cara pakai lama di Compress, karena mode belum diketahui saat pesan diparse |
+| Nama per link hanya di Regular, dipasangkan menurut posisi di pesan | Mengganti nama arsip multipart merusak Extract, dan nama tidak boleh bergeser saat satu link gagal |
+| Nama yang bentrok dengan file yang ada dilewati dengan peringatan | `os.rename` menimpa file tanpa pemberitahuan di Linux |
 
 ## Riwayat commit (urutan)
 
@@ -92,5 +97,10 @@ Prosedur lengkap tiap uji ada di [002_TESTING.md](002_TESTING.md).
 28. `feat(handler): skip invalid lines instead of rejecting the whole message`
 29. `feat(report): list failed links in the final report`
 30. `fix(helper): apply the custom name only when one file was downloaded`
+31. `feat(variables): add state for per-link names`
+32. `feat(helper): pair names with links and parse argument lines`
+33. `feat(handler): accept one name per link in the message`
+34. `feat(manager): rename each link's file right after it downloads`
+35. `feat(status): show the per-link name while downloading`
 
 Periksa dengan `git log --oneline`; `git status --short` harus kosong.
