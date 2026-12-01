@@ -4,7 +4,13 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_V
 
 ## [Belum dirilis]
 
-Belum ada perubahan setelah 0.3.0. Pekerjaan berikutnya ada di [004_ISSUES.md](004_ISSUES.md).
+Belum ada perubahan setelah 0.3.1. Pekerjaan berikutnya ada di [004_ISSUES.md](004_ISSUES.md).
+
+## [0.3.1] - 2026-12-01
+
+### Keamanan
+
+- `aria2c` untuk membaca nama file tidak lagi dijalankan lewat shell (SEC-003). Tanda kutip atau `$(...)` di dalam link tidak bisa lagi merusak atau menyisipkan perintah.
 
 ## [0.3.0] - 2026-11-30
 

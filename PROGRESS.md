@@ -37,7 +37,7 @@ Belum boleh dianggap selesai sebelum diuji.
 
 ## A. Keamanan dan kebenaran
 
-- [ ] SEC-003: `get_Aria2c_Name` memakai `shell=True` dengan link pengguna
+- [x] SEC-003: `get_Aria2c_Name` memakai `shell=True` dengan link pengguna
       (`downlader/aria2.py`); ganti ke daftar argumen
 - [ ] BUG-006: saring shortcut Google Docs/Sheets di `gDownloadFolder`
       (`downlader/gdrive.py`), dikerjakan bersama FEAT-004 (token Drive)

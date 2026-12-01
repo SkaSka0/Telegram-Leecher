@@ -122,3 +122,4 @@ _(Format: `ID · judul · hash commit`)_
 - BUG-003 · `applyCustomName` menimpa file bila hasil unduhan lebih dari satu · edb242d (nama per link: FEAT-008)
 - BUG-004 · Pesan error Google Drive masih menyebut sel Colab · 2d4c12a
 - FEAT-008 · Nama kustom per link · 7b346e6 (rilis 0.3.0)
+- SEC-003 · \`get_Aria2c_Name\` memakai \`shell=True\` dengan link pengguna ·  (rilis 0.3.1)
