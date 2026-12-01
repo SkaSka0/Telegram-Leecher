@@ -24,6 +24,18 @@ from colab_leecher.utility.helper import (
     getTime,
 )
 
+def _spawn(cmd: list, cwd: str | None = None):
+    """Start an external tool without a shell.
+
+    Return the Popen object, or None when the tool cannot be started. A shell
+    would also have failed quietly (exit 127, no output file), so callers keep
+    the same flow: no output means failure.
+    """
+    try:
+        return subprocess.Popen(cmd, cwd=cwd)
+    except OSError as e:
+        logging.error(f"Cannot start {cmd[0]}: {e}")
+        return None
 
 async def videoConverter(file: str):
     global BOT, MSG, BotTimes
@@ -59,21 +71,20 @@ async def videoConverter(file: str):
     c, out_file, Err = 0, f"{name}.{BOT.Options.video_out}", False
     gpu = 1 if shutil.which("nvidia-smi") else 0
 
-    quality = "-preset slow -qp 0" if BOT.Options.convert_quality else ""
+    quality = ["-preset", "slow", "-qp", "0"] if BOT.Options.convert_quality else []
 
-    # ignored = "-hwaccel cuvid -c:v h264_cuvid"
     if gpu == 1:
-        cmd = f"ffmpeg -y -i '{file}' {quality} -c:v h264_nvenc -c:a copy '{out_file}'"
+        cmd = ["ffmpeg", "-y", "-i", file, *quality, "-c:v", "h264_nvenc", "-c:a", "copy", out_file]
         core = "GPU"
     else:
-        cmd = f"ffmpeg -y -i '{file}' {quality} -c:v libx264 -c:a copy '{out_file}'"
+        cmd = ["ffmpeg", "-y", "-i", file, *quality, "-c:v", "libx264", "-c:a", "copy", out_file]
         core = "CPU"
 
     mtext = f"<b>🎥 Converting Video »</b>\n\n{ospath.basename(file)}\n\n"
 
-    proc = subprocess.Popen(cmd, shell=True)
+    proc = _spawn(cmd)
 
-    while proc.poll() is None:
+    while proc is not None and proc.poll() is None:
         await msg_updater(c, "1st", "FFmpeg 🏍")
         c = (c + 1) % 12
         await sleep(3)
