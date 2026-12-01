@@ -208,7 +208,7 @@ async def extract(zip_filepath, remove: bool):
     global BOT, Paths, Messages
     _, filename = ospath.split(zip_filepath)
     Messages.status_head = f"<b>📂 EXTRACTING »</b>\n\n<code>{filename}</code>\n"
-    p = f"-p{BOT.Options.unzip_pswd}" if len(BOT.Options.unzip_pswd) != 0 else ""
+    p = [f"-p{BOT.Options.unzip_pswd}"] if len(BOT.Options.unzip_pswd) != 0 else []
     name, ext = ospath.splitext(filename)
     file_pattern, real_name, temp_unzip_path, total_ = (
         "",
@@ -218,17 +218,17 @@ async def extract(zip_filepath, remove: bool):
     )
     if ext == ".rar":
         if "part" in name:
-            cmd = f"unrar x -kb -idq {p} '{zip_filepath}' {temp_unzip_path}"
+            cmd = ["unrar", "x", "-kb", "-idq", *p, zip_filepath, temp_unzip_path]
             file_pattern = "rar"
         else:
-            cmd = f"unrar x {p} '{zip_filepath}' {temp_unzip_path}"
+            cmd = ["unrar", "x", *p, zip_filepath, temp_unzip_path]
 
     elif ext == ".tar":
-        cmd = f"tar -xvf '{zip_filepath}' -C {temp_unzip_path}"
+        cmd = ["tar", "-xvf", zip_filepath, "-C", temp_unzip_path]
     elif ext == ".gz":
-        cmd = f"tar -zxvf '{zip_filepath}' -C {temp_unzip_path}"
+        cmd = ["tar", "-zxvf", zip_filepath, "-C", temp_unzip_path]
     else:
-        cmd = f"7z x {p} '{zip_filepath}' -o{temp_unzip_path}"
+        cmd = ["7z", "x", *p, zip_filepath, f"-o{temp_unzip_path}"]
         if ext == ".001":
             file_pattern = "7z"
         elif ext == ".z01":
@@ -243,9 +243,9 @@ async def extract(zip_filepath, remove: bool):
 
     BotTimes.task_start = datetime.now()
 
-    proc = subprocess.Popen(cmd, shell=True)
+    proc = _spawn(cmd)
 
-    while proc.poll() is None:
+    while proc is not None and proc.poll() is None:
         speed_string, eta, percentage = speedETA(
             BotTimes.task_start,
             getSize(temp_unzip_path),
