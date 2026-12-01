@@ -3,7 +3,7 @@
 [![Lisensi: GPL-3.0](https://img.shields.io/badge/lisensi-GPL--3.0-blue.svg)](../LICENSE)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB.svg)
 ![Platform: Arch Linux](https://img.shields.io/badge/platform-Arch%20Linux-1793D1.svg)
-![Versi 0.2.0](https://img.shields.io/badge/versi-0.2.1-green.svg)
+![Versi 0.3.0](https://img.shields.io/badge/versi-0.3.0-green.svg)
 
 Bot Telegram berbasis [Pyrofork](https://github.com/Mayuri-Chan/pyrofork) untuk memindahkan file dan folder dari berbagai sumber ke Telegram atau ke disk lokal. Proyek ini adalah fork dari [XronTrix10/Telegram-Leecher](https://github.com/XronTrix10/Telegram-Leecher) yang dikerjakan ulang agar berjalan di **PC Arch Linux** (bukan Google Colab), dengan perbaikan bug, batch yang tahan-gagal, dan dokumentasi yang disesuaikan dengan kode.
 
@@ -29,6 +29,7 @@ Bot Telegram berbasis [Pyrofork](https://github.com/Mayuri-Chan/pyrofork) untuk 
 - Empat mode pemrosesan: **Regular**, **Compress** (zip), **Extract**, dan **UnDoubleZip** (ekstrak lalu zip ulang).
 - Konversi video ke MP4/MKV (GPU NVIDIA otomatis dipakai bila ada, jika tidak CPU), pembuatan thumbnail otomatis, dan pemecahan file di atas batas ukuran Telegram.
 - Batch tahan-gagal: satu link bermasalah dilewati, sisanya tetap diproses, dan laporan akhir mencantumkan setiap link yang gagal beserta alasannya.
+- Nama kustom per link: satu baris `[nama]` per link, dipasangkan menurut urutan (mode Regular).
 - `/lcupload` menyalin hasil ke `~/Downloads/Leecher` tanpa mengunggah ke Telegram, dan `/drupload` mengunggah folder atau file lokal.
 - Pengaturan lewat bot: Media/Document, opsi video, gaya caption, thumbnail, prefix, dan suffix.
 - Nomor versi dan metadata build lewat `/version` atau `./run.sh --version`.
@@ -251,27 +252,50 @@ Kirim sebuah **gambar** kapan saja untuk menjadikannya thumbnail.
 
 ### Nama file kustom dan password
 
-Argumen ditulis di **baris paling bawah** pesan (maksimal tiga, urutan bebas), masing-masing satu baris:
+Argumen ditulis di **baris paling bawah** pesan, setelah semua link, dalam urutan bebas. Tidak ada batas jumlah baris.
 
 | Awal baris | Fungsi |
 |---|---|
-| `[nama]` | Nama file kustom |
+| `[nama]` | Nama file kustom: satu untuk seluruh task, atau satu per link |
 | `{password}` | Password untuk membuat zip |
 | `(password)` | Password untuk membuka arsip |
 
-Contoh:
+Nama harus **di dalam kurung siku**. Tanpa kurung, baris itu dianggap link lain.
+
+#### Satu nama untuk seluruh task
+
+Tulis satu baris `[nama]` saja:
 
 ```
 https://raw.githubusercontent.com/SkaSka0/Telegram-Leecher/main/custom_thmb.jpg
 [foto-saya.jpg]
 ```
 
-Aturan:
+- Mode Regular: **sertakan ekstensi** (`[video-saya.mp4]`). Nama hanya diterapkan bila hasil unduhan tepat **satu file**; bila lebih, nama dilewati, file tetap bernama asli, dan laporan akhir memberi peringatan.
+- Mode Compress: tulis nama **tanpa** `.zip` (`[arsip-saya]`), karena `.zip` ditambahkan otomatis. Nama itu menjadi nama arsip.
 
-- Nama harus **di dalam kurung siku**. Tanpa kurung, baris itu dianggap link lain.
-- Mode Regular: **sertakan ekstensi** (`[video-saya.mp4]`).
-- Mode Compress: tulis nama **tanpa** `.zip` (`[arsip-saya]`), karena `.zip` ditambahkan otomatis.
-- **Hanya ada satu slot nama kustom per task.** Bila Anda menulis beberapa baris `[nama]`, hanya yang **paling atas** yang dipakai. Nama itu hanya diterapkan bila hasil unduhan tepat **satu file**; bila lebih, nama dilewati, file tetap bernama asli, dan laporan akhir memberi peringatan. Nama per link belum didukung (FEAT-008), jadi untuk banyak link yang butuh nama berbeda, kirim sebagai task terpisah. Pada mode Compress, nama kustom menjadi nama arsip.
+#### Satu nama per link
+
+Tulis dua baris `[nama]` atau lebih. Nama ke-N dipasangkan dengan link ke-N:
+
+```
+https://contoh.com/ep1.m3u8
+https://contoh.com/ep2.m3u8
+https://contoh.com/ep3.m3u8
+[Secret teaching eps 01]
+[Secret teaching eps 02]
+[Secret teaching eps 03]
+```
+
+- Jumlah `[nama]` harus sama dengan jumlah link. Bila berbeda, pesan ditolak, tidak ada task yang dimulai, dan Anda bisa langsung mengirim ulang.
+- Pasangan ditentukan oleh **posisi di pesan**. Link yang gagal tidak menggeser nama link lain. Baris yang dilewati di awal (bukan link, Mega/Terabox, Drive tanpa token) membawa namanya ikut hilang.
+- `[]` kosong mempertahankan nama asli link itu.
+- Nama tanpa ekstensi diberi ekstensi file asli (`[eps 01]` menjadi `eps 01.mp4`). Nama yang sudah berakhir dengan ekstensi file asli tidak ditambah lagi, jadi `[x.mkv]` pada file `.mp4` menjadi `x.mkv.mp4`.
+- Karakter `/` dalam nama diganti `-`.
+- Nama yang bentrok dengan file yang sudah ada tidak menimpa; nama itu dilewati dengan peringatan.
+- Link yang menghasilkan lebih dari satu file (playlist, folder Drive) tidak dinamai; filenya tetap bernama asli dan laporan akhir memberi peringatan.
+- Hanya berlaku di mode **Regular** (termasuk `/lcupload`). Di Compress, Extract, dan UnDoubleZip nama per link diabaikan dengan peringatan; pakai satu nama saja. `/drupload` menerima satu `[nama]` paling banyak.
+- Pesan status menampilkan nama per link untuk unduhan aria2, yt-dlp, dan Telegram. Google Drive masih menampilkan nama task.
 
 ### Catatan `/setname`, `/zipaswd`, `/unzipaswd`
 
