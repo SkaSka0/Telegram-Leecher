@@ -42,18 +42,6 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Detail: mengirim perintah kedua (misalnya `/lcupload`) sebelum membalas prompt perintah pertama (`/tupload`) meninggalkan dua prompt di chat. `BOT.Mode` dan `src_request_msg` global, sehingga hanya perintah terakhir yang berlaku, tetapi prompt lama tetap tampil dan menyesatkan. Target: perintah baru menggantikan yang lama (prompt lama dihapus, hanya mode terbaru yang berlaku).
 - Rencana: simpan referensi prompt aktif di satu tempat (misalnya `MSG.src_request_msg`), lalu di `task_starter` hapus prompt sebelumnya (dibungkus try/except) sebelum mengirim yang baru. Gejala "teks lain menjalankan perintah pertama" belum terlihat dari kode; konfirmasi dengan log saat dikerjakan.
 
-### BUG-008 · Kegagalan zip/7z/unrar/tar/ffmpeg dilaporkan sebagai task selesai
-- Status: direncanakan
-- Prioritas: sedang
-- Area: `utility/converters.py` (`archive`, `extract`, `splitVideo`), `utility/handler.py` (`Leech`, `SendLogs`)
-- Detail: exit code proses eksternal diabaikan. Bila alat gagal atau tidak bisa dijalankan, task tetap berakhir `#LEECH_COMPLETE` dengan 0 file. Target: cek exit code dan lemparkan error yang jelas (`TaskAbort`), supaya task berakhir `#TASK_STOPPED` dengan alasan.
-
-### BUG-008 · Kegagalan zip/7z/unrar/tar/ffmpeg dilaporkan sebagai task selesai
-- Status: direncanakan
-- Prioritas: sedang
-- Area: `utility/converters.py` (`archive`, `extract`, `splitVideo`), `utility/handler.py` (`Leech`, `SendLogs`)
-- Detail: exit code proses eksternal diabaikan. Bila alat gagal atau tidak bisa dijalankan, task tetap berakhir `#LEECH_COMPLETE` dengan 0 file. Target: cek exit code dan lemparkan `TaskAbort` dengan alasan yang jelas, supaya task berakhir `#TASK_STOPPED`.
-
 ### BUG-009 · `extract` memberi `unrar` folder tujuan tanpa garis miring di akhir
 - Status: perlu-uji
 - Prioritas: rendah
@@ -65,6 +53,9 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Prioritas: rendah
 - Area: `utility/converters.py` (`splitVideo`)
 - Detail: bila `ffprobe` gagal, `bitrate = 1000` membuat durasi segmen sangat besar sehingga video tidak terpotong. Bila `bit_rate` tidak ada di JSON, terjadi `KeyError`.
+```markdown
+`Catatan`: untuk file video yang rusak, ffmpeg kini gagal dan task dihentikan lewat `BUG-008 (uji 7.15 C)`; masalah bitrate untuk video valid yang ffprobe-nya gagal tetap terbuka.
+```
 
 ### FEAT-001 · Nama file YouTube berupa judul, bukan ID video
 - Status: ide
@@ -94,11 +85,6 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Prioritas: rendah
 - Area: `utility/helper.py` (`isLink`), `utility/task_manager.py`
 - Detail: patch 4.5 sengaja membuka semua path yang ada di disk. Pertimbangkan daftar folder yang diizinkan.
-
-### CHORE-001 · Hapus `main.py` (launcher Colab)
-- Status: direncanakan
-- Prioritas: rendah
-- Detail: sudah digantikan `run.sh`. Perintah: `git rm main.py`, commit `chore: remove the Colab launcher`. Perhatikan: `README.md` masih menyebut `main.py`, jadi kerjakan bersama CHORE-003.
 
 ### CHORE-002 · Ganti `google_auth.py` dengan `gdrive_token.py`
 - Status: ide
@@ -142,3 +128,4 @@ _(Format: `ID · judul · hash commit`)_
 - FEAT-008 · Nama kustom per link · 7b346e6 (rilis 0.3.0)
 - SEC-003 · `get_Aria2c_Name` memakai `shell=True` dengan link pengguna · d24a7b0 (rilis 0.3.1)
 - SEC-001 · `converters.py` memakai `shell=True` dengan input pengguna · 26ced8b
+- BUG-008 · Kegagalan zip/7z/unrar/tar/ffmpeg dilaporkan sebagai task selesai · 4f5becc, <hash-handler> (rilis 0.3.3)

@@ -210,3 +210,62 @@ Nama ditulis di baris `[ ]` di bawah link. Setelah tiap uji, `pgrep -a aria2c` h
 | I | `/ytupload`: `ep1.m3u8`, `ep2.m3u8`, `ep3.m3u8` dengan `[Secret teaching eps 01]` sampai `03` | Tiga file `.mp4` dengan nama itu, thumbnail dari videonya |
 | J | Dua nama sama (`[x]`, `[x]`) | Yang kedua dilewati dengan peringatan, tidak menimpa |
 | K | Cancel di tengah batch, lalu task baru tanpa nama | `#TASK_STOPPED`; status task baru tidak menampilkan nama lama |
+
+### 7.15 Kegagalan alat eksternal (BUG-008) ✅
+
+Zip, 7z, unrar, tar, dan ffmpeg (split) yang gagal harus menghentikan task dengan `#TASK_STOPPED`, bukan `#LEECH_COMPLETE` dengan 0 file. Isi `/tmp` hilang saat PC di-restart, jadi buat ulang semua fixture sebelum menguji:
+
+```fish
+mkdir -p /tmp/leech-fixtures
+pushd /tmp/leech-fixtures
+printf 'halo\n' > a.txt
+printf 'dunia\n' > b.txt
+zip -q test.zip a.txt b.txt
+rm -f enc.zip
+7z a -tzip -p'pa ss"x' enc.zip a.txt b.txt
+ffmpeg -y -loglevel error -f lavfi -i testsrc=duration=5:size=640x360:rate=25 -f lavfi -i sine=frequency=440:duration=5 -c:v libx264 -c:a aac -shortest clip.mov
+ffmpeg -y -loglevel error -f lavfi -i testsrc2=duration=20:size=640x360:rate=25 -vf noise=alls=40:allf=t -c:v libx264 -crf 23 -g 25 -pix_fmt yuv420p clip_big.mp4
+head -c 6291456 /dev/urandom > big.bin
+head -c 6291456 /dev/urandom > rusak.mp4
+popd
+
+mkdir -p /tmp/drtest/sub
+cp /tmp/leech-fixtures/clip.mov /tmp/drtest/
+cp /tmp/leech-fixtures/a.txt /tmp/drtest/sub/
+find /tmp/drtest -type f | sort > /tmp/drtest.before
+
+mkdir -p /tmp/nozip-bin
+for t in bash dirname aria2c ffmpeg ffprobe 7z unrar tar git
+    ln -sf (command -s $t) /tmp/nozip-bin/$t
+end
+```
+
+Server HTTP lokal (terminal terpisah): `python3 -m http.server 8000 --bind 127.0.0.1 -d /tmp/leech-fixtures`.
+
+Uji C butuh batas split diturunkan sementara, **jangan di-commit**:
+
+```fish
+sed -i 's/SPLIT_SIZE_MB = 1950/SPLIT_SIZE_MB = 2/' colab_leecher/utility/variables.py
+```
+
+Uji D dan E butuh bot yang dijalankan tanpa `zip` di PATH: `env PATH=/tmp/nozip-bin ./run.sh`. Untuk uji lainnya jalankan bot seperti biasa.
+
+| Uji | Input | Hasil |
+|---|---|---|
+| A | Extract, `enc.zip`, `(salah)` | `#TASK_STOPPED`, `Reason » Processing Error: 7z failed with exit code 2.`; tidak ada `#LEECH_COMPLETE` dan tidak ada log `Error When Uploading`; `BOT_WORK` terhapus. Sebelum perbaikan: `#LEECH_COMPLETE` dengan 0 file |
+| B | Extract, `enc.zip`, `(pa ss"x)` | Dua file, `a.txt` dan `b.txt` (regresi, sandi benar) |
+| C | Regular, `rusak.mp4`, batas split 2 MB | `#TASK_STOPPED` dengan `ffmpeg failed with exit code ...`; tidak ada bagian `.part` yang terkirim |
+| D | Compress, `a.txt`, bot tanpa `zip` | `#TASK_STOPPED`, `zip could not be started. Is it installed?` |
+| E | `/drupload` Compress pada `/tmp/drtest`, bot tanpa `zip` | Gagal dengan alasan yang sama; folder asli utuh (`find /tmp/drtest -type f \| sort \| diff - /tmp/drtest.before`) |
+| F | Cancel saat `ZIPPING` (`big.bin`, batas split normal) | Hanya satu `#TASK_STOPPED` (`User Cancelled !`), tanpa pesan kedua |
+| G | Regresi: 7.2 A sampai C, 7.6 A dan B, 7.7 A dan B, 7.9, 7.10 | Sama seperti sebelumnya |
+
+Setelah uji, kembalikan batas split dan pastikan tidak ada proses sisa:
+
+```fish
+git checkout -- colab_leecher/utility/variables.py
+grep -n "SPLIT_SIZE_MB =" colab_leecher/utility/variables.py
+pgrep -a aria2c; pgrep -a ffmpeg; pgrep -a zip; pgrep -a 7z
+```
+
+Uji A pertama kali menemukan celah di `Unzip_Handler`: `except Exception` menelan `TaskAbort`, sehingga task tetap berjalan dan meng-upload file 0 byte.
