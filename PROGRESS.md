@@ -70,6 +70,15 @@ Belum boleh dianggap selesai sebelum diuji.
 
 ---
 
+## D. Distribusi (setelah rilis 1.0.0)
+
+- [ ] FEAT-007: konfigurasi lewat `.env` (prasyarat Docker)
+- [ ] FEAT-003: Docker (`Dockerfile`, `compose.yaml`, `.dockerignore`);
+      rencana di [docs/plans/003_docker.md](docs/plans/003_docker.md).
+      Menggantikan rencana layanan systemd
+
+---
+
 ## Ad-hoc
 
 - [ ] Rancang format caption tetap untuk upload video (data dari JSON eksternal,
