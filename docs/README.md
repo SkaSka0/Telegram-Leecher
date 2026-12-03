@@ -201,30 +201,9 @@ Opsi `./run.sh --version` mencetak versi tanpa menjalankan bot dan tanpa butuh `
 
 Log yang sehat berisi `Colab Leecher Started !` diikuti nomor versi, dan `Started 16 HandlerTasks` (16 adalah worker dispatcher Pyrogram, bukan jumlah handler kita). Uji dari akun owner dengan `/start`, `/settings`, `/help`, dan `/version`. Dari akun lain, bot **tidak boleh membalas sama sekali**.
 
-### Menjalankan sebagai layanan systemd
+### Menjalankan dengan Docker
 
-Opsional. Buat `~/.config/systemd/user/telegram-leecher.service`:
-
-```ini
-[Unit]
-Description=Telegram Leecher
-After=network-online.target
-
-[Service]
-WorkingDirectory=%h/Projects/Telegram-Leecher
-ExecStart=%h/Projects/Telegram-Leecher/run.sh
-Restart=on-failure
-RestartSec=10
-
-[Install]
-WantedBy=default.target
-```
-
-```fish
-systemctl --user daemon-reload
-systemctl --user enable --now telegram-leecher
-journalctl --user -u telegram-leecher -f
-```
+Direncanakan setelah rilis 1.0.0 ([FEAT-003](004_ISSUES.md)); **belum tersedia**. Rencana dan draf berkasnya ada di [plans/003_docker.md](plans/003_docker.md). Sampai saat itu, jalankan bot dengan `./run.sh`.
 
 ## Cara memakai
 
@@ -365,6 +344,7 @@ docs/                            => Dokumentasi (berkas ini dan lainnya)
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Panduan berkontribusi | Sebelum mengirim perubahan |
 | [plans/001_batch-resilience.md](plans/001_batch-resilience.md) | Rencana batch tahan-gagal (selesai di 0.2.0) | Memahami desain penanganan error |
 | [plans/002_refactor-roadmap.md](plans/002_refactor-roadmap.md) | Alasan dan urutan refactor | Sebelum mulai refactor |
+| [plans/003_docker.md](plans/003_docker.md) | Rencana menjalankan bot dengan Docker (setelah 1.0.0) | Sebelum mengerjakan FEAT-003 |
 
 Daftar centang refactor ada di [../PROGRESS.md](../PROGRESS.md).
 
