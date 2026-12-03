@@ -119,5 +119,10 @@ Prosedur lengkap tiap uji ada di [002_TESTING.md](002_TESTING.md).
 39. `fix(converters): run unrar, tar and 7z extraction without a shell`
 40. `fix(converters): run the ffmpeg video split without a shell`
 41. `chore(release): v0.3.2`
+42. `fix(task): turn a TaskAbort from processing into cancelTask`
+43. `fix(converters): abort the task when an external tool fails`
+44. `fix(handler): let TaskAbort out of Unzip_Handler`
+45. `docs: record the BUG-008 tests and close the issue`
+46. `chore(release): v0.3.3`
 
 Periksa dengan `git log --oneline`; `git status --short` harus kosong.
