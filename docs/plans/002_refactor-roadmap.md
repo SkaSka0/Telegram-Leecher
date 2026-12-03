@@ -50,6 +50,13 @@ Catatan: SEC-003 (0.3.1) dan SEC-001 (0.3.2) sudah selesai. Sisa `shell=True`/`o
 | TEST-004 | Uji unit untuk fungsi murni | `sizeUnit`, `getTime`, `speedETA`, `fileType`, `shortFileName` (`helper.py`), `getIDFromURL` (`gdrive.py`), `media_Name` (`telegram.py`). **Kendala:** semua modul itu mengimpor `colab_leecher`, yang membaca `credentials.json` saat di-import. Pakai `credentials.json` palsu di fixture uji, atau pindahkan fungsi murni ke modul tanpa efek samping |
 | FEAT-006 | Retry untuk downloader Drive dan Telegram | aria2 sudah punya `--max-tries=3`. Kerjakan **setelah** batch-resilience supaya retry berada di dalam isolasi per link |
 
+### D. Distribusi (setelah rilis 1.0.0)
+
+| Usulan ID | Item | Catatan |
+|---|---|---|
+| FEAT-007 | Konfigurasi lewat `.env` | Prasyarat Docker: container membaca konfigurasi lewat `env_file:`. Rilis tersendiri |
+| FEAT-003 | Docker (Dockerfile dan Compose) menggantikan rencana systemd | Rencana di [003_docker.md](003_docker.md). Jangan dimulai sebelum 1.0.0, karena bergantung pada paket sistem, path, dan konfigurasi yang masih bisa berubah |
+
 ## Dibuang dari roadmap lama
 
 | Item lama | Alasan |
