@@ -94,11 +94,6 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Prioritas: rendah
 - Detail: dikerjakan bersama FEAT-004. Langkah di [008_GDRIVE.md](008_GDRIVE.md).
 
-### CHORE-003 · Perbarui `README.md` utama ke cara pakai lokal
-- Status: ide
-- Prioritas: sedang
-- Detail: Hapus bagian Colab (tombol notebook, peringatan kebijakan Colab) dan perbarui daftar struktur kode (tambahkan `run.sh`, `_version.py`, dan `docs/`).
-
 ### CHORE-004 · Hapus sisa teks Colab di bot
 - Status: ide
 - Prioritas: rendah
@@ -132,3 +127,4 @@ _(Format: `ID · judul · hash commit`)_
 - SEC-003 · `get_Aria2c_Name` memakai `shell=True` dengan link pengguna · d24a7b0 (rilis 0.3.1)
 - SEC-001 · `converters.py` memakai `shell=True` dengan input pengguna · 26ced8b
 - BUG-008 · Kegagalan zip/7z/unrar/tar/ffmpeg dilaporkan sebagai task selesai · 4f5becc, 4621aab (rilis 0.3.3)
+- CHORE-003 · Perbarui `README.md` utama ke cara pakai lokal · 8757b35

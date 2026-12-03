@@ -46,7 +46,7 @@ Prosedur lengkap tiap uji ada di [002_TESTING.md](002_TESTING.md).
 3. ✅ **FEAT-008**: nama kustom per link selesai dan dirilis sebagai **0.3.0** (30 November 2026).
 4. ✅ **SEC-003** dan **SEC-001**: tanpa `shell=True`, dirilis sebagai **0.3.1** dan **0.3.2** (1 Desember 2026).
 5. ✅ **BUG-008**: exit code alat eksternal diperiksa, dirilis sebagai **0.3.3** (3 Desember 2026).
-6. Rapikan sisa: perbarui README.md utama ke cara pakai lokal dan tautkan folder docs/ (CHORE-003).
+6. ✅ Rapikan sisa: perbarui README.md utama ke cara pakai lokal dan tautkan folder docs/ (CHORE-003). (3 Desember 2026).
 7. Pilih pekerjaan dari [004_ISSUES.md](004_ISSUES.md).
 8. Opsional: [008_GDRIVE.md](008_GDRIVE.md). Docker (FEAT-003) menunggu rilis 1.0.0 dan FEAT-007.
 
