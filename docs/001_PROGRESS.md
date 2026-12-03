@@ -125,5 +125,11 @@ Prosedur lengkap tiap uji ada di [002_TESTING.md](002_TESTING.md).
 44. `fix(handler): let TaskAbort out of Unzip_Handler`
 45. `docs: record the BUG-008 tests and close the issue`
 46. `chore(release): v0.3.3`
+47. `docs(plans): add the Docker plan`
+48. `docs(issues): turn FEAT-003 into the Docker task`
+49. `docs(readme): replace the systemd section with a Docker note`
+50. `docs: record the switch from systemd to Docker`
+51. `docs: add a distribution section for FEAT-007 and FEAT-003`
+52. `docs(testing): add the pending Docker test section 7.16`
 
 Periksa dengan `git log --oneline`; `git status --short` harus kosong.
