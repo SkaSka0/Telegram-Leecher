@@ -7,7 +7,7 @@ Bot ini memakai **Semantic Versioning** dengan tiga angka: `MAJOR.MINOR.PATCH` (
 | Angka | Naik bila | Contoh |
 |---|---|---|
 | **MAJOR** | Perubahan yang merusak kompatibilitas: format `credentials.json` berubah, perintah dihapus atau diganti, perilaku lama tidak lagi berlaku | Menghapus `/drupload`; mengganti struktur kredensial |
-| **MINOR** | Fitur baru yang tidak merusak pemakaian lama | Batch tahan-gagal (PLAN-BATCH-RESILIENCE), dukungan Google Drive aktif, layanan systemd |
+| **MINOR** | Fitur baru yang tidak merusak pemakaian lama | Batch tahan-gagal (PLAN-BATCH-RESILIENCE), dukungan Google Drive aktif, dukungan Docker |
 | **PATCH** | Perbaikan bug atau perubahan kecil tanpa fitur baru | Perbaikan nama file, pesan error, dokumentasi kode |
 
 Aturan tambahan:
@@ -16,6 +16,7 @@ Aturan tambahan:
 - Selama MAJOR masih `0`, bot dianggap **belum stabil**: perubahan di MINOR boleh mengubah perilaku. Naik ke `1.0.0` setelah semua uji di [002_TESTING.md](002_TESTING.md) lolos dan rencana batch selesai.
 - Perubahan dokumentasi saja (folder `docs/`, `README.md`) **tidak** menaikkan versi, kecuali dikerjakan bersama perubahan kode.
 - Satu rilis boleh berisi beberapa commit. Naikkan versi **sekali per rilis**, bukan per commit.
+- Docker ([plans/003_docker.md](plans/003_docker.md)) baru dikerjakan setelah `1.0.0`. Rilisnya MINOR (`1.1.0`) karena menyentuh kode (path, sesi, `_version.py`), bukan hanya berkas Docker.
 
 ## Cara merilis versi baru
 
