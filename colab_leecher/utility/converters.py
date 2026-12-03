@@ -11,6 +11,7 @@ from threading import Thread
 from datetime import datetime
 from os import makedirs, path as ospath
 from moviepy.editor import VideoFileClip as VideoClip
+from colab_leecher.utility.errors import TaskAbort
 from colab_leecher.utility.variables import BOT, MSG, BotTimes, Paths, Messages
 from colab_leecher.utility.helper import (
     getSize,
@@ -36,6 +37,22 @@ def _spawn(cmd: list, cwd: str | None = None):
     except OSError as e:
         logging.error(f"Cannot start {cmd[0]}: {e}")
         return None
+
+def _check(proc, cmd: list) -> None:
+    """Raise TaskAbort when an external tool did not finish successfully.
+
+    Call it after the wait loop and before deleting any source file.
+    7z and unrar exit with 1 for non-fatal warnings, so 1 counts as success.
+    The command line is never logged because it can hold a password.
+    """
+    tool = cmd[0]
+    if proc is None:
+        raise TaskAbort(f"{tool} could not be started. Is it installed?")
+    code = proc.poll()
+    ok = (0, 1) if tool in ("7z", "unrar") else (0,)
+    if code not in ok:
+        logging.error(f"{tool} exited with code {code}")
+        raise TaskAbort(f"{tool} failed with exit code {code}.")
 
 async def videoConverter(file: str):
     global BOT, MSG, BotTimes
@@ -197,6 +214,8 @@ async def archive(path, is_split, remove: bool):
         )
         await sleep(1)
 
+    _check(proc, cmd)
+
     if remove:
         if ospath.isfile(path):
             os.remove(path)
@@ -261,6 +280,8 @@ async def extract(zip_filepath, remove: bool):
             "Xr-Unzip 🔓",
         )
         await sleep(1)
+
+    _check(proc, cmd)
 
     if remove:
         multipartArchive(zip_filepath, file_pattern, True)
@@ -364,6 +385,8 @@ async def splitVideo(file_path, max_size, remove: bool):
             "Xr-Split ✂️",
         )
         await sleep(1)
+
+    _check(proc, cmd)
 
     if remove:
         os.remove(file_path)
