@@ -131,5 +131,9 @@ Prosedur lengkap tiap uji ada di [002_TESTING.md](002_TESTING.md).
 50. `docs: record the switch from systemd to Docker`
 51. `docs: add a distribution section for FEAT-007 and FEAT-003`
 52. `docs(testing): add the pending Docker test section 7.16`
+53. `docs: Add Docker plans and tasks to progress documentation`
+54. `docs(readme): rewrite the root README for the local version`
+55. `docs: fix a duplicated changelog sentence and a placeholder hash`
+56. `docs: close CHORE-003`
 
 Periksa dengan `git log --oneline`; `git status --short` harus kosong.
