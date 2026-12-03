@@ -131,4 +131,4 @@ _(Format: `ID · judul · hash commit`)_
 - FEAT-008 · Nama kustom per link · 7b346e6 (rilis 0.3.0)
 - SEC-003 · `get_Aria2c_Name` memakai `shell=True` dengan link pengguna · d24a7b0 (rilis 0.3.1)
 - SEC-001 · `converters.py` memakai `shell=True` dengan input pengguna · 26ced8b
-- BUG-008 · Kegagalan zip/7z/unrar/tar/ffmpeg dilaporkan sebagai task selesai · 4f5becc, <hash-handler> (rilis 0.3.3)
+- BUG-008 · Kegagalan zip/7z/unrar/tar/ffmpeg dilaporkan sebagai task selesai · 4f5becc, 4621aab (rilis 0.3.3)

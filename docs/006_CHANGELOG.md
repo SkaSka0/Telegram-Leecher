@@ -13,7 +13,7 @@ Belum ada perubahan setelah 0.3.3. Pekerjaan berikutnya ada di [004_ISSUES.md](0
 - Kegagalan zip, 7z, unrar, tar, dan ffmpeg (split video) kini membatalkan task dengan alasan yang jelas (`#TASK_STOPPED`), tidak lagi dilaporkan selesai dengan 0 file (BUG-008).
 - Password arsip yang salah pada mode Extract tidak lagi menghasilkan `#LEECH_COMPLETE` dengan file 0 byte.
 - File sumber tidak lagi dihapus bila pengarsipan, ekstraksi, atau split gagal.
-- Baris perintah alat eksternal tidak dicatat ke log, supaya password tidak bocor. tidak lagi dihapus bila pengarsipan, ekstraksi, atau split gagal.
+- Baris perintah alat eksternal tidak dicatat ke log, supaya password tidak bocor.
 
 ## [0.3.2] - 2026-12-01
 
