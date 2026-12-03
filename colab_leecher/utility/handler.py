@@ -15,6 +15,7 @@ from colab_leecher.uploader.telegram import upload_file
 from html import escape as html_escape
 from pyrogram.enums import ParseMode
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+from colab_leecher.utility.errors import TaskAbort
 from colab_leecher.utility.variables import (
     BOT,
     MSG,
@@ -235,9 +236,11 @@ async def Unzip_Handler(down_path: str, remove: bool):
                     await extract(short_path, remove)
                 else:
                     shutil.copy(short_path, Paths.temp_unzip_path)
+        except TaskAbort:
+            raise
         except Exception as e5:
             logging.error(f"UZLeech Launcher Exception: {e5}")
-
+            
     if remove:
         shutil.rmtree(down_path)
 
