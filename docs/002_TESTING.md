@@ -269,3 +269,22 @@ pgrep -a aria2c; pgrep -a ffmpeg; pgrep -a zip; pgrep -a 7z
 ```
 
 Uji A pertama kali menemukan celah di `Unzip_Handler`: `except Exception` menelan `TaskAbort`, sehingga task tetap berjalan dan meng-upload file 0 byte.
+
+### 7.16 Docker ⏸
+
+Ditunda sampai Docker dikerjakan (FEAT-003, setelah rilis 1.0.0). Rencana dan matriks 14 skenario ada di [plans/003_docker.md](plans/003_docker.md#matriks-uji-uji-716-di-002_testingmd).
+
+Container tidak bisa memakai `127.0.0.1` milik host, jadi server uji harus bisa dijangkau dari container. Aktifkan baris `extra_hosts` di `compose.yaml` (dengan komentar "Hanya saat uji 7.16") selama uji, dan buat ulang fixture (isi `/tmp` hilang bila PC di-restart):
+
+```fish
+mkdir -p /tmp/leech-fixtures
+pushd /tmp/leech-fixtures
+printf 'halo\n' > a.txt
+printf 'dunia\n' > b.txt
+zip -q test.zip a.txt b.txt
+ffmpeg -y -loglevel error -f lavfi -i testsrc=duration=5:size=640x360:rate=25 -f lavfi -i sine=frequency=440:duration=5 -c:v libx264 -c:a aac -shortest clip.mov
+popd
+python3 -m http.server 8000 --bind 0.0.0.0 -d /tmp/leech-fixtures
+```
+
+Dari container, link ujinya `http://host.docker.internal:8000/a.txt`. Server dibuka di semua antarmuka hanya selama uji; hentikan dengan Ctrl+C setelah selesai dan kembalikan `extra_hosts` jadi komentar. Setelah tiap uji, `docker top telegram-leecher` tidak boleh menampilkan `aria2c` atau `ffmpeg` sisa.
