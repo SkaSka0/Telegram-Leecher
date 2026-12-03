@@ -10,6 +10,7 @@ from asyncio import sleep
 from os import makedirs, path as ospath, system
 from colab_leecher import OWNER, colab_bot, DUMP_ID
 from colab_leecher.downlader.manager import calDownSize, get_d_name, downloadManager
+from colab_leecher.utility.errors import TaskAbort
 from colab_leecher.utility.helper import (
     getSize,
     applyCustomName,
@@ -175,8 +176,10 @@ async def taskScheduler():
 
     BotTimes.current_time = time()
 
-    await Do_Leech(BOT.SOURCE, is_dir, BOT.Mode.ytdl, is_zip, is_unzip, is_dualzip)
-
+    try:
+        await Do_Leech(BOT.SOURCE, is_dir, BOT.Mode.ytdl, is_zip, is_unzip, is_dualzip)
+    except TaskAbort as e:
+        await cancelTask(f"Processing Error: {e}")
 
 async def Do_Leech(source, is_dir, is_ytdl, is_zip, is_unzip, is_dualzip):
     if is_dir:
