@@ -1,9 +1,19 @@
 # Changelog
 
 Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_VERSIONING.md](005_VERSIONING.md) (`MAJOR.MINOR.PATCH`). Detail teknis tiap perubahan kode ada di [007_PATCHES.md](007_PATCHES.md).
+
 ## [Belum dirilis]
 
-Belum ada perubahan setelah 0.3.2. Pekerjaan berikutnya ada di [004_ISSUES.md](004_ISSUES.md).
+Belum ada perubahan setelah 0.3.3. Pekerjaan berikutnya ada di [004_ISSUES.md](004_ISSUES.md).
+
+## [0.3.3] - 2026-12-03
+
+### Diperbaiki
+
+- Kegagalan zip, 7z, unrar, tar, dan ffmpeg (split video) kini membatalkan task dengan alasan yang jelas (`#TASK_STOPPED`), tidak lagi dilaporkan selesai dengan 0 file (BUG-008).
+- Password arsip yang salah pada mode Extract tidak lagi menghasilkan `#LEECH_COMPLETE` dengan file 0 byte.
+- File sumber tidak lagi dihapus bila pengarsipan, ekstraksi, atau split gagal.
+- Baris perintah alat eksternal tidak dicatat ke log, supaya password tidak bocor. tidak lagi dihapus bila pengarsipan, ekstraksi, atau split gagal.
 
 ## [0.3.2] - 2026-12-01
 

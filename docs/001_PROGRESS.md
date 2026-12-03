@@ -1,6 +1,6 @@
 # Progress
 
-Terakhir diperbarui: 1 Desember 2026
+Terakhir diperbarui: 3 Desember 2026
 Branch kerja: `lokal`
 
 ## Status
@@ -15,6 +15,7 @@ Branch kerja: `lokal`
 | Nama kustom per link, rilis 0.3.0 | ✅ Selesai ([004_ISSUES.md](004_ISSUES.md)) |
 | Layanan systemd | ⬜ Opsional |
 | Keamanan: tanpa `shell=True` (SEC-003, SEC-001), rilis 0.3.1 dan 0.3.2 | ✅ Selesai ([004_ISSUES.md](004_ISSUES.md)) |
+| Exit code alat eksternal (BUG-008), rilis 0.3.3 | ✅ Selesai ([004_ISSUES.md](004_ISSUES.md)) |
 
 ## Hasil uji fitur
 
@@ -34,6 +35,7 @@ Branch kerja: `lokal`
 | 7.12 | Regresi batch-resilience (20 skenario, termasuk Cancel) | ✅ Lolos |
 | 7.13 | Nama kustom per link (11 skenario) | ✅ Lolos |
 | 7.14 | Tanpa shell di `converters.py` (8 skenario) | ✅ Lolos |
+| 7.15 | Kegagalan alat eksternal: password salah, ffmpeg gagal, alat tidak ada, Cancel saat zip (7 skenario) | ✅ Lolos |
 
 Prosedur lengkap tiap uji ada di [002_TESTING.md](002_TESTING.md).
 
@@ -43,9 +45,10 @@ Prosedur lengkap tiap uji ada di [002_TESTING.md](002_TESTING.md).
 2. ✅ Batch resilience selesai dan dirilis sebagai **0.2.0** (29 November 2026).
 3. ✅ **FEAT-008**: nama kustom per link selesai dan dirilis sebagai **0.3.0** (30 November 2026).
 4. ✅ **SEC-003** dan **SEC-001**: tanpa `shell=True`, dirilis sebagai **0.3.1** dan **0.3.2** (1 Desember 2026).
-5. Rapikan sisa: perbarui README.md utama ke cara pakai lokal dan tautkan folder docs/ (CHORE-003).
-6. Pilih pekerjaan dari [004_ISSUES.md](004_ISSUES.md).
-7. Opsional: [008_GDRIVE.md](008_GDRIVE.md) dan layanan systemd.
+5. ✅ **BUG-008**: exit code alat eksternal diperiksa, dirilis sebagai **0.3.3** (3 Desember 2026).
+6. Rapikan sisa: perbarui README.md utama ke cara pakai lokal dan tautkan folder docs/ (CHORE-003).
+7. Pilih pekerjaan dari [004_ISSUES.md](004_ISSUES.md).
+8. Opsional: [008_GDRIVE.md](008_GDRIVE.md) dan layanan systemd.
 
 ## Log keputusan
 
@@ -68,6 +71,10 @@ Prosedur lengkap tiap uji ada di [002_TESTING.md](002_TESTING.md).
 | Nama per link hanya di Regular, dipasangkan menurut posisi di pesan | Mengganti nama arsip multipart merusak Extract, dan nama tidak boleh bergeser saat satu link gagal |
 | Nama yang bentrok dengan file yang ada dilewati dengan peringatan | `os.rename` menimpa file tanpa pemberitahuan di Linux |
 | `converters.py` memakai helper `_spawn`; bila alat tidak bisa dijalankan, hasilnya None dan alur lama berlanjut | SEC-001 tidak boleh mengubah perilaku; pemeriksaan exit code dikerjakan terpisah (BUG-008) |
+| Kegagalan alat eksternal di `converters.py` memakai `TaskAbort`, ditangkap di `taskScheduler` | Kegagalan ini berskala task (hasil pemrosesan tidak ada), bukan per link |
+| Exit code 1 pada 7z dan unrar dianggap sukses | Artinya peringatan non-fatal, bukan kegagalan |
+| `Unzip_Handler` meneruskan `TaskAbort` (`except TaskAbort: raise`) | `except Exception` di situ menelan `TaskAbort`, dan task meng-upload file 0 byte sambil melapor selesai (ditemukan uji 7.15 A) |
+| Baris perintah alat eksternal tidak dicatat ke log | Perintah 7z memuat password (`-p...`) |
 
 ## Riwayat commit (urutan)
 
