@@ -23,6 +23,7 @@ from colab_leecher.utility.variables import (
     Messages,
     Paths,
     LinkResults,
+    MediaInbox,
 )
 
 
@@ -52,7 +53,7 @@ def is_ytdl_link(link):
     return "youtube.com" in link or "youtu.be" in link
 
 def is_telegram(link):
-    return "t.me" in link
+    return "t.me" in link or link.startswith(MediaInbox.PREFIX)
 
 def is_torrent(link):
     return "magnet" in link or "torrent" in link

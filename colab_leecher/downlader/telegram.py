@@ -6,24 +6,12 @@ from datetime import datetime
 from os import path as ospath
 from colab_leecher import colab_bot
 from colab_leecher.utility.errors import LinkError
-from colab_leecher.utility.variables import Transfer, Paths, Messages, BotTimes, BOT
+from colab_leecher.utility.variables import Transfer, Paths, Messages, BotTimes, BOT, MediaInbox
 from colab_leecher.utility.helper import speedETA, getTime, sizeUnit, status_bar
 
-
-async def media_Identifier(link):
-    parts = link.split("/")
-    try:
-        message_id = int(parts[-1])
-        msg_chat_id = int("-100" + parts[4])
-    except (ValueError, IndexError):
-        raise LinkError("Invalid Telegram message link.")
-    try:
-        message = await colab_bot.get_messages(msg_chat_id, message_id)
-    except Exception as e:
-        logging.error(f"Error getting messages {e}")
-        raise LinkError(f"Could not get the Telegram message: {e}")
-
-    media = (
+def media_Of(message):
+    """Return the downloadable media object of a message, or None."""
+    return (
         message.document  # type: ignore
         or message.photo  # type: ignore
         or message.video  # type: ignore
@@ -34,6 +22,27 @@ async def media_Identifier(link):
         or message.animation  # type: ignore
         or None
     )
+
+
+async def media_Identifier(link):
+    if link.startswith(MediaInbox.PREFIX):
+        message = MediaInbox.items.get(link)
+        if message is None:
+            raise LinkError("The media message is no longer available. Send the file again.")
+    else:
+        parts = link.split("/")
+        try:
+            message_id = int(parts[-1])
+            msg_chat_id = int("-100" + parts[4])
+        except (ValueError, IndexError):
+            raise LinkError("Invalid Telegram message link.")
+        try:
+            message = await colab_bot.get_messages(msg_chat_id, message_id)
+        except Exception as e:
+            logging.error(f"Error getting messages {e}")
+            raise LinkError(f"Could not get the Telegram message: {e}")
+
+    media = media_Of(message)
     if media is None:
         logging.error("Telegram message has no downloadable media")
         raise LinkError("The Telegram message has no downloadable media.")
@@ -89,6 +98,9 @@ async def TelegramDownload(link, num):
     Messages.status_head = f"<b>📥 DOWNLOADING FROM » </b><i>🔗Link {str(num).zfill(2)}</i>\n\n<code>{shown}</code>\n"
     start_time = datetime.now()
     file_path = ospath.join(Paths.down_path, name)
+    if ospath.exists(file_path):
+        base, ext = ospath.splitext(name)
+        file_path = ospath.join(Paths.down_path, f"{base}_{message.id}{ext}")
 
     await message.download(progress=download_progress, in_memory=False, file_name=file_path)  # type: ignore
     Transfer.down_bytes.append(media.file_size)
