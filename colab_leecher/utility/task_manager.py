@@ -8,6 +8,7 @@ from time import time
 from datetime import datetime
 from asyncio import sleep
 from os import makedirs, path as ospath, system
+from html import escape as html_escape
 from colab_leecher import OWNER, colab_bot, DUMP_ID
 from colab_leecher.downlader.manager import calDownSize, get_d_name, downloadManager
 from colab_leecher.utility.errors import TaskAbort
@@ -39,6 +40,7 @@ from colab_leecher.utility.variables import (
     TaskError,
     LinkResults,
     YTDL,
+    MediaInbox,
 )
 
 
@@ -47,6 +49,7 @@ async def task_starter(message, text):
     await message.delete()
     BOT.State.started = True
     if BOT.State.task_going == False:
+        MediaInbox.reset_all()
         src_request_msg = await message.reply_text(text)
         return src_request_msg
     else:
@@ -111,7 +114,8 @@ async def taskScheduler():
                 ida = "🏮"
             else:
                 ida = "🔗"
-            code_link = f"\n\n{ida} <code>{link}</code>"
+            shown = html_escape(MediaInbox.labels[link]) if link in MediaInbox.labels else link
+            code_link = f"\n\n{ida} <code>{shown}</code>"
             if len(Messages.dump_task + code_link) >= 4096:
                 src_text.append(Messages.dump_task)
                 Messages.dump_task = code_link
