@@ -223,8 +223,9 @@ async def handle_options(client, callback_query):
         BOT.State.started = False
         BotTimes.start_time = datetime.now()
         event_loop = get_event_loop()
-        BOT.TASK = event_loop.create_task(taskScheduler())  # type: ignore
-        await BOT.TASK
+        task = event_loop.create_task(taskScheduler())
+        BOT.TASK = task
+        await task
         BOT.State.task_going = False
 
     elif callback_query.data == "video":
@@ -392,8 +393,9 @@ async def handle_options(client, callback_query):
         BOT.State.started = False
         BotTimes.start_time = datetime.now()
         event_loop = get_event_loop()
-        BOT.TASK = event_loop.create_task(taskScheduler())  # type: ignore
-        await BOT.TASK
+        task = event_loop.create_task(taskScheduler())
+        BOT.TASK = task
+        await task
         BOT.State.task_going = False
 
     # If user Wants to Stop The Task

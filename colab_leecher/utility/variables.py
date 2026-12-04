@@ -5,7 +5,7 @@ from time import time
 from datetime import datetime
 from pathlib import Path as _P
 from pyrogram.types import Message
-from asyncio import Lock
+from asyncio import Lock, Task
 
 _ROOT = _P(__file__).resolve().parents[2]
 _DATA = _P.home() / ".local" / "share" / "telegram-leecher"
@@ -13,7 +13,7 @@ _DATA = _P.home() / ".local" / "share" / "telegram-leecher"
 class BOT:
     SOURCE = []
     SOURCE_NAMES = []
-    TASK = None
+    TASK: Task | None = None
     SPLIT_SIZE_MB = 1950
     SPLIT_SIZE_BYTES = SPLIT_SIZE_MB * 1024 * 1024
     
@@ -82,10 +82,10 @@ class LinkResults:
 
 class MediaInbox:
     PREFIX = "tgmedia:"
-    items = {}  # key -> Message; needed until the task ends
-    labels = {}  # key -> file name shown in the summary and reports
-    sources = []  # keys collected for the pending mode prompt
-    prompt = None  # the mode-selection message
+    items: dict[str, Message] = {}  # key -> Message; needed until the task ends
+    labels: dict[str, str] = {}  # key -> file name shown in the summary and reports
+    sources: list[str] = []  # keys collected for the pending mode prompt
+    prompt: Message | None = None  # the mode-selection message
     lock = Lock()
 
     @classmethod
@@ -98,7 +98,7 @@ class MediaInbox:
         cls.items.clear()
         cls.labels.clear()
         cls.reset_pending()
-        
+
 class BotTimes:
     current_time = time()
     start_time = datetime.now()
