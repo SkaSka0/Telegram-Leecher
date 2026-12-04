@@ -10,6 +10,8 @@ from colab_leecher.utility.handler import cancelTask
 from .utility.variables import BOT, MSG, BotTimes, Paths
 from .utility.task_manager import taskScheduler, task_starter
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+from .utility.variables import BOT, MSG, BotTimes, Paths, MediaInbox
+from .downlader.telegram import media_Of, media_Name
 from ._version import __version__, details, version_text
 from .utility.helper import (
     isLink,
@@ -71,7 +73,7 @@ async def telegram_upload(client, message):
     BOT.Mode.mode = "leech"
     BOT.Mode.ytdl = False
 
-    text = "<b>⚡ Send Me DOWNLOAD LINK(s) 🔗»</b>\n\n🦀 Follow the below pattern\n\n<code>https//linktofile1.mp4\nhttps//linktofile2.mp4\n[Custom name space.mp4]\n{Password for zipping}\n(Password for unzip)</code>"
+    text = "<b>⚡ Send Me DOWNLOAD LINK(s) 🔗»</b>\n\n🦀 Follow the below pattern\n\n<code>https//linktofile1.mp4\nhttps//linktofile2.mp4\n[Custom name space.mp4]\n{Password for zipping}\n(Password for unzip)\n\n📎 Or send the file(s) directly.</code>"
 
     src_request_msg = await task_starter(message, text)
 
@@ -82,7 +84,7 @@ async def local_cloud_upload(client, message):
     BOT.Mode.mode = "local-mirror"
     BOT.Mode.ytdl = False
 
-    text = "<b>⚡ Send Me DOWNLOAD LINK(s) 🔗»</b>\n\n🦀 Follow the below pattern\n\n<code>https//linktofile1.mp4\nhttps//linktofile2.mp4\n[Custom name space.mp4]\n{Password for zipping}\n(Password for unzip)</code>"
+    text = "<b>⚡ Send Me DOWNLOAD LINK(s) 🔗»</b>\n\n🦀 Follow the below pattern\n\n<code>https//linktofile1.mp4\nhttps//linktofile2.mp4\n[Custom name space.mp4]\n{Password for zipping}\n(Password for unzip)</code>\n\n📎 Or send the file(s) directly."
 
     src_request_msg = await task_starter(message, text)
 
@@ -200,11 +202,14 @@ async def handle_options(client, callback_query):
 
     if callback_query.data in ["normal", "zip", "unzip", "undzip"]:
         BOT.Mode.type = callback_query.data
+        MediaInbox.reset_pending()
         await callback_query.message.delete()
-        await colab_bot.delete_messages(
-            chat_id=callback_query.message.chat.id,
-            message_ids=callback_query.message.reply_to_message_id,
-        )
+        reply_id = callback_query.message.reply_to_message_id
+        if reply_id:
+            await colab_bot.delete_messages(
+                chat_id=callback_query.message.chat.id,
+                message_ids=reply_id,
+            )
         MSG.status_msg = await colab_bot.send_message(
             chat_id=OWNER,
             text="#STARTING_TASK\n\n**Starting your task in a few Seconds...🦐**",
@@ -394,6 +399,69 @@ async def handle_options(client, callback_query):
     # If user Wants to Stop The Task
     elif callback_query.data == "cancel":
         await cancelTask("User Cancelled !")
+
+
+def _awaiting_media(_, __, message):
+    return (
+        BOT.State.started
+        and not BOT.State.task_going
+        and BOT.Mode.mode in ("leech", "local-mirror")
+        and not BOT.Mode.ytdl
+    )
+
+
+awaiting_media = filters.create(_awaiting_media)
+
+
+@colab_bot.on_message(
+    (
+        filters.document
+        | filters.video
+        | filters.audio
+        | filters.voice
+        | filters.video_note
+        | filters.animation
+        | filters.photo
+    )
+    & filters.private
+    & owner_only
+    & awaiting_media
+)
+async def handle_media(client, message):
+    global src_request_msg
+    async with MediaInbox.lock:
+        if not MediaInbox.sources:
+            # First file of this batch: same reset as handle_url.
+            BOT.Options.custom_name = ""
+            BOT.Options.zip_pswd = ""
+            BOT.Options.unzip_pswd = ""
+            if src_request_msg:
+                try:
+                    await src_request_msg.delete()
+                except Exception as e:
+                    logging.info(f"Could not delete the request message: {e}")
+                src_request_msg = None
+
+        key = f"{MediaInbox.PREFIX}{message.chat.id}:{message.id}"
+        MediaInbox.items[key] = message
+        MediaInbox.labels[key] = media_Name(media_Of(message), message)
+        MediaInbox.sources.append(key)
+        BOT.SOURCE = list(MediaInbox.sources)
+        BOT.SOURCE_NAMES = []
+
+        text = (
+            f"<b>📎 {len(BOT.SOURCE)} file(s) received</b>\n"
+            "<i>Send more files, or choose the type below.</i>\n\n" + mode_prompt_text()
+        )
+        if MediaInbox.prompt is None:
+            MediaInbox.prompt = await message.reply_text(
+                text, reply_markup=mode_keyboard(), quote=False
+            )
+        else:
+            try:
+                await MediaInbox.prompt.edit_text(text, reply_markup=mode_keyboard())
+            except Exception as e:
+                logging.info(f"Could not update the media prompt: {e}")
 
 
 @colab_bot.on_message(filters.photo & filters.private & owner_only)
