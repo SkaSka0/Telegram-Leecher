@@ -26,6 +26,21 @@ owner_only = filters.user(OWNER)
 
 src_request_msg = None
 
+def mode_keyboard():
+    return InlineKeyboardMarkup(
+        [
+            [InlineKeyboardButton("Regular", callback_data="normal")],
+            [
+                InlineKeyboardButton("Compress", callback_data="zip"),
+                InlineKeyboardButton("Extract", callback_data="unzip"),
+            ],
+            [InlineKeyboardButton("UnDoubleZip", callback_data="undzip")],
+        ]
+    )
+
+
+def mode_prompt_text():
+    return f"<b>🐹 Select Type of {BOT.Mode.mode.capitalize()} You Want » </b>\n\nRegular:<i> Normal file upload</i>\nCompress:<i> Zip file upload</i>\nExtract:<i> extract before upload</i>\nUnDoubleZip:<i> Unzip then compress</i>"
 
 @colab_bot.on_message(filters.command("start") & filters.private & owner_only)
 async def start(client, message):
@@ -169,20 +184,8 @@ async def handle_url(client, message):
         BOT.SOURCE = temp_source
         BOT.SOURCE_NAMES = source_names
 
-        keyboard = InlineKeyboardMarkup(
-            [
-                [InlineKeyboardButton("Regular", callback_data="normal")],
-                [
-                    InlineKeyboardButton("Compress", callback_data="zip"),
-                    InlineKeyboardButton("Extract", callback_data="unzip"),
-                ],
-                [InlineKeyboardButton("UnDoubleZip", callback_data="undzip")],
-            ]
-        )
         await message.reply_text(
-            text=f"<b>🐹 Select Type of {BOT.Mode.mode.capitalize()} You Want » </b>\n\nRegular:<i> Normal file upload</i>\nCompress:<i> Zip file upload</i>\nExtract:<i> extract before upload</i>\nUnDoubleZip:<i> Unzip then compress</i>",
-            reply_markup=keyboard,
-            quote=True,
+            text=mode_prompt_text(), reply_markup=mode_keyboard(), quote=True
         )
     elif BOT.State.started:
         await message.delete()
