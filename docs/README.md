@@ -45,6 +45,7 @@ Bot Telegram berbasis [Pyrofork](https://github.com/Mayuri-Chan/pyrofork) untuk 
 | Magnet/torrent | Lewat aria2, tidak dijamin |
 | Path lokal | Hanya `/drupload` |
 | Mega, Terabox | **Tidak didukung** (dihapus) |
+| File media yang dikirim langsung | Setelah /tupload atau /lcupload, kirim file (dokumen, video, audio, voice, foto) sebagai pengganti link; boleh beberapa sekaligus. Foto terkompresi, kirim sebagai file untuk kualitas asli |
 
 ## Persyaratan
 
