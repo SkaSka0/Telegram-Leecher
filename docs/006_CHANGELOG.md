@@ -4,7 +4,18 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_V
 
 ## [Belum dirilis]
 
-Belum ada perubahan setelah 0.3.3. Pekerjaan berikutnya ada di [004_ISSUES.md](004_ISSUES.md).
+Belum ada perubahan setelah 0.4.0. Pekerjaan berikutnya ada di [004_ISSUES.md](004_ISSUES.md).
+
+## [0.4.0] - 2026-12-04
+
+### Ditambahkan
+
+- Media yang dikirim langsung ke bot (dokumen, video, audio, voice, foto) setelah `/tupload` atau `/lcupload` kini diunduh seperti link, termasuk beberapa file sekaligus dan semua mode (FEAT-009).
+
+### Diubah
+
+- Dua file bernama sama dari sumber Telegram tidak lagi saling menimpa; yang kedua diberi akhiran `_<id pesan>`.
+- Selama `/tupload` atau `/lcupload` menunggu, foto dianggap media, bukan thumbnail.
 
 ## [0.3.3] - 2026-12-03
 

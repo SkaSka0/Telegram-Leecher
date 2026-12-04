@@ -3,7 +3,7 @@
 [![Lisensi: GPL-3.0](https://img.shields.io/badge/lisensi-GPL--3.0-blue.svg)](../LICENSE)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB.svg)
 ![Platform: Arch Linux](https://img.shields.io/badge/platform-Arch%20Linux-1793D1.svg)
-![Versi 0.3.3](https://img.shields.io/badge/versi-0.3.3-green.svg)
+![Versi 0.3.3](https://img.shields.io/badge/versi-0.4.0-green.svg)
 
 Bot Telegram berbasis [Pyrofork](https://github.com/Mayuri-Chan/pyrofork) untuk memindahkan file dan folder dari berbagai sumber ke Telegram atau ke disk lokal. Proyek ini adalah fork dari [XronTrix10/Telegram-Leecher](https://github.com/XronTrix10/Telegram-Leecher) yang dikerjakan ulang agar berjalan di **PC Arch Linux** (bukan Google Colab), dengan perbaikan bug, batch yang tahan-gagal, dan dokumentasi yang disesuaikan dengan kode.
 
