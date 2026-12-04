@@ -483,6 +483,7 @@ BAR_THEMES = {
 }
 
 async def status_bar(down_msg, speed, percentage, eta, done, left, engine, theme="geometric"):
+    percentage = max(0.0, min(float(percentage), 100.0))
     bar_length = 12
     filled_length = int(percentage / 100 * bar_length)
     selected_theme = BAR_THEMES.get(theme, BAR_THEMES["classic"])

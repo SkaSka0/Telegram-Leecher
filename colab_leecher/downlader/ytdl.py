@@ -119,21 +119,40 @@ def YouTubeDL(url):
         global YTDL
 
         if d["status"] == "downloading":
-            total_bytes = d.get("total_bytes", 0)  # Use 0 as default if total_bytes is None
-            dl_bytes = d.get("downloaded_bytes", 0)
-            percent = d.get("downloaded_percent", 0)
-            speed = d.get("speed", "N/A")
-            eta = d.get("eta", 0)
+            dl_bytes = d.get("downloaded_bytes") or 0
+            exact = d.get("total_bytes")
+            estimate = d.get("total_bytes_estimate")
+            total_bytes = exact or estimate or 0
+            frag_i = d.get("fragment_index")
+            frag_n = d.get("fragment_count")
+            speed = d.get("speed")
+            eta = d.get("eta")
 
             if total_bytes:
-                percent = round((float(dl_bytes) * 100 / float(total_bytes)), 2)
+                percent = dl_bytes * 100 / total_bytes
+            elif frag_i and frag_n:
+                percent = frag_i * 100 / frag_n
+            else:
+                percent = 0.0
+            # The HLS estimate often undershoots, so never report more than 100%.
+            percent = round(min(percent, 100.0), 2)
+
+            # Without a known size, derive a rough ETA from the fragment count.
+            if not eta and frag_i and frag_n and d.get("elapsed"):
+                eta = d["elapsed"] * (frag_n - frag_i) / frag_i
 
             YTDL.header = ""
-            YTDL.speed = sizeUnit(speed) if speed else "N/A"
+            YTDL.speed = f"{sizeUnit(speed)}/s" if speed else "N/A"
             YTDL.percentage = percent
             YTDL.eta = getTime(eta) if eta else "N/A"
             YTDL.done = sizeUnit(dl_bytes) if dl_bytes else "N/A"
-            YTDL.left = sizeUnit(total_bytes) if total_bytes else "N/A"
+            if total_bytes:
+                prefix = "" if exact else "~"
+                YTDL.left = f"{prefix}{sizeUnit(total_bytes)}"
+            elif frag_n:
+                YTDL.left = f"{frag_n} fragments"
+            else:
+                YTDL.left = "N/A"
 
         elif d["status"] == "downloading fragment":
             # log_str = d["message"]
