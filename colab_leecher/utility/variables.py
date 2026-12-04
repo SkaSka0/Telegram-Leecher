@@ -5,6 +5,7 @@ from time import time
 from datetime import datetime
 from pathlib import Path as _P
 from pyrogram.types import Message
+from asyncio import Lock
 
 _ROOT = _P(__file__).resolve().parents[2]
 _DATA = _P.home() / ".local" / "share" / "telegram-leecher"
@@ -79,7 +80,25 @@ class LinkResults:
     failed = []  # (link, reason) pairs
     warnings = []  # notes shown in the final report
 
+class MediaInbox:
+    PREFIX = "tgmedia:"
+    items = {}  # key -> Message; needed until the task ends
+    labels = {}  # key -> file name shown in the summary and reports
+    sources = []  # keys collected for the pending mode prompt
+    prompt = None  # the mode-selection message
+    lock = Lock()
 
+    @classmethod
+    def reset_pending(cls):
+        cls.sources.clear()
+        cls.prompt = None
+
+    @classmethod
+    def reset_all(cls):
+        cls.items.clear()
+        cls.labels.clear()
+        cls.reset_pending()
+        
 class BotTimes:
     current_time = time()
     start_time = datetime.now()
