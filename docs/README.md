@@ -297,6 +297,7 @@ Setiap kali Anda mengirim link, bot **mengosongkan** nama kustom dan kedua passw
 - Potongan hasil split video tidak persis seukuran batas, karena pemotongan `-c copy` hanya bisa jatuh di keyframe.
 - `/drupload` mode Regular tidak mengonversi video; file asli di folder Anda tidak disentuh.
 - Arsip hasil Compress berisi folder dengan nama file di dalamnya (misalnya `a.txt/a.txt`); itu bawaan cara bot mengarsipkan.
+- Pada unduhan streaming (m3u8/HLS), `Total Size` berawalan `~` karena itu perkiraan dari yt-dlp, dan angkanya bisa naik-turun di awal sampai beberapa puluh fragmen masuk. Bila yt-dlp tidak punya perkiraan sama sekali, yang tampil jumlah fragmen (misalnya `312 fragments`). Untuk format `video+audio`, angka reset saat pindah dari video ke audio.
 
 ## Struktur proyek
 

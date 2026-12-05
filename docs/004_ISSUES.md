@@ -129,3 +129,4 @@ _(Format: `ID · judul · hash commit`)_
 - BUG-008 · Kegagalan zip/7z/unrar/tar/ffmpeg dilaporkan sebagai task selesai · 4f5becc, 4621aab (rilis 0.3.3)
 - CHORE-003 · Perbarui `README.md` utama ke cara pakai lokal · 8757b35
 - FEAT-009 · Terima media yang dikirim langsung ke bot · 0177962 (rilis 0.4.0)
+- BUG-011 · Status unduhan HLS (m3u8) menampilkan Total Size N/A, persen 0%, dan speed tanpa `/s` · 70322fe (rilis 0.4.1)

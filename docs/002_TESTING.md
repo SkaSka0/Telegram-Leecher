@@ -288,3 +288,24 @@ python3 -m http.server 8000 --bind 0.0.0.0 -d /tmp/leech-fixtures
 ```
 
 Dari container, link ujinya `http://host.docker.internal:8000/a.txt`. Server dibuka di semua antarmuka hanya selama uji; hentikan dengan Ctrl+C setelah selesai dan kembalikan `extra_hosts` jadi komentar. Setelah tiap uji, `docker top telegram-leecher` tidak boleh menampilkan `aria2c` atau `ffmpeg` sisa.
+
+### 7.17 Status unduhan HLS (BUG-011) ✅
+
+Stream HLS (m3u8) tidak punya `total_bytes`, hanya `total_bytes_estimate` dan jumlah fragmen. Status harus tetap menampilkan ukuran, persen, dan speed yang benar. Isi `/tmp` hilang saat PC di-restart, jadi buat ulang fixture (segmen dibuat besar dan lama supaya status sempat terlihat):
+
+```fish
+mkdir -p /tmp/leech-fixtures
+pushd /tmp/leech-fixtures
+ffmpeg -y -loglevel error -f lavfi -i testsrc2=duration=120:size=1280x720:rate=25 -vf noise=alls=40:allf=t -c:v libx264 -crf 20 -pix_fmt yuv420p -hls_time 2 -hls_playlist_type vod -hls_segment_filename '/tmp/leech-fixtures/big%d.ts' /tmp/leech-fixtures/big.m3u8
+popd
+python3 -m http.server 8000 --bind 127.0.0.1 -d /tmp/leech-fixtures
+```
+
+| Uji | Input | Hasil |
+|---|---|---|
+| A | `/ytupload` atau `/tupload`, `http://127.0.0.1:8000/big.m3u8`, Regular | `Total Size` terisi (`~...` bila berupa estimasi, atau `N fragments`), persen naik, `Speed` berakhiran `/s` |
+| B | Sama, perhatikan persen sampai selesai | Persen tidak pernah melebihi 100 dan tidak ada error `Error Updating Status bar` di log |
+| C | Regresi: video YouTube biasa (7.3) | `Total Size` berupa angka pasti tanpa `~`, persen normal |
+| D | Regresi: 7.13 I (`ep1.m3u8` sampai `ep3.m3u8`) | Tiga file `.mp4` seperti sebelumnya |
+
+Setelah uji, hentikan server dengan Ctrl+C dan pastikan `pgrep -a ffmpeg` kosong.
