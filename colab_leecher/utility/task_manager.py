@@ -109,7 +109,6 @@ async def taskScheduler():
                 ida = "♻️"
             elif is_torrent(link):
                 ida = "🧲"
-                Messages.caution_msg = "\n\n⚠️<i><b> Torrents Are Strictly Prohibited in Google Colab</b>, Try to avoid Magnets !</i>"
             elif is_ytdl_link(link):
                 ida = "🏮"
             else:
