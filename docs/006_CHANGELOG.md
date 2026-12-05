@@ -4,7 +4,15 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_V
 
 ## [Belum dirilis]
 
-Belum ada perubahan setelah 0.4.0. Pekerjaan berikutnya ada di [004_ISSUES.md](004_ISSUES.md).
+Belum ada perubahan setelah 0.4.1. Pekerjaan berikutnya ada di [004_ISSUES.md](004_ISSUES.md).
+
+## [0.4.1] - 2026-12-05
+
+### Diperbaiki
+
+- Status unduhan streaming (m3u8/HLS) kini menampilkan perkiraan ukuran total (berawalan `~`), atau jumlah fragmen bila tidak ada perkiraan, bukan `N/A` (BUG-011).
+- Persen unduhan HLS kini dihitung dari perkiraan ukuran atau jumlah fragmen, tidak lagi macet di 0%, dan dibatasi maksimum 100%.
+- Kecepatan unduhan yt-dlp kini berakhiran `/s` seperti bagian bot lainnya.
 
 ## [0.4.0] - 2026-12-04
 
