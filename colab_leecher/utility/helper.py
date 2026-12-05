@@ -49,8 +49,12 @@ def isLink(_, __, update):
 def is_google_drive(link):
     return "drive.google.com" in link
 
+def is_hls(link):
+    """True when the URL path ends in .m3u8 (the query string is ignored)."""
+    return urlparse(link).path.lower().endswith(".m3u8")
+
 def is_ytdl_link(link):
-    return "youtube.com" in link or "youtu.be" in link
+    return "youtube.com" in link or "youtu.be" in link or is_hls(link)
 
 def is_telegram(link):
     return "t.me" in link or link.startswith(MediaInbox.PREFIX)
