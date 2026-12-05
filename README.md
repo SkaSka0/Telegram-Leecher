@@ -76,7 +76,6 @@ Selama `/tupload` atau `/lcupload` menunggu sumber, gambar dianggap media, bukan
 ```
 README.md                  => Ringkasan proyek
 LICENSE                    => GPL-3.0
-PROGRESS.md                => Daftar centang pekerjaan refactor
 requirements.txt           => Dependensi Python
 run.sh                     => Menjalankan bot dengan Python dari .venv
 custom_thmb.jpg            => Gambar hero cadangan
@@ -111,7 +110,7 @@ Mulai dari [docs/README.md](docs/README.md) untuk instalasi, konfigurasi, dan ca
 
 | Berkas | Isi |
 |---|---|
-| [docs/001_PROGRESS.md](docs/001_PROGRESS.md) | Status terkini, hasil uji, langkah berikutnya |
+| [docs/001_PROGRESS.md](docs/001_PROGRESS.md) | Status, urutan pengerjaan, hasil uji, langkah berikutnya |
 | [docs/002_TESTING.md](docs/002_TESTING.md) | Prosedur uji fitur |
 | [docs/003_TROUBLESHOOTING.md](docs/003_TROUBLESHOOTING.md) | Gejala error dan solusinya |
 | [docs/004_ISSUES.md](docs/004_ISSUES.md) | Bug, fitur, dan perbaikan yang belum dikerjakan |

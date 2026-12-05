@@ -336,7 +336,7 @@ docs/                            => Dokumentasi (berkas ini dan lainnya)
 
 | Berkas | Isi | Kapan dibaca |
 |---|---|---|
-| [001_PROGRESS.md](001_PROGRESS.md) | Status terkini, hasil uji, langkah berikutnya, log keputusan, riwayat commit | **Mulai dari sini bila melanjutkan pekerjaan** |
+| [001_PROGRESS.md](001_PROGRESS.md) | Status, urutan pengerjaan, hasil uji, langkah berikutnya, log keputusan | **Mulai dari sini bila melanjutkan pekerjaan** |
 | [002_TESTING.md](002_TESTING.md) | Prosedur uji fitur dengan file uji lokal | Menguji setelah perubahan |
 | [003_TROUBLESHOOTING.md](003_TROUBLESHOOTING.md) | Gejala dan solusinya | Ada error |
 | [004_ISSUES.md](004_ISSUES.md) | Pelacak tunggal bug, fitur, dan perbaikan yang belum dikerjakan | Memilih pekerjaan berikutnya |
@@ -349,7 +349,6 @@ docs/                            => Dokumentasi (berkas ini dan lainnya)
 | [plans/002_refactor-roadmap.md](plans/002_refactor-roadmap.md) | Alasan dan urutan refactor | Sebelum mulai refactor |
 | [plans/003_docker.md](plans/003_docker.md) | Rencana menjalankan bot dengan Docker (setelah 1.0.0) | Sebelum mengerjakan FEAT-003 |
 
-Daftar centang refactor ada di [../PROGRESS.md](../PROGRESS.md).
 
 ## Berkontribusi
 
