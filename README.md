@@ -12,6 +12,7 @@ Bot Telegram berbasis [Pyrofork](https://github.com/Mayuri-Chan/pyrofork) untuk 
 ## Fitur
 
 - Unduh dari direct link, YouTube dan situs lain (yt-dlp), link pesan Telegram, Google Drive, dan magnet.
+- Kirim file langsung ke bot (dokumen, video, audio, voice, foto) setelah `/tupload` atau `/lcupload` sebagai pengganti link; boleh beberapa sekaligus dan semua mode berlaku.
 - Empat mode: **Regular**, **Compress** (zip), **Extract**, dan **UnDoubleZip** (ekstrak lalu zip ulang).
 - Konversi video ke MP4/MKV (GPU NVIDIA dipakai bila ada, jika tidak CPU), thumbnail otomatis, dan pemecahan file di atas 1950 MB.
 - Batch tahan-gagal: link bermasalah dilewati, sisanya tetap diproses, dan laporan akhir mencantumkan tiap link yang gagal beserta alasannya.
@@ -30,6 +31,7 @@ Bot Telegram berbasis [Pyrofork](https://github.com/Mayuri-Chan/pyrofork) untuk 
 | Google Drive | Butuh `token.pickle` ([docs/008_GDRIVE.md](docs/008_GDRIVE.md)); tanpa itu, link Drive dilewati |
 | Magnet/torrent | Lewat aria2, tidak dijamin |
 | Path lokal | Hanya `/drupload` |
+| File media yang dikirim langsung | Setelah `/tupload` atau `/lcupload`, kirim file sebagai pengganti link. Foto terkompresi oleh Telegram; kirim sebagai file untuk kualitas asli |
 | Mega, Terabox | **Tidak didukung** (sengaja dihapus) |
 
 ## Mulai cepat
@@ -67,6 +69,7 @@ Daftar paket lengkap (termasuk yang opsional), isi `credentials.json`, lokasi da
 | `/version` | Versi dan metadata build (`./run.sh --version` tanpa menjalankan bot) |
 
 Kirim sebuah gambar kapan saja untuk menjadikannya thumbnail.
+Selama `/tupload` atau `/lcupload` menunggu sumber, gambar dianggap media, bukan thumbnail.
 
 ## Struktur proyek
 
