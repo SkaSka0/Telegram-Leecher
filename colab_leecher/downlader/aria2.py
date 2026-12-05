@@ -4,6 +4,8 @@
 import re
 import logging
 import subprocess
+import asyncio
+from collections import deque
 from datetime import datetime
 from colab_leecher.utility.helper import sizeUnit, status_bar
 from colab_leecher.utility.errors import LinkError, TaskAbort
@@ -29,24 +31,30 @@ async def aria2_Download(link: str, num: int):
         link,
     ]
 
-    # Run the command using subprocess.Popen
-    proc = subprocess.Popen(
-        command, bufsize=0, stdout=subprocess.PIPE, stderr=subprocess.PIPE
+    # Async subprocess: waiting for output must not block the event loop,
+    # otherwise the Cancel button is dead while aria2c is silent (a magnet
+    # without peers prints nothing).
+    proc = await asyncio.create_subprocess_exec(
+        *command,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.STDOUT,
     )
-
-    # Read and print output in real-time
-    while True:
-        output = proc.stdout.readline()  # type: ignore
-        if output == b"" and proc.poll() is not None:
-            break
-        if output:
-            # sys.stdout.write(output.decode("utf-8"))
-            # sys.stdout.flush()
-            await on_output(output.decode("utf-8"))
-
-    # Retrieve exit code and any error output
-    exit_code = proc.wait()
-    error_output = proc.stderr.read()  # type: ignore
+    tail = deque(maxlen=20)  # last lines, for the error log
+    try:
+        while True:
+            raw = await proc.stdout.readline()  # type: ignore
+            if not raw:
+                break
+            line = raw.decode("utf-8", errors="replace")
+            tail.append(line.rstrip())
+            await on_output(line)
+        exit_code = await proc.wait()
+    finally:
+        # Cancel (CancelledError) or any error: never leave aria2c running.
+        if proc.returncode is None:
+            proc.kill()
+            await proc.wait()
+    error_output = "\n".join(tail)
     if exit_code != 0:
         if exit_code == 3:
             reason = "The resource was not found."
@@ -97,8 +105,8 @@ async def on_output(output: str):
     except Exception as do:
         logging.error(f"Could't Get Info Due to: {do}")
 
-    percentage = re.findall("\d+\.\d+|\d+", progress_percentage)[0]  # type: ignore
-    down = re.findall("\d+\.\d+|\d+", downloaded_bytes)[0]  # type: ignore
+    percentage = re.findall(r"\d+\.\d+|\d+", progress_percentage)[0]  # type: ignore
+    down = re.findall(r"\d+\.\d+|\d+", downloaded_bytes)[0]  # type: ignore
     down_unit = re.findall("[a-zA-Z]+", downloaded_bytes)[0]
     if "G" in down_unit:
         spd = 3
