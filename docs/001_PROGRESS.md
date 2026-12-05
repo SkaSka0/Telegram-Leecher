@@ -10,7 +10,7 @@ Berkas ini menyimpan **apa yang sudah dan belum dikerjakan, beserta urutannya**.
 ### Selesai
 
 | Area | Status |
-|---|---|
+| --- | --- |
 | Setup (kredensial, paket, venv, dependency) | ✅ Selesai |
 | Patch kode 4.1 sampai 4.17 | ✅ Selesai ([007_PATCHES.md](007_PATCHES.md)) |
 | Bot berjalan lokal, filter owner terbukti menolak akun lain | ✅ Selesai |
@@ -22,6 +22,7 @@ Berkas ini menyimpan **apa yang sudah dan belum dikerjakan, beserta urutannya**.
 | Media yang dikirim langsung ke bot (FEAT-009), rilis 0.4.0 | ✅ Selesai |
 | Status unduhan HLS (BUG-011), rilis 0.4.1 | ✅ Selesai |
 | Link HLS (.m3u8) diunduh dengan yt-dlp (FEAT-010), rilis 0.5.0 | ✅ Selesai |
+| Peringatan torrent Colab dihapus (BUG-012) dan Cancel saat aria2c diam (BUG-015), belum dirilis | ✅ Selesai |
 
 ### Belum dikerjakan (urut dari yang pertama)
 
@@ -30,10 +31,10 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 **Tahap 1: pembersihan `variables.py`**
 
 | # | Entri | Isi | Status | Catatan |
-|---|---|---|---|---|
-| 1 | BUG-012 | `Messages.caution_msg` tidak di-reset antar task | ⬜ direncanakan | Satu-satunya yang mengubah perilaku. Rilis sendiri: **0.5.1** |
+| --- | --- | --- | --- | --- |
+| 1 | BUG-012 | `Messages.caution_msg` tidak di-reset antar task | ⬜ direncanakan | Satu-satunya yang mengubah perilaku. |
 | 2 | CHORE-007 | Global modul ke state bersama, hapus `global` tak terpakai | ⬜ direncanakan | Satu commit per berkas |
-| 3 | CHORE-008 | Metode `reset()` per task | ⬜ direncanakan | Setelah #1. Menutup BUG-014 |
+| 3 | CHORE-008 | Metode `reset()` per task | ⬜ direncanakan | Menutup BUG-014 |
 | 4 | BUG-007 | Perintah kedua tidak membatalkan prompt pertama | ⬜ direncanakan | Memindahkan `src_request_msg` ke `MSG`; jangan digandakan dengan #2. Mengubah perilaku, perlu uji |
 | 5 | BUG-013 | `TaskError` tidak pernah dibaca | ⬜ perlu-uji | Konfirmasi dulu; ganti dengan `TaskAbort`, hapus kelasnya |
 | 6 | CHORE-009 | Konstanta nama mode dan tipe task | ⬜ direncanakan | Tanpa perubahan perilaku |
@@ -46,26 +47,28 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 |---|---|---|---|---|
 | 9 | BUG-009 | `unrar` butuh garis miring di akhir folder tujuan | ⬜ perlu-uji | Buat fixture `.rar` dulu |
 | 10 | BUG-010 | `splitVideo` tidak membelah bila `ffprobe` gagal | ⬜ perlu-uji | Video rusak sudah tertangani BUG-008 |
-| 11 | CHORE-004 | Sisa teks Colab di bot | ⬜ ide | Termasuk teks `caution_msg` |
-| 12 | CHORE-012 | Badge versi di README basi dan melanggar aturan 005 | ⬜ ide | Lihat catatan di bawah |
+| 11 | BUG-016 | Nama task magnet menjadi `[METADATA]<hash>` | ⬜ perlu-uji | Konfirmasi di bot dulu; perbaikan kecil di `get_Aria2c_Name` |
+| 12 | BUG-017 | `get_Aria2c_Name` memblokir event loop | ⬜ perlu-uji | Buktikan dengan server yang menahan koneksi; gugur bila FEAT-005 (#17) dikerjakan lebih dulu |
+| 13 | CHORE-004 | Sisa teks Colab di bot | ⬜ ide | Termasuk teks `caution_msg` |
+| 14 | CHORE-012 | Badge versi di README basi dan melanggar aturan 005 | ⬜ ide | Lihat catatan di bawah |
 
 **Tahap 3: struktur dan keandalan**
 
 | # | Entri | Isi | Status | Catatan |
 |---|---|---|---|---|
-| 13 | CHORE-006 | Ganti sisa `print()` dengan `logging` | ⬜ ide | Kecil; sebelum memecah fungsi agar diff bersih. Sisa `system(aria2c ...)` di `task_manager.py` dirapikan bersamaan |
-| 14 | CHORE-005 | Pecah `Leech()`, `taskScheduler()`, `YouTubeDL()` | ⬜ ide | Setelah #3. Satu fungsi per commit; regresi Regular, Compress, Extract, Split |
-| 15 | FEAT-005 | Satu permintaan `HEAD` pengganti dua kali `aria2c` | ⬜ ide | Harus menangani `Content-Disposition`, redirect, dan server yang menolak `HEAD` |
-| 16 | TEST-004 | Uji unit fungsi murni | ⬜ ide | Butuh `credentials.json` palsu sebagai fixture |
-| 17 | FEAT-006 | Retry untuk downloader Drive dan Telegram | ⬜ ide | Setelah batch resilience (sudah) |
+| 15 | CHORE-006 | Ganti sisa `print()` dengan `logging` | ⬜ ide | Kecil; sebelum memecah fungsi agar diff bersih. Sisa `system(aria2c ...)` di `task_manager.py` dirapikan bersamaan |
+| 16 | CHORE-005 | Pecah `Leech()`, `taskScheduler()`, `YouTubeDL()` | ⬜ ide | Setelah #3. Satu fungsi per commit; regresi Regular, Compress, Extract, Split |
+| 17 | FEAT-005 | Satu permintaan `HEAD` pengganti dua kali `aria2c` | ⬜ ide | Harus menangani `Content-Disposition`, redirect, dan server yang menolak `HEAD` |
+| 18 | TEST-004 | Uji unit fungsi murni | ⬜ ide | Butuh `credentials.json` palsu sebagai fixture |
+| 19 | FEAT-006 | Retry untuk downloader Drive dan Telegram | ⬜ ide | Setelah batch resilience (sudah) |
 
 **Tahap 4: rilis 1.0.0, lalu distribusi**
 
 | # | Entri | Isi | Status | Catatan |
 |---|---|---|---|---|
-| 18 | Rilis 1.0.0 | Semua uji lolos, rencana batch selesai | ⬜ | Keputusan terbuka: apakah uji 7.5 (Drive) menghalangi 1.0.0 |
-| 19 | FEAT-007 | Konfigurasi lewat `.env` | ⬜ direncanakan | Rilis MINOR tersendiri; prasyarat Docker |
-| 20 | FEAT-003 | Docker ([plans/003_docker.md](plans/003_docker.md)) | ⬜ direncanakan | Rilis 1.1.0; uji 7.16 |
+| 20 | Rilis 1.0.0 | Semua uji lolos, rencana batch selesai | ⬜ | Keputusan terbuka: apakah uji 7.5 (Drive) menghalangi 1.0.0 |
+| 21 | FEAT-007 | Konfigurasi lewat `.env` | ⬜ direncanakan | Rilis MINOR tersendiri; prasyarat Docker |
+| 22 | FEAT-003 | Docker ([plans/003_docker.md](plans/003_docker.md)) | ⬜ direncanakan | Rilis 1.1.0; uji 7.16 |
 
 **Ditunda atau belum dijadwalkan**
 
@@ -85,7 +88,8 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 3. ✅ **SEC-003** dan **SEC-001** dirilis sebagai **0.3.1** dan **0.3.2**; **BUG-008** sebagai **0.3.3**.
 4. ✅ **CHORE-003**: README.md utama diperbarui (3 Desember 2026).
 5. ✅ **BUG-011** dirilis sebagai **0.4.1**, **FEAT-010** sebagai **0.5.0** (5 Desember 2026).
-6. Kerjakan tabel "Belum dikerjakan" dari atas, mulai **BUG-012** (rilis 0.5.1).
+6. ✅ **BUG-012** dan **BUG-015** selesai, menunggu rilis berikutnya (rilis 0.5.1 dibatalkan).
+7. Kerjakan tabel "Belum dikerjakan" dari atas, mulai **CHORE-007** (#2).
 
 ## Log keputusan
 
@@ -116,6 +120,8 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | Total Size HLS memakai `total_bytes_estimate` dengan awalan `~`, lalu jumlah fragmen bila tidak ada estimasi | Stream HLS tidak punya ukuran pasti; lebih baik menampilkan perkiraan daripada `N/A` |
 | Riwayat commit dihapus dari berkas ini, dilihat lewat `git log --oneline` | Daftarnya terus memanjang dan sudah ada di git (5 Desember 2026) |
 | Satu berkas progress: `docs/001_PROGRESS.md`; `PROGRESS.md` di root dihapus | Dua berkas bernama sama membingungkan. Daftar centang dan urutan dipindah ke bagian Status (5 Desember 2026) |
-| Pembersihan `variables.py` dikerjakan sebelum entri lain | Merapikan state bersama dulu mencegah refactor besar (CHORE-005) ditulis ulang di atas pola lama. Hanya BUG-012 yang mengubah perilaku |
-| BUG-012 dirilis sendiri sebagai 0.5.1, sisanya digabung | Bug nyata yang kecil layak rilis cepat; refactor tanpa perilaku baru boleh digabung |
+| Pembersihan `variables.py` dikerjakan sebelum entri lain | Merapikan state bersama dulu mencegah refactor besar (CHORE-005) ditulis ulang di atas pola lama. |
 | Paket Drive dikerjakan sekaligus dan ditunda | BUG-006 dan patch `gDownloadFile` baru bisa diuji saat token ada |
+| Teks peringatan torrent Colab dihapus; BUG-012 ditutup tanpa perbaikan reset (5 Desember 2026) | Peringatan tidak berlaku di versi lokal. Tanpa penimpaan `caution_msg`, tidak ada yang perlu di-reset |
+| Rilis 0.5.1 dibatalkan, BUG-012 dan BUG-015 menunggu rilis berikutnya | Versi dinaikkan sekali per rilis; patch yang direncanakan tidak jadi diberikan |
+| Cancel yang macet pada magnet disebabkan `readline()` sinkron di `aria2_Download`, bukan `--dry-run` | `aria2c --dry-run` pada magnet selesai sekitar 77 ms (diukur 5 Desember 2026) |

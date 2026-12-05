@@ -4,7 +4,16 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_V
 
 ## [Belum dirilis]
 
-Belum ada perubahan setelah 0.5.0. Pekerjaan berikutnya ada di [004_ISSUES.md](004_ISSUES.md).
+### Diperbaiki
+
+- Tombol Cancel kini langsung menghentikan task yang sedang menunggu aria2c tanpa keluaran (misalnya magnet tanpa peer). Sebelumnya baru berhenti setelah Ctrl+C di terminal (BUG-015).
+- aria2c dimatikan saat task dibatalkan, tidak lagi dibiarkan berjalan.
+- Peringatan torrent khusus Colab tidak lagi tertinggal di status task berikutnya (BUG-012).
+- Peringatan `SyntaxWarning: invalid escape sequence` di `aria2.py` hilang; regex progres memakai raw string.
+
+### Dihapus
+
+- Teks peringatan "Torrents Are Strictly Prohibited in Google Colab" (tidak berlaku di versi lokal).
 
 ## [0.5.0] - 2026-12-05
 

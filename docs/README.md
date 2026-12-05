@@ -234,6 +234,7 @@ Kirim sebuah **gambar** kapan saja untuk menjadikannya thumbnail.
 ```markdown
 Bila alat pemrosesan (`zip`, `7z`, `unrar`, `tar`, `ffmpeg`) gagal, misalnya karena password arsip salah, task dihentikan dengan `#TASK_STOPPED` dan alasannya, bukan dilaporkan selesai dengan 0 file.
 ```
+
 ### Nama file kustom dan password
 
 Argumen ditulis di **baris paling bawah** pesan, setelah semua link, dalam urutan bebas. Tidak ada batas jumlah baris.
@@ -299,10 +300,11 @@ Setiap kali Anda mengirim link, bot **mengosongkan** nama kustom dan kedua passw
 - `/drupload` mode Regular tidak mengonversi video; file asli di folder Anda tidak disentuh.
 - Arsip hasil Compress berisi folder dengan nama file di dalamnya (misalnya `a.txt/a.txt`); itu bawaan cara bot mengarsipkan.
 - Pada unduhan streaming (m3u8/HLS), `Total Size` berawalan `~` karena itu perkiraan dari yt-dlp, dan angkanya bisa naik-turun di awal sampai beberapa puluh fragmen masuk. Bila yt-dlp tidak punya perkiraan sama sekali, yang tampil jumlah fragmen (misalnya `312 fragments`). Untuk format `video+audio`, angka reset saat pindah dari video ke audio.
+- Link magnet tanpa peer tidak menampilkan progres: status tertahan di `Getting Download Info` sampai ada peer atau sampai Anda menekan Cancel (langsung berhenti).
 
 ## Struktur proyek
 
-```
+```markdown
 README.md                        => Ringkasan proyek (versi Colab, akan diperbarui: CHORE-003)
 LICENSE                          => GPL-3.0
 requirements.txt                 => Dependensi Python

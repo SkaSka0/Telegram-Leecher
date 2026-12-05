@@ -85,6 +85,32 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Detail: hanya `YTDL.error` yang di-reset. `header`, `speed`, `percentage`, `eta`, `done`, dan `left` bisa membawa sisa task sebelumnya, misalnya `header` "Getting Video Information" bila task gagal sebelum hook pertama. Konfirmasi dengan menjalankan task YouTube yang gagal, lalu task YouTube berikutnya.
 - Rencana: dikerjakan bersama CHORE-008 (`YTDL.reset()`).
 
+### BUG-015 · Cancel tidak menghentikan task saat aria2c tidak mengeluarkan output
+
+- Status: selesai
+- Prioritas: sedang
+- Area: `downlader/aria2.py` (`aria2_Download`)
+- Detail: `proc.stdout.readline()` sinkron di dalam event loop. Magnet tanpa peer tidak mengeluarkan baris, loop macet, dan tombol Cancel baru bekerja setelah Ctrl+C. aria2c juga tidak dimatikan eksplisit saat task dibatalkan.
+
+### BUG-016 · Nama task untuk link magnet menjadi `[METADATA]<hash>`
+
+- Status: perlu-uji
+- Prioritas: rendah
+- Area: `downlader/aria2.py` (`get_Aria2c_Name`)
+- Detail: untuk magnet, `aria2c --dry-run` selesai sekitar 80 ms dengan pesan `Cancel BitTorrent download in dry-run context` dan baris `... not complete: [METADATA]<hash>`. `get_Aria2c_Name` memotong keluaran di `complete: `, sehingga nama di status dan ringkasan task berupa `[METADATA]<hash>`, bukan nama torrent. Diperkirakan hanya label tampilan. Konfirmasi dengan mengirim magnet dan melihat baris `Name »` di status.
+- Rencana: untuk link berawalan `magnet:` lewati `--dry-run`. Pakai parameter `dn=` (lewat `urllib.parse.parse_qs`) bila ada, jika tidak `Magnet <8 karakter pertama hash>`. Uji: magnet dengan dan tanpa `dn`, lalu regresi direct link.
+
+### BUG-017 · `get_Aria2c_Name` memblokir event loop
+
+- Status: perlu-uji
+- Prioritas: rendah
+- Area: `downlader/aria2.py` (`get_Aria2c_Name`), `downlader/manager.py` (`_name_of`, `get_d_name`)
+- Detail: `subprocess.run(aria2c --dry-run ...)` sinkron di dalam event loop, dan dipanggil lagi di awal `aria2_Download`. Untuk server yang cepat menjawab atau cepat gagal jedanya singkat (magnet terukur 77 ms). Untuk server yang menerima koneksi tetapi tidak menjawab, `--dry-run` kemungkinan menunggu batas waktu aria2 (bawaan 60 detik per percobaan, 5 percobaan), dan selama itu bot tidak membalas apa pun, termasuk tombol Cancel. Naikkan prioritas bila terbukti.
+- Uji: jalankan server yang menahan koneksi (hentikan dengan Ctrl+C):
+  `python3 -c 'import socket; s=socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.bind(("127.0.0.1", 8002)); s.listen(50); k=[]; [k.append(s.accept()) for _ in iter(int, 1)]'`
+  lalu `/tupload` dengan `http://127.0.0.1:8002/x.bin`, Regular. Selagi status `Starting DOWNLOAD`, kirim `/version`. Bila tidak dibalas sampai aria2c menyerah, terbukti.
+- Rencana: ganti `subprocess.run` dengan `asyncio.create_subprocess_exec` dan `asyncio.wait_for` (batas sekitar 15 detik), jadikan `get_Aria2c_Name` async, dan perbarui pemanggilnya. Mitigasi minimal: tambahkan `--timeout=15 --max-tries=1` pada perintah dry-run (membatasi lamanya, tidak menghilangkan pemblokiran). Bila FEAT-005 (satu permintaan `HEAD`, [plans/002_refactor-roadmap.md](plans/002_refactor-roadmap.md)) dikerjakan lebih dulu, entri ini gugur. Kerjakan bersama BUG-016.
+
 ## FEAT
 
 ### FEAT-001 · Nama file YouTube berupa judul, bukan ID video
@@ -141,7 +167,7 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Status: ide
 - Prioritas: rendah
 - Area: `utility/helper.py` (`sysINFO`), `utility/handler.py` (`SendLogs`, `cancelTask`), `__main__.py` (`/start`, `/help`)
-- Detail: label "Colab Usage" di status bot, tombol repo/channel asli, dan teks `/help` yang menyebut `/colabxr`.
+- Detail: label "Colab Usage" di status bot, tombol repo/channel asli, dan teks `/help` yang menyebut `/colabxr`. Teks peringatan torrent sudah dihapus; teks bawaan caution_msg ("When I'm Doin This...") masih ada.
 
 ### CHORE-007 · Pindahkan global tingkat modul ke state bersama dan hapus `global` yang tidak terpakai
 
@@ -156,8 +182,8 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Status: direncanakan
 - Prioritas: sedang
 - Area: `utility/variables.py` (`Transfer`, `LinkResults`, `YTDL`, `Messages`), `utility/task_manager.py` (`taskScheduler`)
-- Detail: reset tersebar sebagai belasan baris di `taskScheduler`, dan sebagian ganda (`Messages.download_name` dan `Messages.task_msg` diisi lalu ditimpa). `MediaInbox.reset_all()` sudah memberi pola yang bisa ditiru: `Transfer.reset()`, `LinkResults.reset()`, `YTDL.reset()`, dan `Messages.reset()` yang juga mengembalikan `caution_msg`.
-- Prasyarat: BUG-012 selesai. Menutup BUG-014.
+- Detail: reset tersebar sebagai belasan baris di `taskScheduler`, dan sebagian ganda (`Messages.download_name` dan `Messages.task_msg` diisi lalu ditimpa). `MediaInbox.reset_all()` sudah memberi pola yang bisa ditiru: `Transfer.reset()`, `LinkResults.reset()`, `YTDL.reset()`, dan `Messages.reset()`.
+- Prasyarat: Menutup BUG-014.
 - Rencana: tambah metode satu kelas per commit, lalu ganti baris di `taskScheduler`. Perilaku tidak berubah; regresi Regular, Compress, Extract, batch (7.11, 7.12), dan Cancel (7.10).
 
 ### CHORE-009 · Konstanta untuk nama mode dan tipe task
@@ -204,7 +230,7 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 
 ## Selesai
 
-_(Format: `ID · judul · hash commit`)_
+_(Format: `ID · judul · hash commit(opsional)`)_
 
 - CHORE-001 · Hapus `main.py` (launcher Colab) · 59d6464
 - TEST-001 · Uji `/lcupload` (7.8) · lolos 2026-11-27, tanpa perubahan kode
@@ -223,3 +249,5 @@ _(Format: `ID · judul · hash commit`)_
 - FEAT-009 · Terima media yang dikirim langsung ke bot · 0177962 (rilis 0.4.0)
 - BUG-011 · Status unduhan HLS (m3u8) menampilkan Total Size N/A, persen 0%, dan speed tanpa `/s` · 70322fe (rilis 0.4.1)
 - FEAT-010 · Link HLS (.m3u8) diunduh dengan yt-dlp di /tupload dan /lcupload · 3193bc6
+- BUG-012 · `Messages.caution_msg` tidak di-reset antar task · (tidak berlaku: teks peringatan torrent dihapus, jadi tidak ada lagi yang perlu di-reset)
+- BUG-015 · Cancel tidak menghentikan task saat aria2c tidak mengeluarkan output (magnet tanpa peer) ·

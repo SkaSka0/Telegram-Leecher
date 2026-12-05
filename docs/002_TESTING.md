@@ -301,6 +301,30 @@ popd
 python3 -m http.server 8000 --bind 127.0.0.1 -d /tmp/leech-fixtures
 ```
 
+### 7.18 Cancel saat aria2c tidak mengeluarkan output (BUG-015)
+
+Magnet palsu (hash acak, tanpa peer) membuat aria2c diam, tanpa satu baris keluaran pun. Sebelum perbaikan, pembacaan keluaran yang sinkron membekukan event loop: Cancel tidak berefek dan bot baru bereaksi setelah Ctrl+C. Isi `/tmp` hilang saat PC di-restart, jadi buat ulang fixture dulu:
+
+```fish
+mkdir -p /tmp/leech-fixtures
+printf 'halo\n' > /tmp/leech-fixtures/a.txt
+printf 'dunia\n' > /tmp/leech-fixtures/b.txt
+python3 -m http.server 8000 --bind 127.0.0.1 -d /tmp/leech-fixtures
+```
+
+Untuk uji D dan F, simpan server dari [7.12](#712-regresi-batch-resilience-) sebagai `/tmp/test_server.py` dan jalankan di terminal terpisah.
+
+| Uji | Input | Hasil yang benar |
+|---|---|---|
+| A | `/tupload`, `magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567`, Regular, lalu **Cancel ❌** | `#TASK_STOPPED` dengan `User Cancelled !` langsung, tanpa Ctrl+C |
+| B | Selagi magnet menunggu, kirim `/version` | Bot membalas |
+| C | Setelah A, kirim `a.txt` | Task baru berjalan normal |
+| D | `http://127.0.0.1:8001/lambat.bin`, Cancel saat `DOWNLOADING` | Seperti 7.10 |
+| E | Regresi batch: `a.txt`, `tidak-ada.txt`, `b.txt` | Dua file terkirim, satu gagal (`The resource was not found.`) |
+| F | Regresi: `http://127.0.0.1:8001/putus.bin` | Link gagal, tanpa file sisa |
+
+Setelah tiap uji, `pgrep -a aria2c` harus kosong.
+
 | Uji | Input | Hasil |
 |---|---|---|
 | A | `/ytupload` atau `/tupload`, `http://127.0.0.1:8000/big.m3u8`, Regular | `Total Size` terisi (`~...` bila berupa estimasi, atau `N fragments`), persen naik, `Speed` berakhiran `/s` |
