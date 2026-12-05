@@ -46,6 +46,7 @@ Bot Telegram berbasis [Pyrofork](https://github.com/Mayuri-Chan/pyrofork) untuk 
 | Path lokal | Hanya `/drupload` |
 | Mega, Terabox | **Tidak didukung** (dihapus) |
 | File media yang dikirim langsung | Setelah /tupload atau /lcupload, kirim file (dokumen, video, audio, voice, foto) sebagai pengganti link; boleh beberapa sekaligus. Foto terkompresi, kirim sebagai file untuk kualitas asli |
+| HLS (`.m3u8`) | Lewat yt-dlp di `/tupload` dan `/lcupload`; dikenali dari ekstensi `.m3u8` di path URL |
 
 ## Persyaratan
 

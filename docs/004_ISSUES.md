@@ -130,3 +130,4 @@ _(Format: `ID · judul · hash commit`)_
 - CHORE-003 · Perbarui `README.md` utama ke cara pakai lokal · 8757b35
 - FEAT-009 · Terima media yang dikirim langsung ke bot · 0177962 (rilis 0.4.0)
 - BUG-011 · Status unduhan HLS (m3u8) menampilkan Total Size N/A, persen 0%, dan speed tanpa `/s` · 70322fe (rilis 0.4.1)
+- FEAT-010 · Link HLS (.m3u8) diunduh dengan yt-dlp di /tupload dan /lcupload · 3193bc6
