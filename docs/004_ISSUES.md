@@ -35,6 +35,8 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 
 ## Terbuka
 
+## BUG
+
 ### BUG-007 · Perintah kedua tidak membatalkan prompt perintah pertama
 - Status: direncanakan
 - Prioritas: rendah
@@ -56,6 +58,29 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 ```markdown
 `Catatan`: untuk file video yang rusak, ffmpeg kini gagal dan task dihentikan lewat `BUG-008 (uji 7.15 C)`; masalah bitrate untuk video valid yang ffprobe-nya gagal tetap terbuka.
 ```
+
+### BUG-012 · `Messages.caution_msg` tidak pernah di-reset antar task
+- Status: direncanakan
+- Prioritas: sedang
+- Area: `utility/task_manager.py` (`taskScheduler`), `utility/variables.py` (`Messages`)
+- Detail: `taskScheduler` mengisi `Messages.caution_msg` dengan peringatan torrent (teks Colab) saat ada link magnet, tetapi tidak mengembalikannya ke nilai awal. Setelah satu task magnet, semua task berikutnya menampilkan peringatan itu lewat `sysINFO()`.
+- Rencana: simpan nilai bawaan sebagai konstanta dan kembalikan di awal tiap task. Teks peringatannya sendiri ikut dibahas di CHORE-004. Rilis PATCH (0.5.1). Uji: kirim magnet, selesaikan atau batalkan, lalu kirim direct link; status task kedua tidak boleh memuat peringatan torrent.
+
+### BUG-013 · `TaskError` diisi tetapi tidak pernah dibaca
+- Status: perlu-uji
+- Prioritas: rendah
+- Area: `utility/task_manager.py` (`taskScheduler`, cabang `is_dir`), `utility/variables.py` (`TaskError`)
+- Detail: bila path `/drupload` hilang setelah divalidasi, `taskScheduler` mengisi `TaskError` lalu `return` tanpa `cancelTask`. Dari kode yang terlihat tidak ada yang membaca `TaskError`, sehingga task berhenti diam-diam dan pesan `#STARTING_TASK` tertinggal. Konfirmasi dengan menghapus folder sumber di antara pengiriman path dan penekanan tombol mode.
+- Rencana: ganti dengan `raise TaskAbort(...)` (ditangkap di `taskScheduler`), lalu hapus kelas `TaskError`. Setelah itu uji `/drupload` dengan path yang dihapus.
+
+### BUG-014 · State `YTDL` tidak di-reset antar task
+- Status: perlu-uji
+- Prioritas: rendah
+- Area: `utility/task_manager.py` (`taskScheduler`), `utility/variables.py` (`YTDL`), `downlader/ytdl.py`
+- Detail: hanya `YTDL.error` yang di-reset. `header`, `speed`, `percentage`, `eta`, `done`, dan `left` bisa membawa sisa task sebelumnya, misalnya `header` "Getting Video Information" bila task gagal sebelum hook pertama. Konfirmasi dengan menjalankan task YouTube yang gagal, lalu task YouTube berikutnya.
+- Rencana: dikerjakan bersama CHORE-008 (`YTDL.reset()`).
+
+## FEAT
 
 ### FEAT-001 · Nama file YouTube berupa judul, bukan ID video
 - Status: ide
@@ -83,11 +108,16 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Area: `google_auth.py` → `gdrive_token.py`, `downlader/gdrive.py`
 - Detail: ditunda karena jarang dipakai dan butuh intervensi manual di browser. Langkah di [008_GDRIVE.md](008_GDRIVE.md); uji 7.5 di [002_TESTING.md](002_TESTING.md#75-google-drive-).
 
-### SEC-002 · `/drupload` menerima path absolut apa pun
-- Status: ide
-- Prioritas: rendah
-- Area: `utility/helper.py` (`isLink`), `utility/task_manager.py`
-- Detail: patch 4.5 sengaja membuka semua path yang ada di disk. Pertimbangkan daftar folder yang diizinkan.
+### FEAT-007 · Pindahkan konfigurasi dari `credentials.json` ke `.env`
+- Status: direncanakan
+- Prioritas: sedang
+- Area: `colab_leecher/__init__.py`, `requirements.txt`, `.gitignore`, `.env.example` (baru), `docs/README.md`
+- Detail: konfigurasi dibaca dari environment (`API_ID`, `API_HASH`, `BOT_TOKEN`, `USER_ID`, `DUMP_ID`) lewat `python-dotenv`. Loader mengubah `API_ID`, `USER_ID`, `DUMP_ID` menjadi `int`, memvalidasi awalan `-100` pada `DUMP_ID`, dan gagal dengan pesan jelas bila ada nilai kosong. `credentials.json` tetap diterima sebagai cadangan selama satu rilis lalu dihapus. Manfaat: TEST-004 tidak butuh `credentials.json` palsu, dan Docker (FEAT-003) bisa memakai `env_file:`. Bukan perbaikan keamanan, karena kedua format sama-sama berkas teks yang di-gitignore.
+- Catatan: `.env` ditambahkan ke `.gitignore`, `.env.example` berisi placeholder dan di-commit. `my_bot.session` tetap rahasia dan sudah di-gitignore. `_version.py` tidak boleh mengimpor apa pun dari paket, supaya `./run.sh --version` tetap jalan tanpa konfigurasi.
+- Prasyarat: TEST-001 sampai TEST-003 sudah selesai. Rilis tersendiri (MINOR), jangan digabung dengan batch resilience (0.2.0).
+---
+
+## CHORE
 
 ### CHORE-002 · Ganti `google_auth.py` dengan `gdrive_token.py`
 - Status: ide
@@ -100,15 +130,51 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Area: `utility/helper.py` (`sysINFO`), `utility/handler.py` (`SendLogs`, `cancelTask`), `__main__.py` (`/start`, `/help`)
 - Detail: label "Colab Usage" di status bot, tombol repo/channel asli, dan teks `/help` yang menyebut `/colabxr`.
 
-
-### FEAT-007 · Pindahkan konfigurasi dari `credentials.json` ke `.env`
+### CHORE-007 · Pindahkan global tingkat modul ke state bersama dan hapus `global` yang tidak terpakai
 - Status: direncanakan
 - Prioritas: sedang
-- Area: `colab_leecher/__init__.py`, `requirements.txt`, `.gitignore`, `.env.example` (baru), `docs/README.md`
-- Detail: konfigurasi dibaca dari environment (`API_ID`, `API_HASH`, `BOT_TOKEN`, `USER_ID`, `DUMP_ID`) lewat `python-dotenv`. Loader mengubah `API_ID`, `USER_ID`, `DUMP_ID` menjadi `int`, memvalidasi awalan `-100` pada `DUMP_ID`, dan gagal dengan pesan jelas bila ada nilai kosong. `credentials.json` tetap diterima sebagai cadangan selama satu rilis lalu dihapus. Manfaat: TEST-004 tidak butuh `credentials.json` palsu, dan Docker (FEAT-003) bisa memakai `env_file:`. Bukan perbaikan keamanan, karena kedua format sama-sama berkas teks yang di-gitignore.
-- Catatan: `.env` ditambahkan ke `.gitignore`, `.env.example` berisi placeholder dan di-commit. `my_bot.session` tetap rahasia dan sudah di-gitignore. `_version.py` tidak boleh mengimpor apa pun dari paket, supaya `./run.sh --version` tetap jalan tanpa konfigurasi.
-- Prasyarat: TEST-001 sampai TEST-003 sudah selesai. Rilis tersendiri (MINOR), jangan digabung dengan batch resilience (0.2.0).
----
+- Area: `downlader/telegram.py` (`start_time`), `downlader/gdrive.py` (`down_msg`), `uploader/telegram.py`, `utility/helper.py`, `downlader/aria2.py`, `utility/variables.py`
+- Detail: `start_time` (telegram.py) dan `down_msg` (gdrive.py) diisi di satu fungsi dan dibaca di fungsi lain lewat global modul. Pindahkan ke `BotTimes.task_start` dan `Messages.status_head`. Hapus deklarasi `global` yang tidak dipakai (`status_msg, status_head` di uploader, `TRANSFER_INFO`, `link_info`, `SETTING`). `thumbMaintainer` menulis ulang path `ytdl_thumbnails`; pakai `Paths.thumbnail_ytdl`. `src_request_msg` di `__main__.py` ditangani BUG-007 (jangan digandakan).
+- Rencana: satu commit per berkas. Uji unduhan Telegram (7.4), Drive bila token ada (7.5, ditunda), upload, dan thumbnail YouTube/HLS (7.3, 7.13 I).
+
+### CHORE-008 · Metode `reset()` untuk state per task
+- Status: direncanakan
+- Prioritas: sedang
+- Area: `utility/variables.py` (`Transfer`, `LinkResults`, `YTDL`, `Messages`), `utility/task_manager.py` (`taskScheduler`)
+- Detail: reset tersebar sebagai belasan baris di `taskScheduler`, dan sebagian ganda (`Messages.download_name` dan `Messages.task_msg` diisi lalu ditimpa). `MediaInbox.reset_all()` sudah memberi pola yang bisa ditiru: `Transfer.reset()`, `LinkResults.reset()`, `YTDL.reset()`, dan `Messages.reset()` yang juga mengembalikan `caution_msg`.
+- Prasyarat: BUG-012 selesai. Menutup BUG-014.
+- Rencana: tambah metode satu kelas per commit, lalu ganti baris di `taskScheduler`. Perilaku tidak berubah; regresi Regular, Compress, Extract, batch (7.11, 7.12), dan Cancel (7.10).
+
+### CHORE-009 · Konstanta untuk nama mode dan tipe task
+- Status: direncanakan
+- Prioritas: rendah
+- Area: `utility/variables.py`, `__main__.py`, `utility/handler.py`, `utility/task_manager.py`, `utility/helper.py`
+- Detail: string `"leech"`, `"local-mirror"`, `"dir-leech"` (mode) serta `"normal"`, `"zip"`, `"unzip"`, `"undzip"` (tipe, juga dipakai sebagai `callback_data`) tersebar di banyak berkas. Salah ketik baru ketahuan saat runtime. Gunakan `StrEnum` atau konstanta di `variables.py`. Nilai string tetap sama agar `#LOCAL-MIRROR_COMPLETE` dan `callback_data` tidak berubah.
+- Rencana: satu commit per berkas, mulai dari definisi. Setelah itu `grep -rn '"local-mirror"\|"dir-leech"\|"undzip"' colab_leecher/` hanya menyisakan definisi.
+
+### CHORE-010 · Kumpulkan angka dan batas tetap di satu tempat
+- Status: ide
+- Prioritas: rendah
+- Area: `utility/variables.py` atau modul baru `utility/constants.py` (keputusan terbuka), `task_manager.py`, `handler.py`, `helper.py`, `aria2.py`, `gdrive.py`, `ytdl.py`, `__main__.py`
+- Detail: `4096` (batas pesan Telegram, beberapa tempat), `60` (panjang nama file), `sleep(15)` (hapus pesan otomatis), `270` detik, `-x16`, `--max-tries=3` (aria2), `70 * 1024 * 1024` dan `pageSize=200` (Drive), format yt-dlp dan `4` fragmen konkuren, `bar_length = 12`. Parameter yang sering diutak-atik saat uji (seperti `SPLIT_SIZE_MB`) lebih aman bila berkumpul.
+- Keputusan terbuka: tetap di `variables.py` atau modul `constants.py` terpisah (memisahkan konstanta dari state). Perlu dicatat: modul baru tidak menyelesaikan kendala TEST-004, karena semua modul di bawah `colab_leecher` tetap memicu `__init__.py` yang membaca `credentials.json`.
+- Catatan: path berbasis environment (`DATA_DIR`, `MIRROR_DIR`) dan kredensial **tidak** termasuk, karena ditangani rencana Docker dan FEAT-007.
+
+### CHORE-011 · Satukan daftar ekstensi arsip, video, dan tipe file
+- Status: perlu-uji
+- Prioritas: rendah
+- Area: `utility/converters.py` (`sizeChecker`, `videoConverter`), `utility/handler.py` (`Unzip_Handler`), `utility/helper.py` (`fileType`, `videoExtFix`)
+- Detail: ekstensi arsip didefinisikan dua kali dan berbeda: `sizeChecker` memakai `.zip .rar .7z .tar .gz`, `Unzip_Handler` menambah `.001` dan `.z01`. Mungkin disengaja (bagian split tidak perlu dipecah lagi), tetapi belum didokumentasikan, dan `.001` atau `.z01` di atas batas ukuran akan masuk jalur `archive`. `[".mkv", ".mp4"]` juga diulang di dua fungsi.
+- Rencana: tentukan dulu apakah perbedaannya disengaja (uji file `.001` di atas `SPLIT_SIZE_MB`), lalu satu definisi dengan komentar alasan.
+
+## SEC
+
+### SEC-002 · `/drupload` menerima path absolut apa pun
+- Status: ide
+- Prioritas: rendah
+- Area: `utility/helper.py` (`isLink`), `utility/task_manager.py`
+- Detail: patch 4.5 sengaja membuka semua path yang ada di disk. Pertimbangkan daftar folder yang diizinkan.
+
 
 ## Selesai
 
