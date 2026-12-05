@@ -5,54 +5,87 @@ Branch kerja: `lokal`
 
 ## Status
 
+Berkas ini menyimpan **apa yang sudah dan belum dikerjakan, beserta urutannya**. Rincian tiap entri ada di [004_ISSUES.md](004_ISSUES.md); alasan refactor ada di [plans/002_refactor-roadmap.md](plans/002_refactor-roadmap.md). Tandai ✅ hanya setelah perbaikannya ter-commit di kode, bukan saat baru dibahas atau direncanakan.
+
+### Selesai
+
 | Area | Status |
 |---|---|
 | Setup (kredensial, paket, venv, dependency) | ✅ Selesai |
 | Patch kode 4.1 sampai 4.17 | ✅ Selesai ([007_PATCHES.md](007_PATCHES.md)) |
 | Bot berjalan lokal, filter owner terbukti menolak akun lain | ✅ Selesai |
-| Token Google Drive | ⏸ Ditunda ([008_GDRIVE.md](008_GDRIVE.md)) |
 | Batch tahan-gagal, rilis 0.2.0 | ✅ Selesai ([plans/001_batch-resilience.md](plans/001_batch-resilience.md)) |
-| Nama kustom per link, rilis 0.3.0 | ✅ Selesai ([004_ISSUES.md](004_ISSUES.md)) |
-| Docker (FEAT-003), setelah rilis 1.0.0 | ⬜ Direncanakan ([plans/003_docker.md](plans/003_docker.md)) |
-| Keamanan: tanpa `shell=True` (SEC-003, SEC-001), rilis 0.3.1 dan 0.3.2 | ✅ Selesai ([004_ISSUES.md](004_ISSUES.md)) |
-| Exit code alat eksternal (BUG-008), rilis 0.3.3 | ✅ Selesai ([004_ISSUES.md](004_ISSUES.md)) |
-| Media yang dikirim langsung ke bot (FEAT-009), rilis 0.4.0 | ✅ Selesai ([004_ISSUES.md](004_ISSUES.md)) |
-| Status unduhan HLS (BUG-011), rilis 0.4.1 | ✅ Selesai ([004_ISSUES.md](004_ISSUES.md)) |
+| Nama kustom per link, rilis 0.3.0 | ✅ Selesai |
+| Keamanan: tanpa `shell=True` (SEC-003, SEC-001), rilis 0.3.1 dan 0.3.2 | ✅ Selesai |
+| Exit code alat eksternal (BUG-008), rilis 0.3.3 | ✅ Selesai |
+| README.md utama ke cara pakai lokal (CHORE-003) | ✅ Selesai |
+| Media yang dikirim langsung ke bot (FEAT-009), rilis 0.4.0 | ✅ Selesai |
+| Status unduhan HLS (BUG-011), rilis 0.4.1 | ✅ Selesai |
+| Link HLS (.m3u8) diunduh dengan yt-dlp (FEAT-010), rilis 0.5.0 | ✅ Selesai |
 
-## Hasil uji fitur
+### Belum dikerjakan (urut dari yang pertama)
 
-| Uji | Isi | Hasil |
-|---|---|---|
-| 7.1 | Direct link, termasuk kegagalan yang dibatalkan dengan pesan jelas | ✅ Lolos |
-| 7.2 | Compress, Extract, UnDoubleZip | ✅ Lolos |
-| 7.3 | YouTube (`/ytupload` dan `/tupload`) | ✅ Lolos |
-| 7.4 | Link pesan Telegram (termasuk nama untuk foto) | ✅ Lolos |
-| 7.5 | Google Drive | ⏸ Ditunda |
-| 7.6 | Konversi video (Convert dan Don't Convert) | ✅ Lolos |
-| 7.7 | Split video dan split file biasa | ✅ Lolos |
-| 7.8 | `/lcupload` | ✅ Lolos |
-| 7.9 | `/drupload` | ✅ Lolos |
-| 7.10 | Tombol Cancel | ✅ Lolos |
-| 7.11 | Batch: Regular, Compress, `/lcupload`, kegagalan (baseline BUG-001), 100 link | ✅ Lolos |
-| 7.12 | Regresi batch-resilience (20 skenario, termasuk Cancel) | ✅ Lolos |
-| 7.13 | Nama kustom per link (11 skenario) | ✅ Lolos |
-| 7.14 | Tanpa shell di `converters.py` (8 skenario) | ✅ Lolos |
-| 7.15 | Kegagalan alat eksternal: password salah, ffmpeg gagal, alat tidak ada, Cancel saat zip (7 skenario) | ✅ Lolos |
-| 7.17 | Status unduhan HLS: ukuran perkiraan, persen, unit speed (4 skenario) | ✅ Lolos |
+Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Versi dinaikkan sekali per rilis ([005_VERSIONING.md](005_VERSIONING.md)).
 
-Prosedur lengkap tiap uji ada di [002_TESTING.md](002_TESTING.md).
+**Tahap 1: pembersihan `variables.py`**
+
+| # | Entri | Isi | Status | Catatan |
+|---|---|---|---|---|
+| 1 | BUG-012 | `Messages.caution_msg` tidak di-reset antar task | ⬜ direncanakan | Satu-satunya yang mengubah perilaku. Rilis sendiri: **0.5.1** |
+| 2 | CHORE-007 | Global modul ke state bersama, hapus `global` tak terpakai | ⬜ direncanakan | Satu commit per berkas |
+| 3 | CHORE-008 | Metode `reset()` per task | ⬜ direncanakan | Setelah #1. Menutup BUG-014 |
+| 4 | BUG-007 | Perintah kedua tidak membatalkan prompt pertama | ⬜ direncanakan | Memindahkan `src_request_msg` ke `MSG`; jangan digandakan dengan #2. Mengubah perilaku, perlu uji |
+| 5 | BUG-013 | `TaskError` tidak pernah dibaca | ⬜ perlu-uji | Konfirmasi dulu; ganti dengan `TaskAbort`, hapus kelasnya |
+| 6 | CHORE-009 | Konstanta nama mode dan tipe task | ⬜ direncanakan | Tanpa perubahan perilaku |
+| 7 | CHORE-011 | Satukan daftar ekstensi arsip dan video | ⬜ perlu-uji | Uji `.001` di atas batas split sebelum disatukan |
+| 8 | CHORE-010 | Angka dan batas tetap di satu tempat | ⬜ ide | Terakhir; keputusan `variables.py` atau `constants.py` |
+
+**Tahap 2: verifikasi bug yang belum pasti dan perapian**
+
+| # | Entri | Isi | Status | Catatan |
+|---|---|---|---|---|
+| 9 | BUG-009 | `unrar` butuh garis miring di akhir folder tujuan | ⬜ perlu-uji | Buat fixture `.rar` dulu |
+| 10 | BUG-010 | `splitVideo` tidak membelah bila `ffprobe` gagal | ⬜ perlu-uji | Video rusak sudah tertangani BUG-008 |
+| 11 | CHORE-004 | Sisa teks Colab di bot | ⬜ ide | Termasuk teks `caution_msg` |
+| 12 | CHORE-012 | Badge versi di README basi dan melanggar aturan 005 | ⬜ ide | Lihat catatan di bawah |
+
+**Tahap 3: struktur dan keandalan**
+
+| # | Entri | Isi | Status | Catatan |
+|---|---|---|---|---|
+| 13 | CHORE-006 | Ganti sisa `print()` dengan `logging` | ⬜ ide | Kecil; sebelum memecah fungsi agar diff bersih. Sisa `system(aria2c ...)` di `task_manager.py` dirapikan bersamaan |
+| 14 | CHORE-005 | Pecah `Leech()`, `taskScheduler()`, `YouTubeDL()` | ⬜ ide | Setelah #3. Satu fungsi per commit; regresi Regular, Compress, Extract, Split |
+| 15 | FEAT-005 | Satu permintaan `HEAD` pengganti dua kali `aria2c` | ⬜ ide | Harus menangani `Content-Disposition`, redirect, dan server yang menolak `HEAD` |
+| 16 | TEST-004 | Uji unit fungsi murni | ⬜ ide | Butuh `credentials.json` palsu sebagai fixture |
+| 17 | FEAT-006 | Retry untuk downloader Drive dan Telegram | ⬜ ide | Setelah batch resilience (sudah) |
+
+**Tahap 4: rilis 1.0.0, lalu distribusi**
+
+| # | Entri | Isi | Status | Catatan |
+|---|---|---|---|---|
+| 18 | Rilis 1.0.0 | Semua uji lolos, rencana batch selesai | ⬜ | Keputusan terbuka: apakah uji 7.5 (Drive) menghalangi 1.0.0 |
+| 19 | FEAT-007 | Konfigurasi lewat `.env` | ⬜ direncanakan | Rilis MINOR tersendiri; prasyarat Docker |
+| 20 | FEAT-003 | Docker ([plans/003_docker.md](plans/003_docker.md)) | ⬜ direncanakan | Rilis 1.1.0; uji 7.16 |
+
+**Ditunda atau belum dijadwalkan**
+
+| Entri | Isi | Status | Catatan |
+|---|---|---|---|
+| Paket Google Drive: FEAT-004, CHORE-002, BUG-006, uji 7.5 | Token Drive, ganti `google_auth.py`, saring shortcut Docs/Sheets | ⏸ ditunda ([008_GDRIVE.md](008_GDRIVE.md)) | Kerjakan sepaket bila butuh Drive. Ikut diverifikasi: patch `gDownloadFile` (hapus file lama sebelum menulis, **dipatch, belum diuji**) dan skenario token dicabut, format lama, berkas hilang di `build_service` |
+| SEC-002 | `/drupload` menerima path absolut apa pun | ide | Pertimbangkan daftar folder yang diizinkan |
+| FEAT-001 | Nama file YouTube berupa judul | ide | |
+| FEAT-002 | `/setname`, `/zipaswd`, `/unzipaswd` bertahan antar link | ide | |
+| Multi-task | Dukungan lebih dari satu task | tidak dikerjakan | Buka lagi hanya bila ada kebutuhan nyata |
+| Format caption video | Caption tetap dari JSON eksternal | ide | Belum ada entri; buat FEAT baru bila dikerjakan |
 
 ## Langkah berikutnya
 
 1. ✅ Uji **7.8** sampai **7.12** selesai (27 sampai 29 November 2026).
-2. ✅ Batch resilience selesai dan dirilis sebagai **0.2.0** (29 November 2026).
-3. ✅ **FEAT-008**: nama kustom per link selesai dan dirilis sebagai **0.3.0** (30 November 2026).
-4. ✅ **SEC-003** dan **SEC-001**: tanpa `shell=True`, dirilis sebagai **0.3.1** dan **0.3.2** (1 Desember 2026).
-5. ✅ **BUG-008**: exit code alat eksternal diperiksa, dirilis sebagai **0.3.3** (3 Desember 2026).
-6. ✅ Rapikan sisa: perbarui README.md utama ke cara pakai lokal dan tautkan folder docs/ (CHORE-003). (3 Desember 2026).
-7. ✅ **BUG-011**: status unduhan HLS diperbaiki, dirilis sebagai **0.4.1** (5 Desember 2026).
-8. Pilih pekerjaan dari [004_ISSUES.md](004_ISSUES.md).
-9. Opsional: [008_GDRIVE.md](008_GDRIVE.md). Docker (FEAT-003) menunggu rilis 1.0.0 dan FEAT-007.
+2. ✅ Batch resilience dirilis sebagai **0.2.0**, nama kustom per link sebagai **0.3.0**.
+3. ✅ **SEC-003** dan **SEC-001** dirilis sebagai **0.3.1** dan **0.3.2**; **BUG-008** sebagai **0.3.3**.
+4. ✅ **CHORE-003**: README.md utama diperbarui (3 Desember 2026).
+5. ✅ **BUG-011** dirilis sebagai **0.4.1**, **FEAT-010** sebagai **0.5.0** (5 Desember 2026).
+6. Kerjakan tabel "Belum dikerjakan" dari atas, mulai **BUG-012** (rilis 0.5.1).
 
 ## Log keputusan
 
@@ -82,3 +115,7 @@ Prosedur lengkap tiap uji ada di [002_TESTING.md](002_TESTING.md).
 | Baris perintah alat eksternal tidak dicatat ke log | Perintah 7z memuat password (`-p...`) |
 | Total Size HLS memakai `total_bytes_estimate` dengan awalan `~`, lalu jumlah fragmen bila tidak ada estimasi | Stream HLS tidak punya ukuran pasti; lebih baik menampilkan perkiraan daripada `N/A` |
 | Riwayat commit dihapus dari berkas ini, dilihat lewat `git log --oneline` | Daftarnya terus memanjang dan sudah ada di git (5 Desember 2026) |
+| Satu berkas progress: `docs/001_PROGRESS.md`; `PROGRESS.md` di root dihapus | Dua berkas bernama sama membingungkan. Daftar centang dan urutan dipindah ke bagian Status (5 Desember 2026) |
+| Pembersihan `variables.py` dikerjakan sebelum entri lain | Merapikan state bersama dulu mencegah refactor besar (CHORE-005) ditulis ulang di atas pola lama. Hanya BUG-012 yang mengubah perilaku |
+| BUG-012 dirilis sendiri sebagai 0.5.1, sisanya digabung | Bug nyata yang kecil layak rilis cepat; refactor tanpa perilaku baru boleh digabung |
+| Paket Drive dikerjakan sekaligus dan ditunda | BUG-006 dan patch `gDownloadFile` baru bisa diuji saat token ada |

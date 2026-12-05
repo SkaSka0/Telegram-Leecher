@@ -7,7 +7,7 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 **Prefiks ID** (nomor naik terus per prefiks, jangan dipakai ulang):
 
 | Prefiks | Arti |
-|---|---|
+| --- | --- |
 | `BUG` | Perilaku yang salah |
 | `FEAT` | Fitur atau peningkatan baru |
 | `CHORE` | Kebersihan repo, dokumentasi, tanpa perubahan perilaku |
@@ -38,6 +38,7 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 ## BUG
 
 ### BUG-007 · Perintah kedua tidak membatalkan prompt perintah pertama
+
 - Status: direncanakan
 - Prioritas: rendah
 - Area: `__main__.py` (`src_request_msg`, handler perintah), `utility/task_manager.py` (`task_starter`)
@@ -45,21 +46,25 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Rencana: simpan referensi prompt aktif di satu tempat (misalnya `MSG.src_request_msg`), lalu di `task_starter` hapus prompt sebelumnya (dibungkus try/except) sebelum mengirim yang baru. Gejala "teks lain menjalankan perintah pertama" belum terlihat dari kode; konfirmasi dengan log saat dikerjakan.
 
 ### BUG-009 · `extract` memberi `unrar` folder tujuan tanpa garis miring di akhir
+
 - Status: perlu-uji
 - Prioritas: rendah
 - Area: `utility/converters.py` (`extract`)
 - Detail: `unrar x` menganggap argumen terakhir sebagai folder tujuan hanya bila berakhir dengan `/`. Uji 7.2 hanya memakai zip, jadi `.rar` belum teruji. Buat fixture `.rar` lebih dulu untuk memastikan.
 
 ### BUG-010 · `splitVideo` tidak membelah bila `ffprobe` gagal
+
 - Status: perlu-uji
 - Prioritas: rendah
 - Area: `utility/converters.py` (`splitVideo`)
 - Detail: bila `ffprobe` gagal, `bitrate = 1000` membuat durasi segmen sangat besar sehingga video tidak terpotong. Bila `bit_rate` tidak ada di JSON, terjadi `KeyError`.
+
 ```markdown
 `Catatan`: untuk file video yang rusak, ffmpeg kini gagal dan task dihentikan lewat `BUG-008 (uji 7.15 C)`; masalah bitrate untuk video valid yang ffprobe-nya gagal tetap terbuka.
 ```
 
 ### BUG-012 · `Messages.caution_msg` tidak pernah di-reset antar task
+
 - Status: direncanakan
 - Prioritas: sedang
 - Area: `utility/task_manager.py` (`taskScheduler`), `utility/variables.py` (`Messages`)
@@ -67,6 +72,7 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Rencana: simpan nilai bawaan sebagai konstanta dan kembalikan di awal tiap task. Teks peringatannya sendiri ikut dibahas di CHORE-004. Rilis PATCH (0.5.1). Uji: kirim magnet, selesaikan atau batalkan, lalu kirim direct link; status task kedua tidak boleh memuat peringatan torrent.
 
 ### BUG-013 · `TaskError` diisi tetapi tidak pernah dibaca
+
 - Status: perlu-uji
 - Prioritas: rendah
 - Area: `utility/task_manager.py` (`taskScheduler`, cabang `is_dir`), `utility/variables.py` (`TaskError`)
@@ -74,6 +80,7 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Rencana: ganti dengan `raise TaskAbort(...)` (ditangkap di `taskScheduler`), lalu hapus kelas `TaskError`. Setelah itu uji `/drupload` dengan path yang dihapus.
 
 ### BUG-014 · State `YTDL` tidak di-reset antar task
+
 - Status: perlu-uji
 - Prioritas: rendah
 - Area: `utility/task_manager.py` (`taskScheduler`), `utility/variables.py` (`YTDL`), `downlader/ytdl.py`
@@ -83,18 +90,21 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 ## FEAT
 
 ### FEAT-001 · Nama file YouTube berupa judul, bukan ID video
+
 - Status: ide
 - Prioritas: rendah
 - Area: `downlader/ytdl.py`
 - Detail: saat ini template nama memakai `%(id)s`. Bisa diganti ke `%(title)s`, tetapi perlu diperhatikan nama yang terlalu panjang atau berisi karakter khusus. Perilaku sekarang tercatat di [README.md](README.md#sumber-yang-didukung).
 
 ### FEAT-002 · `/setname`, `/zipaswd`, `/unzipaswd` bertahan antar link
+
 - Status: ide
 - Prioritas: rendah
 - Area: `__main__.py` (`handle_url`)
 - Detail: `handle_url` mengosongkan ketiganya setiap kali link dikirim, sehingga perintah itu hanya berlaku bila dikirim setelah link. Perbaikan: biarkan pengaturan bertahan dan reset hanya setelah task selesai. Catatan pemakaian di [README.md](README.md#catatan-setname-zipaswd-unzipaswd).
 
 ### FEAT-003 · Docker (Dockerfile dan Compose) untuk menjalankan bot
+
 - Status: direncanakan
 - Prioritas: rendah
 - Area: `Dockerfile`, `compose.yaml`, `.dockerignore` (semuanya baru), `utility/variables.py` dan `__init__.py` (path dan sesi lewat environment), `_version.py`, `docs/README.md`
@@ -103,34 +113,40 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Rencana: [plans/003_docker.md](plans/003_docker.md)
 
 ### FEAT-004 · Token Google Drive dan uji 7.5
+
 - Status: ide
 - Prioritas: rendah
 - Area: `google_auth.py` → `gdrive_token.py`, `downlader/gdrive.py`
 - Detail: ditunda karena jarang dipakai dan butuh intervensi manual di browser. Langkah di [008_GDRIVE.md](008_GDRIVE.md); uji 7.5 di [002_TESTING.md](002_TESTING.md#75-google-drive-).
 
 ### FEAT-007 · Pindahkan konfigurasi dari `credentials.json` ke `.env`
+
 - Status: direncanakan
 - Prioritas: sedang
 - Area: `colab_leecher/__init__.py`, `requirements.txt`, `.gitignore`, `.env.example` (baru), `docs/README.md`
 - Detail: konfigurasi dibaca dari environment (`API_ID`, `API_HASH`, `BOT_TOKEN`, `USER_ID`, `DUMP_ID`) lewat `python-dotenv`. Loader mengubah `API_ID`, `USER_ID`, `DUMP_ID` menjadi `int`, memvalidasi awalan `-100` pada `DUMP_ID`, dan gagal dengan pesan jelas bila ada nilai kosong. `credentials.json` tetap diterima sebagai cadangan selama satu rilis lalu dihapus. Manfaat: TEST-004 tidak butuh `credentials.json` palsu, dan Docker (FEAT-003) bisa memakai `env_file:`. Bukan perbaikan keamanan, karena kedua format sama-sama berkas teks yang di-gitignore.
 - Catatan: `.env` ditambahkan ke `.gitignore`, `.env.example` berisi placeholder dan di-commit. `my_bot.session` tetap rahasia dan sudah di-gitignore. `_version.py` tidak boleh mengimpor apa pun dari paket, supaya `./run.sh --version` tetap jalan tanpa konfigurasi.
 - Prasyarat: TEST-001 sampai TEST-003 sudah selesai. Rilis tersendiri (MINOR), jangan digabung dengan batch resilience (0.2.0).
+
 ---
 
 ## CHORE
 
 ### CHORE-002 · Ganti `google_auth.py` dengan `gdrive_token.py`
+
 - Status: ide
 - Prioritas: rendah
 - Detail: dikerjakan bersama FEAT-004. Langkah di [008_GDRIVE.md](008_GDRIVE.md).
 
 ### CHORE-004 · Hapus sisa teks Colab di bot
+
 - Status: ide
 - Prioritas: rendah
 - Area: `utility/helper.py` (`sysINFO`), `utility/handler.py` (`SendLogs`, `cancelTask`), `__main__.py` (`/start`, `/help`)
 - Detail: label "Colab Usage" di status bot, tombol repo/channel asli, dan teks `/help` yang menyebut `/colabxr`.
 
 ### CHORE-007 · Pindahkan global tingkat modul ke state bersama dan hapus `global` yang tidak terpakai
+
 - Status: direncanakan
 - Prioritas: sedang
 - Area: `downlader/telegram.py` (`start_time`), `downlader/gdrive.py` (`down_msg`), `uploader/telegram.py`, `utility/helper.py`, `downlader/aria2.py`, `utility/variables.py`
@@ -138,6 +154,7 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Rencana: satu commit per berkas. Uji unduhan Telegram (7.4), Drive bila token ada (7.5, ditunda), upload, dan thumbnail YouTube/HLS (7.3, 7.13 I).
 
 ### CHORE-008 · Metode `reset()` untuk state per task
+
 - Status: direncanakan
 - Prioritas: sedang
 - Area: `utility/variables.py` (`Transfer`, `LinkResults`, `YTDL`, `Messages`), `utility/task_manager.py` (`taskScheduler`)
@@ -146,6 +163,7 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Rencana: tambah metode satu kelas per commit, lalu ganti baris di `taskScheduler`. Perilaku tidak berubah; regresi Regular, Compress, Extract, batch (7.11, 7.12), dan Cancel (7.10).
 
 ### CHORE-009 · Konstanta untuk nama mode dan tipe task
+
 - Status: direncanakan
 - Prioritas: rendah
 - Area: `utility/variables.py`, `__main__.py`, `utility/handler.py`, `utility/task_manager.py`, `utility/helper.py`
@@ -153,6 +171,7 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Rencana: satu commit per berkas, mulai dari definisi. Setelah itu `grep -rn '"local-mirror"\|"dir-leech"\|"undzip"' colab_leecher/` hanya menyisakan definisi.
 
 ### CHORE-010 · Kumpulkan angka dan batas tetap di satu tempat
+
 - Status: ide
 - Prioritas: rendah
 - Area: `utility/variables.py` atau modul baru `utility/constants.py` (keputusan terbuka), `task_manager.py`, `handler.py`, `helper.py`, `aria2.py`, `gdrive.py`, `ytdl.py`, `__main__.py`
@@ -161,15 +180,24 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Catatan: path berbasis environment (`DATA_DIR`, `MIRROR_DIR`) dan kredensial **tidak** termasuk, karena ditangani rencana Docker dan FEAT-007.
 
 ### CHORE-011 · Satukan daftar ekstensi arsip, video, dan tipe file
+
 - Status: perlu-uji
 - Prioritas: rendah
 - Area: `utility/converters.py` (`sizeChecker`, `videoConverter`), `utility/handler.py` (`Unzip_Handler`), `utility/helper.py` (`fileType`, `videoExtFix`)
 - Detail: ekstensi arsip didefinisikan dua kali dan berbeda: `sizeChecker` memakai `.zip .rar .7z .tar .gz`, `Unzip_Handler` menambah `.001` dan `.z01`. Mungkin disengaja (bagian split tidak perlu dipecah lagi), tetapi belum didokumentasikan, dan `.001` atau `.z01` di atas batas ukuran akan masuk jalur `archive`. `[".mkv", ".mp4"]` juga diulang di dua fungsi.
 - Rencana: tentukan dulu apakah perbedaannya disengaja (uji file `.001` di atas `SPLIT_SIZE_MB`), lalu satu definisi dengan komentar alasan.
 
+### CHORE-012 · Badge versi di README tidak sinkron dan melanggar aturan 005
+
+- Status: ide
+- Prioritas: rendah
+- Area: `README.md`, `docs/README.md`, [005_VERSIONING.md](005_VERSIONING.md)
+- Detail: badge `versi-0.4.1` masih tertulis padahal `_version.py` sudah 0.5.0, dan 005 menyatakan nomor versi hanya ditulis di `_version.py`, CHANGELOG, dan tag git. Hapus badge versi (atau ganti dengan badge dinamis dari tag GitHub, bila repo sudah punya rilis).
+
 ## SEC
 
 ### SEC-002 · `/drupload` menerima path absolut apa pun
+
 - Status: ide
 - Prioritas: rendah
 - Area: `utility/helper.py` (`isLink`), `utility/task_manager.py`
