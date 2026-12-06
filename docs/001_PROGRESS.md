@@ -1,6 +1,6 @@
 # Progress
 
-Terakhir diperbarui: 5 Desember 2026
+Terakhir diperbarui: 6 Desember 2026
 Branch kerja: `lokal`
 
 ## Status
@@ -32,7 +32,7 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 
 | # | Entri | Isi | Status | Catatan |
 | --- | --- | --- | --- | --- |
-| 1 | BUG-012 | `Messages.caution_msg` tidak di-reset antar task | ⬜ direncanakan | Satu-satunya yang mengubah perilaku. |
+| 1 | BUG-012 | `Messages.caution_msg` tidak di-reset antar task | ✅ selesai | Ditutup tanpa perbaikan reset: teks peringatan torrent Colab dihapus, jadi `caution_msg` tidak lagi diubah. Belum dirilis |
 | 2 | CHORE-007 | Global modul ke state bersama, hapus `global` tak terpakai | ⬜ direncanakan | Satu commit per berkas |
 | 3 | CHORE-008 | Metode `reset()` per task | ⬜ direncanakan | Menutup BUG-014 |
 | 4 | BUG-007 | Perintah kedua tidak membatalkan prompt pertama | ⏭ dilewati | Ditutup oleh FEAT-011 (Tahap 1B) |

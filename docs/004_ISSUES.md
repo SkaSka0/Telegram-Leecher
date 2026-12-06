@@ -61,14 +61,6 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 
 > `Catatan`: untuk file video yang rusak, ffmpeg kini gagal dan task dihentikan lewat `BUG-008 (uji 7.15 C)`; masalah bitrate untuk video valid yang ffprobe-nya gagal tetap terbuka.
 
-### BUG-012 · `Messages.caution_msg` tidak pernah di-reset antar task
-
-- Status: direncanakan
-- Prioritas: sedang
-- Area: `utility/task_manager.py` (`taskScheduler`), `utility/variables.py` (`Messages`)
-- Detail: `taskScheduler` mengisi `Messages.caution_msg` dengan peringatan torrent (teks Colab) saat ada link magnet, tetapi tidak mengembalikannya ke nilai awal. Setelah satu task magnet, semua task berikutnya menampilkan peringatan itu lewat `sysINFO()`.
-- Rencana: simpan nilai bawaan sebagai konstanta dan kembalikan di awal tiap task. Teks peringatannya sendiri ikut dibahas di CHORE-004. Rilis PATCH (0.5.1). Uji: kirim magnet, selesaikan atau batalkan, lalu kirim direct link; status task kedua tidak boleh memuat peringatan torrent.
-
 ### BUG-013 · `TaskError` diisi tetapi tidak pernah dibaca
 
 - Status: perlu-uji
@@ -84,13 +76,6 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Area: `utility/task_manager.py` (`taskScheduler`), `utility/variables.py` (`YTDL`), `downlader/ytdl.py`
 - Detail: hanya `YTDL.error` yang di-reset. `header`, `speed`, `percentage`, `eta`, `done`, dan `left` bisa membawa sisa task sebelumnya, misalnya `header` "Getting Video Information" bila task gagal sebelum hook pertama. Konfirmasi dengan menjalankan task YouTube yang gagal, lalu task YouTube berikutnya.
 - Rencana: dikerjakan bersama CHORE-008 (`YTDL.reset()`).
-
-### BUG-015 · Cancel tidak menghentikan task saat aria2c tidak mengeluarkan output
-
-- Status: selesai
-- Prioritas: sedang
-- Area: `downlader/aria2.py` (`aria2_Download`)
-- Detail: `proc.stdout.readline()` sinkron di dalam event loop. Magnet tanpa peer tidak mengeluarkan baris, loop macet, dan tombol Cancel baru bekerja setelah Ctrl+C. aria2c juga tidak dimatikan eksplisit saat task dibatalkan.
 
 ### BUG-016 · Nama task untuk link magnet menjadi `[METADATA]<hash>`
 
@@ -194,7 +179,7 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Prioritas: sedang
 - Area: `utility/variables.py` (`Transfer`, `LinkResults`, `YTDL`, `Messages`), `utility/task_manager.py` (`taskScheduler`)
 - Detail: reset tersebar sebagai belasan baris di `taskScheduler`, dan sebagian ganda (`Messages.download_name` dan `Messages.task_msg` diisi lalu ditimpa). `MediaInbox.reset_all()` sudah memberi pola yang bisa ditiru: `Transfer.reset()`, `LinkResults.reset()`, `YTDL.reset()`, dan `Messages.reset()`.
-- Prasyarat: Menutup BUG-014.
+- Catatan: menutup BUG-014.
 - Rencana: tambah metode satu kelas per commit, lalu ganti baris di `taskScheduler`. Perilaku tidak berubah; regresi Regular, Compress, Extract, batch (7.11, 7.12), dan Cancel (7.10).
 
 ### CHORE-009 · Konstanta untuk nama mode dan tipe task
@@ -264,3 +249,5 @@ _(Format: `ID · judul · hash commit(opsional)`)_
 - FEAT-010 · Link HLS (.m3u8) diunduh dengan yt-dlp di /tupload dan /lcupload · 3193bc6
 - BUG-012 · `Messages.caution_msg` tidak di-reset antar task · (tidak berlaku: teks peringatan torrent dihapus, jadi tidak ada lagi yang perlu di-reset)
 - BUG-015 · Cancel tidak menghentikan task saat aria2c tidak mengeluarkan output (magnet tanpa peer) ·
+- BUG-012 · `Messages.caution_msg` tidak di-reset antar task · 863ad4c (tidak berlaku: teks peringatan torrent dihapus, jadi tidak ada lagi yang perlu di-reset)
+- BUG-015 · Cancel tidak menghentikan task saat aria2c tidak mengeluarkan output (magnet tanpa peer) · 4dfde54

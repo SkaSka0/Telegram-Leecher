@@ -301,7 +301,16 @@ popd
 python3 -m http.server 8000 --bind 127.0.0.1 -d /tmp/leech-fixtures
 ```
 
-### 7.18 Cancel saat aria2c tidak mengeluarkan output (BUG-015)
+| Uji | Input | Hasil |
+|---|---|---|
+| A | `/ytupload` atau `/tupload`, `http://127.0.0.1:8000/big.m3u8`, Regular | `Total Size` terisi (`~...` bila berupa estimasi, atau `N fragments`), persen naik, `Speed` berakhiran `/s` |
+| B | Sama, perhatikan persen sampai selesai | Persen tidak pernah melebihi 100 dan tidak ada error `Error Updating Status bar` di log |
+| C | Regresi: video YouTube biasa (7.3) | `Total Size` berupa angka pasti tanpa `~`, persen normal |
+| D | Regresi: 7.13 I (`ep1.m3u8` sampai `ep3.m3u8`) | Tiga file `.mp4` seperti sebelumnya |
+
+Setelah uji, hentikan server dengan Ctrl+C dan pastikan `pgrep -a ffmpeg` kosong.
+
+### 7.18 Cancel saat aria2c tidak mengeluarkan output (BUG-015) ✅
 
 Magnet palsu (hash acak, tanpa peer) membuat aria2c diam, tanpa satu baris keluaran pun. Sebelum perbaikan, pembacaan keluaran yang sinkron membekukan event loop: Cancel tidak berefek dan bot baru bereaksi setelah Ctrl+C. Isi `/tmp` hilang saat PC di-restart, jadi buat ulang fixture dulu:
 
@@ -324,12 +333,3 @@ Untuk uji D dan F, simpan server dari [7.12](#712-regresi-batch-resilience-) seb
 | F | Regresi: `http://127.0.0.1:8001/putus.bin` | Link gagal, tanpa file sisa |
 
 Setelah tiap uji, `pgrep -a aria2c` harus kosong.
-
-| Uji | Input | Hasil |
-|---|---|---|
-| A | `/ytupload` atau `/tupload`, `http://127.0.0.1:8000/big.m3u8`, Regular | `Total Size` terisi (`~...` bila berupa estimasi, atau `N fragments`), persen naik, `Speed` berakhiran `/s` |
-| B | Sama, perhatikan persen sampai selesai | Persen tidak pernah melebihi 100 dan tidak ada error `Error Updating Status bar` di log |
-| C | Regresi: video YouTube biasa (7.3) | `Total Size` berupa angka pasti tanpa `~`, persen normal |
-| D | Regresi: 7.13 I (`ep1.m3u8` sampai `ep3.m3u8`) | Tiga file `.mp4` seperti sebelumnya |
-
-Setelah uji, hentikan server dengan Ctrl+C dan pastikan `pgrep -a ffmpeg` kosong.

@@ -305,7 +305,7 @@ Setiap kali Anda mengirim link, bot **mengosongkan** nama kustom dan kedua passw
 ## Struktur proyek
 
 ```markdown
-README.md                        => Ringkasan proyek (versi Colab, akan diperbarui: CHORE-003)
+README.md                        => Ringkasan proyek
 LICENSE                          => GPL-3.0
 requirements.txt                 => Dependensi Python
 run.sh                           => Menjalankan bot dengan Python dari .venv
