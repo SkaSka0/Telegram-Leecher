@@ -39,7 +39,7 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 
 ### BUG-007 · Perintah kedua tidak membatalkan prompt perintah pertama
 
-- Status: direncanakan
+- Status: direncanakan (ditutup oleh FEAT-011; jangan dikerjakan terpisah)
 - Prioritas: rendah
 - Area: `__main__.py` (`src_request_msg`, handler perintah), `utility/task_manager.py` (`task_starter`)
 - Detail: mengirim perintah kedua (misalnya `/lcupload`) sebelum membalas prompt perintah pertama (`/tupload`) meninggalkan dua prompt di chat. `BOT.Mode` dan `src_request_msg` global, sehingga hanya perintah terakhir yang berlaku, tetapi prompt lama tetap tampil dan menyesatkan. Target: perintah baru menggantikan yang lama (prompt lama dihapus, hanya mode terbaru yang berlaku).
@@ -111,6 +111,8 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
   lalu `/tupload` dengan `http://127.0.0.1:8002/x.bin`, Regular. Selagi status `Starting DOWNLOAD`, kirim `/version`. Bila tidak dibalas sampai aria2c menyerah, terbukti.
 - Rencana: ganti `subprocess.run` dengan `asyncio.create_subprocess_exec` dan `asyncio.wait_for` (batas sekitar 15 detik), jadikan `get_Aria2c_Name` async, dan perbarui pemanggilnya. Mitigasi minimal: tambahkan `--timeout=15 --max-tries=1` pada perintah dry-run (membatasi lamanya, tidak menghilangkan pemblokiran). Bila FEAT-005 (satu permintaan `HEAD`, [plans/002_refactor-roadmap.md](plans/002_refactor-roadmap.md)) dikerjakan lebih dulu, entri ini gugur. Kerjakan bersama BUG-016.
 
+---
+
 ## FEAT
 
 ### FEAT-001 · Nama file YouTube berupa judul, bukan ID video
@@ -151,6 +153,15 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Detail: konfigurasi dibaca dari environment (`API_ID`, `API_HASH`, `BOT_TOKEN`, `USER_ID`, `DUMP_ID`) lewat `python-dotenv`. Loader mengubah `API_ID`, `USER_ID`, `DUMP_ID` menjadi `int`, memvalidasi awalan `-100` pada `DUMP_ID`, dan gagal dengan pesan jelas bila ada nilai kosong. `credentials.json` tetap diterima sebagai cadangan selama satu rilis lalu dihapus. Manfaat: TEST-004 tidak butuh `credentials.json` palsu, dan Docker (FEAT-003) bisa memakai `env_file:`. Bukan perbaikan keamanan, karena kedua format sama-sama berkas teks yang di-gitignore.
 - Catatan: `.env` ditambahkan ke `.gitignore`, `.env.example` berisi placeholder dan di-commit. `my_bot.session` tetap rahasia dan sudah di-gitignore. `_version.py` tidak boleh mengimpor apa pun dari paket, supaya `./run.sh --version` tetap jalan tanpa konfigurasi.
 - Prasyarat: TEST-001 sampai TEST-003 sudah selesai. Rilis tersendiri (MINOR), jangan digabung dengan batch resilience (0.2.0).
+
+### FEAT-011 · Antrean task
+
+- Status: direncanakan
+- Prioritas: sedang
+- Area: `__main__.py` (wizard, `handle_options`, handler media), `utility/task_manager.py` (`task_starter`, `taskScheduler`), `utility/variables.py` (`Draft`, `Job`, `JobQueue`, `MediaInbox`), `utility/handler.py` (`SendLogs`, `cancelTask`)
+- Detail: saat bot sibuk, perintah, link, dan media ditolak ("I am already working"). Target: semuanya diterima, wizard menulis ke draf, tombol mode membekukan draf menjadi Job, dan Job dikerjakan berurutan. Cancel hanya membatalkan job yang berjalan. `/queue`, tombol Batal per job, dan `/clearqueue`.
+- Prasyarat: Tahap 1 di 001_PROGRESS.md (#2, #3, #5, #6). Menutup BUG-007.
+- Rencana: [plans/004_queue.md](plans/004_queue.md)
 
 ---
 
@@ -217,6 +228,8 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Prioritas: rendah
 - Area: `README.md`, `docs/README.md`, [005_VERSIONING.md](005_VERSIONING.md)
 - Detail: badge `versi-0.4.1` masih tertulis padahal `_version.py` sudah 0.5.0, dan 005 menyatakan nomor versi hanya ditulis di `_version.py`, CHANGELOG, dan tag git. Hapus badge versi (atau ganti dengan badge dinamis dari tag GitHub, bila repo sudah punya rilis).
+
+---
 
 ## SEC
 

@@ -35,11 +35,17 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | 1 | BUG-012 | `Messages.caution_msg` tidak di-reset antar task | ⬜ direncanakan | Satu-satunya yang mengubah perilaku. |
 | 2 | CHORE-007 | Global modul ke state bersama, hapus `global` tak terpakai | ⬜ direncanakan | Satu commit per berkas |
 | 3 | CHORE-008 | Metode `reset()` per task | ⬜ direncanakan | Menutup BUG-014 |
-| 4 | BUG-007 | Perintah kedua tidak membatalkan prompt pertama | ⬜ direncanakan | Memindahkan `src_request_msg` ke `MSG`; jangan digandakan dengan #2. Mengubah perilaku, perlu uji |
+| 4 | BUG-007 | Perintah kedua tidak membatalkan prompt pertama | ⏭ dilewati | Ditutup oleh FEAT-011 (Tahap 1B) |
 | 5 | BUG-013 | `TaskError` tidak pernah dibaca | ⬜ perlu-uji | Konfirmasi dulu; ganti dengan `TaskAbort`, hapus kelasnya |
 | 6 | CHORE-009 | Konstanta nama mode dan tipe task | ⬜ direncanakan | Tanpa perubahan perilaku |
 | 7 | CHORE-011 | Satukan daftar ekstensi arsip dan video | ⬜ perlu-uji | Uji `.001` di atas batas split sebelum disatukan |
 | 8 | CHORE-010 | Angka dan batas tetap di satu tempat | ⬜ ide | Terakhir; keputusan `variables.py` atau `constants.py` |
+
+**Tahap 1B: antrean task** (setelah #2, #3, #5, dan #6 selesai; sengaja tanpa nomor `#` agar rujukan di dokumen lain tidak bergeser)
+
+| # | Entri | Isi | Status | Catatan |
+|---|---|---|---|---|
+| 1B | FEAT-011 | Antrean task: Draft, Job, runner, `/queue`, `/clearqueue` | ⬜ direncanakan | Rilis 0.6.0; uji 7.19 ([plans/004_queue.md](plans/004_queue.md)). Menutup BUG-007, jadi #4 dilewati. Harus sebelum #16 (CHORE-005) dan sebelum rilis 1.0.0 |
 
 **Tahap 2: verifikasi bug yang belum pasti dan perapian**
 
@@ -90,6 +96,7 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 5. ✅ **BUG-011** dirilis sebagai **0.4.1**, **FEAT-010** sebagai **0.5.0** (5 Desember 2026).
 6. ✅ **BUG-012** dan **BUG-015** selesai, menunggu rilis berikutnya (rilis 0.5.1 dibatalkan).
 7. Kerjakan tabel "Belum dikerjakan" dari atas, mulai **CHORE-007** (#2).
+8. Setelah #2, #3, #5, #6 selesai, kerjakan FEAT-011 (Tahap 1B).
 
 ## Log keputusan
 
@@ -125,3 +132,5 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | Teks peringatan torrent Colab dihapus; BUG-012 ditutup tanpa perbaikan reset (5 Desember 2026) | Peringatan tidak berlaku di versi lokal. Tanpa penimpaan `caution_msg`, tidak ada yang perlu di-reset |
 | Rilis 0.5.1 dibatalkan, BUG-012 dan BUG-015 menunggu rilis berikutnya | Versi dinaikkan sekali per rilis; patch yang direncanakan tidak jadi diberikan |
 | Cancel yang macet pada magnet disebabkan `readline()` sinkron di `aria2_Download`, bukan `--dry-run` | `aria2c --dry-run` pada magnet selesai sekitar 77 ms (diukur 5 Desember 2026) |
+| Antrean task (FEAT-011): wizard menulis ke Draft, tombol mode membekukannya jadi Job, Cancel hanya job aktif, antrean di memori (6 Desember 2026) | State wizard dan task sama-sama global, jadi perintah kedua akan merusak task yang berjalan. Draft dan Job memisahkannya tanpa mengubah mesin unduh dan upload |
+| FEAT-011 dikerjakan setelah Tahap 1 dan sebelum CHORE-005; BUG-007 ditutup olehnya (6 Desember 2026) | Draft tunggal menyelesaikan BUG-007, dan memecah `taskScheduler` lebih dulu berarti menyentuhnya dua kali |

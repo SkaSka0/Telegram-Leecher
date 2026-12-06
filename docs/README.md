@@ -350,7 +350,7 @@ docs/                            => Dokumentasi (berkas ini dan lainnya)
 | [plans/001_batch-resilience.md](plans/001_batch-resilience.md) | Rencana batch tahan-gagal (selesai di 0.2.0) | Memahami desain penanganan error |
 | [plans/002_refactor-roadmap.md](plans/002_refactor-roadmap.md) | Alasan dan urutan refactor | Sebelum mulai refactor |
 | [plans/003_docker.md](plans/003_docker.md) | Rencana menjalankan bot dengan Docker (setelah 1.0.0) | Sebelum mengerjakan FEAT-003 |
-
+| [plans/004_queue.md](plans/004_queue.md) | Rencana antrean task (Draft, Job, runner) | Sebelum mengerjakan FEAT-011 |
 
 ## Berkontribusi
 
