@@ -69,7 +69,7 @@ async def version(client, message):
 
 @colab_bot.on_message(filters.command("tupload") & filters.private & owner_only)
 async def telegram_upload(client, message):
-    global BOT, src_request_msg
+    global src_request_msg
     BOT.Mode.mode = "leech"
     BOT.Mode.ytdl = False
 
@@ -80,7 +80,7 @@ async def telegram_upload(client, message):
 
 @colab_bot.on_message(filters.command("lcupload") & filters.private & owner_only)
 async def local_cloud_upload(client, message):
-    global BOT, src_request_msg
+    global src_request_msg
     BOT.Mode.mode = "local-mirror"
     BOT.Mode.ytdl = False
 
@@ -90,7 +90,7 @@ async def local_cloud_upload(client, message):
 
 @colab_bot.on_message(filters.command("drupload") & filters.private & owner_only)
 async def directory_upload(client, message):
-    global BOT, src_request_msg
+    global src_request_msg
     BOT.Mode.mode = "dir-leech"
     BOT.Mode.ytdl = False
 
@@ -101,7 +101,7 @@ async def directory_upload(client, message):
 
 @colab_bot.on_message(filters.command("ytupload") & filters.private & owner_only)
 async def yt_upload(client, message):
-    global BOT, src_request_msg
+    global src_request_msg
     BOT.Mode.mode = "leech"
     BOT.Mode.ytdl = True
 
@@ -119,7 +119,6 @@ async def settings(client, message):
 
 @colab_bot.on_message(filters.reply & owner_only)
 async def setPrefix(client, message):
-    global BOT, SETTING
     if BOT.State.prefix:
         BOT.Setting.prefix = message.text
         BOT.State.prefix = False
@@ -136,7 +135,6 @@ async def setPrefix(client, message):
 
 @colab_bot.on_message(filters.create(isLink) & ~filters.photo & owner_only)
 async def handle_url(client, message):
-    global BOT
 
     # Reset
     BOT.Options.custom_name = ""
@@ -198,7 +196,6 @@ async def handle_url(client, message):
 
 @colab_bot.on_callback_query(owner_only)
 async def handle_options(client, callback_query):
-    global BOT, MSG
 
     if callback_query.data in ["normal", "zip", "unzip", "undzip"]:
         BOT.Mode.type = callback_query.data
@@ -483,7 +480,6 @@ async def handle_image(client, message):
 
 @colab_bot.on_message(filters.command("setname") & filters.private & owner_only)
 async def custom_name(client, message):
-    global BOT
     if len(message.command) != 2:
         msg = await message.reply_text(
             "Send\n/setname <code>custom_fileame.extension</code>\nTo Set Custom File Name 📛",
@@ -501,7 +497,6 @@ async def custom_name(client, message):
 
 @colab_bot.on_message(filters.command("zipaswd") & filters.private & owner_only)
 async def zip_pswd(client, message):
-    global BOT
     if len(message.command) != 2:
         msg = await message.reply_text(
             "Send\n/zipaswd <code>password</code>\nTo Set Password for Output Zip File. 🔐",
@@ -519,7 +514,6 @@ async def zip_pswd(client, message):
 
 @colab_bot.on_message(filters.command("unzipaswd") & filters.private & owner_only)
 async def unzip_pswd(client, message):
-    global BOT
     if len(message.command) != 2:
         msg = await message.reply_text(
             "Send\n/unzipaswd <code>password</code>\nTo Set Password for Extracting Archives. 🔓",
