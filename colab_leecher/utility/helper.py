@@ -261,7 +261,7 @@ def thumbMaintainer(file_path):
         os.remove(Paths.VIDEO_FRAME)
     try:
         fname, _ = ospath.splitext(ospath.basename(file_path))
-        ytdl_thmb = f"{Paths.WORK_PATH}/ytdl_thumbnails/{fname}.webp"
+        ytdl_thmb = f"{Paths.thumbnail_ytdl}/{fname}.webp"
         with VideoFileClip(file_path) as video:
             if ospath.exists(Paths.THMB_PATH):
                 return Paths.THMB_PATH, video.duration
@@ -278,7 +278,6 @@ def thumbMaintainer(file_path):
 
 
 async def setThumbnail(message):
-    global SETTING
     try:
         if ospath.exists(Paths.THMB_PATH):
             os.remove(Paths.THMB_PATH)
@@ -383,7 +382,6 @@ def multipartArchive(path: str, type: str, remove: bool):
 
 
 def isTimeOver():
-    global BotTimes
     ten_sec_passed = time() - BotTimes.current_time >= BotTimes.telegram_refresh_interval
     if ten_sec_passed:
         BotTimes.current_time = time()
