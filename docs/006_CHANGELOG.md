@@ -4,6 +4,10 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_V
 
 ## [Belum dirilis]
 
+### Diubah
+
+- Pembersihan internal tanpa perubahan perilaku: waktu mulai unduhan Telegram kini disimpan di `BotTimes.task_start`, header status unduhan Google Drive di `Messages.status_head`, dan path thumbnail yt-dlp memakai `Paths.thumbnail_ytdl`. Deklarasi `global` yang tidak berfungsi dihapus dari seluruh paket, kecuali `src_request_msg` (CHORE-007).
+
 ### Diperbaiki
 
 - Tombol Cancel kini langsung menghentikan task yang sedang menunggu aria2c tanpa keluaran (misalnya magnet tanpa peer). Sebelumnya baru berhenti setelah Ctrl+C di terminal (BUG-015).

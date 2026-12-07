@@ -1,6 +1,6 @@
 # Progress
 
-Terakhir diperbarui: 6 Desember 2026
+Terakhir diperbarui: 7 Desember 2026
 Branch kerja: `lokal`
 
 ## Status
@@ -23,6 +23,7 @@ Berkas ini menyimpan **apa yang sudah dan belum dikerjakan, beserta urutannya**.
 | Status unduhan HLS (BUG-011), rilis 0.4.1 | ✅ Selesai |
 | Link HLS (.m3u8) diunduh dengan yt-dlp (FEAT-010), rilis 0.5.0 | ✅ Selesai |
 | Peringatan torrent Colab dihapus (BUG-012) dan Cancel saat aria2c diam (BUG-015), belum dirilis | ✅ Selesai |
+| Global modul ke state bersama, `global` tak terpakai dihapus (CHORE-007), belum dirilis | ✅ Selesai |
 
 ### Belum dikerjakan (urut dari yang pertama)
 
@@ -33,7 +34,7 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | # | Entri | Isi | Status | Catatan |
 | --- | --- | --- | --- | --- |
 | 1 | BUG-012 | `Messages.caution_msg` tidak di-reset antar task | ✅ selesai | Ditutup tanpa perbaikan reset: teks peringatan torrent Colab dihapus, jadi `caution_msg` tidak lagi diubah. Belum dirilis |
-| 2 | CHORE-007 | Global modul ke state bersama, hapus `global` tak terpakai | ⬜ direncanakan | Satu commit per berkas |
+| 2 | CHORE-007 | Global modul ke state bersama, hapus `global` tak terpakai | ✅ selesai | 7 Desember 2026, `<hash>`. `src_request_msg` sengaja dibiarkan (milik FEAT-011). Jalur Drive baru terverifikasi lewat kompilasi dan pylint; uji 7.5 menunggu paket Drive |
 | 3 | CHORE-008 | Metode `reset()` per task | ⬜ direncanakan | Menutup BUG-014 |
 | 4 | BUG-007 | Perintah kedua tidak membatalkan prompt pertama | ⏭ dilewati | Ditutup oleh FEAT-011 (Tahap 1B) |
 | 5 | BUG-013 | `TaskError` tidak pernah dibaca | ⬜ perlu-uji | Konfirmasi dulu; ganti dengan `TaskAbort`, hapus kelasnya |
@@ -95,8 +96,9 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 4. ✅ **CHORE-003**: README.md utama diperbarui (3 Desember 2026).
 5. ✅ **BUG-011** dirilis sebagai **0.4.1**, **FEAT-010** sebagai **0.5.0** (5 Desember 2026).
 6. ✅ **BUG-012** dan **BUG-015** selesai, menunggu rilis berikutnya (rilis 0.5.1 dibatalkan).
-7. Kerjakan tabel "Belum dikerjakan" dari atas, mulai **CHORE-007** (#2).
-8. Setelah #2, #3, #5, #6 selesai, kerjakan FEAT-011 (Tahap 1B).
+7. ✅ **CHORE-007** selesai (7 Desember 2026), menunggu rilis berikutnya bersama BUG-012 dan BUG-015.
+8. Kerjakan tabel "Belum dikerjakan" dari atas, mulai **CHORE-008** (#3).
+9. Setelah #3, #5, #6 selesai, kerjakan FEAT-011 (Tahap 1B).
 
 ## Log keputusan
 
@@ -134,3 +136,5 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | Cancel yang macet pada magnet disebabkan `readline()` sinkron di `aria2_Download`, bukan `--dry-run` | `aria2c --dry-run` pada magnet selesai sekitar 77 ms (diukur 5 Desember 2026) |
 | Antrean task (FEAT-011): wizard menulis ke Draft, tombol mode membekukannya jadi Job, Cancel hanya job aktif, antrean di memori (6 Desember 2026) | State wizard dan task sama-sama global, jadi perintah kedua akan merusak task yang berjalan. Draft dan Job memisahkannya tanpa mengubah mesin unduh dan upload |
 | FEAT-011 dikerjakan setelah Tahap 1 dan sebelum CHORE-005; BUG-007 ditutup olehnya (6 Desember 2026) | Draft tunggal menyelesaikan BUG-007, dan memecah `taskScheduler` lebih dulu berarti menyentuhnya dua kali |
+| `src_request_msg` dibiarkan sebagai `global` saat CHORE-007 (7 Desember 2026) | Itu satu-satunya global modul yang benar-benar di-assign handler, dan penggantinya adalah bagian BUG-007 dan FEAT-011; menggantinya dua kali berarti menyentuh handler yang sama dua kali |
+| Waktu mulai unduhan Telegram memakai `BotTimes.task_start`, header status Drive memakai `Messages.status_head` (7 Desember 2026) | Downloader lain (aria2, uploader) sudah memakai state bersama itu, jadi tidak ada lagi global modul yang diisi di satu fungsi dan dibaca di fungsi lain |

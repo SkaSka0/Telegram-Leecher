@@ -165,14 +165,6 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Area: `utility/helper.py` (`sysINFO`), `utility/handler.py` (`SendLogs`, `cancelTask`), `__main__.py` (`/start`, `/help`)
 - Detail: label "Colab Usage" di status bot, tombol repo/channel asli, dan teks `/help` yang menyebut `/colabxr`. Teks peringatan torrent sudah dihapus; teks bawaan caution_msg ("When I'm Doin This...") masih ada.
 
-### CHORE-007 · Pindahkan global tingkat modul ke state bersama dan hapus `global` yang tidak terpakai
-
-- Status: direncanakan
-- Prioritas: sedang
-- Area: `downlader/telegram.py` (`start_time`), `downlader/gdrive.py` (`down_msg`), `uploader/telegram.py`, `utility/helper.py`, `downlader/aria2.py`, `utility/variables.py`
-- Detail: `start_time` (telegram.py) dan `down_msg` (gdrive.py) diisi di satu fungsi dan dibaca di fungsi lain lewat global modul. Pindahkan ke `BotTimes.task_start` dan `Messages.status_head`. Hapus deklarasi `global` yang tidak dipakai (`status_msg, status_head` di uploader, `TRANSFER_INFO`, `link_info`, `SETTING`). `thumbMaintainer` menulis ulang path `ytdl_thumbnails`; pakai `Paths.thumbnail_ytdl`. `src_request_msg` di `__main__.py` ditangani BUG-007 (jangan digandakan).
-- Rencana: satu commit per berkas. Uji unduhan Telegram (7.4), Drive bila token ada (7.5, ditunda), upload, dan thumbnail YouTube/HLS (7.3, 7.13 I).
-
 ### CHORE-008 · Metode `reset()` untuk state per task
 
 - Status: direncanakan
@@ -251,3 +243,4 @@ _(Format: `ID · judul · hash commit(opsional)`)_
 - BUG-015 · Cancel tidak menghentikan task saat aria2c tidak mengeluarkan output (magnet tanpa peer) ·
 - BUG-012 · `Messages.caution_msg` tidak di-reset antar task · 863ad4c (tidak berlaku: teks peringatan torrent dihapus, jadi tidak ada lagi yang perlu di-reset)
 - BUG-015 · Cancel tidak menghentikan task saat aria2c tidak mengeluarkan output (magnet tanpa peer) · 4dfde54
+- CHORE-007 · Pindahkan global modul ke state bersama dan hapus `global` tak terpakai · 94ee305 (Drive belum teruji, ikut paket Drive: 7.5)
