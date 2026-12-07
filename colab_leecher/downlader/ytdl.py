@@ -14,7 +14,6 @@ from colab_leecher.utility.helper import getTime, keyboard, sizeUnit, status_bar
 
 
 async def YTDL_Status(link, num):
-    global Messages, YTDL
     name = await get_YT_Name(link)
     shown = BOT.Options.link_name or name
 
@@ -56,7 +55,6 @@ class MyLogger:
         pass
 
     def debug(self, msg):
-        global YTDL
         if "item" in str(msg):
             msgs = msg.split(" ")
             YTDL.header = f"\n⏳ __Getting Video Information {msgs[-3]} of {msgs[-1]}__"
@@ -113,10 +111,8 @@ def _download_one(ydl, ydl_opts, video_url):
 
 
 def YouTubeDL(url):
-    global YTDL
 
     def my_hook(d):
-        global YTDL
 
         if d["status"] == "downloading":
             dl_bytes = d.get("downloaded_bytes") or 0
