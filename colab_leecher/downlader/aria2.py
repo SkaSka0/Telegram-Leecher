@@ -13,7 +13,6 @@ from colab_leecher.utility.variables import BOT, Aria2c, Paths, Messages, BotTim
 
 
 async def aria2_Download(link: str, num: int):
-    global BotTimes, Messages
     name_d = get_Aria2c_Name(link)
     BotTimes.task_start = datetime.now()
     Messages.status_head = f"<b>📥 DOWNLOADING FROM » </b><i>🔗Link {str(num).zfill(2)}</i>\n\n<b>🏷️ Name » </b><code>{name_d}</code>\n"
@@ -89,7 +88,6 @@ def get_Aria2c_Name(link):
 
 
 async def on_output(output: str):
-    global link_info
     total_size = "0B"
     progress_percentage = "0B"
     downloaded_bytes = "0B"
