@@ -11,7 +11,6 @@ from colab_leecher.utility.variables import BOT, Transfer, BotTimes, Messages, M
 from colab_leecher.utility.helper import sizeUnit, fileType, getTime, status_bar, thumbMaintainer, videoExtFix
 
 async def progress_bar(current, total):
-    global status_msg, status_head
     upload_speed = 4 * 1024 * 1024
     elapsed_time_seconds = (datetime.now() - BotTimes.task_start).seconds
     if current > 0 and elapsed_time_seconds > 0:
@@ -30,7 +29,6 @@ async def progress_bar(current, total):
 
 
 async def upload_file(file_path, real_name):
-    global Transfer, MSG
     BotTimes.task_start = datetime.now()
     caption = f"<{BOT.Options.caption}>{BOT.Setting.prefix} {real_name} {BOT.Setting.suffix}</{BOT.Options.caption}>"
     type_ = fileType(file_path)
