@@ -4,9 +4,13 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_V
 
 ## [Belum dirilis]
 
+## [0.5.1] - 2026-12-07
+
 ### Diubah
 
-- Pembersihan internal tanpa perubahan perilaku: waktu mulai unduhan Telegram kini disimpan di `BotTimes.task_start`, header status unduhan Google Drive di `Messages.status_head`, dan path thumbnail yt-dlp memakai `Paths.thumbnail_ytdl`. Deklarasi `global` yang tidak berfungsi dihapus dari seluruh paket, kecuali `src_request_msg` (CHORE-007).
+- Pembersihan internal: waktu mulai unduhan Telegram dan header status Google Drive kini disimpan di state bersama (`BotTimes`, `Messages`), dan deklarasi `global` yang tidak terpakai dihapus. Tanpa perubahan perilaku (CHORE-007).
+
+## [0.5.0] - 2026-12-05
 
 ### Diperbaiki
 
@@ -18,8 +22,6 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_V
 ### Dihapus
 
 - Teks peringatan "Torrents Are Strictly Prohibited in Google Colab" (tidak berlaku di versi lokal).
-
-## [0.5.0] - 2026-12-05
 
 ### Ditambahkan
 
