@@ -55,7 +55,6 @@ def _check(proc, cmd: list) -> None:
         raise TaskAbort(f"{tool} failed with exit code {code}.")
 
 async def videoConverter(file: str):
-    global BOT, MSG, BotTimes
 
     def convert_to_mp4(input_file, out_file):
         clip = VideoClip(input_file)
@@ -67,7 +66,6 @@ async def videoConverter(file: str):
         )
 
     async def msg_updater(c: int, tr, engine: str):
-        global Messages
         messg = f"╭「" + "░" * c + "█" + "░" * (11 - c) + "」"
         messg += f"\n├⏳ **Status »** __Running 🏃🏼‍♂️__\n├🕹 **Attempt »** __{tr}__"
         messg += f"\n├⚙️ **Engine »** __{engine}__\n├💪🏼 **Handler »** __{core}__"
@@ -138,7 +136,6 @@ async def videoConverter(file: str):
 
 
 async def sizeChecker(file_path, remove: bool):
-    global Paths
     # max_size = 2097152000  # 2 GB
     max_size = BOT.SPLIT_SIZE_BYTES
     file_size = os.stat(file_path).st_size
@@ -170,7 +167,6 @@ async def sizeChecker(file_path, remove: bool):
 
 
 async def archive(path, is_split, remove: bool):
-    global BOT, Messages
     dir_p, p_name = ospath.split(path)
     if len(BOT.Options.custom_name) != 0:
         name = BOT.Options.custom_name
@@ -224,7 +220,6 @@ async def archive(path, is_split, remove: bool):
 
 
 async def extract(zip_filepath, remove: bool):
-    global BOT, Paths, Messages
     _, filename = ospath.split(zip_filepath)
     Messages.status_head = f"<b>📂 EXTRACTING »</b>\n\n<code>{filename}</code>\n"
     p = [f"-p{BOT.Options.unzip_pswd}"] if len(BOT.Options.unzip_pswd) != 0 else []
@@ -293,7 +288,6 @@ async def extract(zip_filepath, remove: bool):
 
 
 async def splitArchive(file_path, max_size):
-    global Paths, BOT, MSG, Messages
     _, filename = ospath.split(file_path)
     new_path = f"{Paths.temp_zpath}/{filename}"
     Messages.status_head = f"<b>✂️ SPLITTING » </b>\n\n<code>{filename}</code>\n"
@@ -334,7 +328,6 @@ async def splitArchive(file_path, max_size):
 
 
 async def splitVideo(file_path, max_size, remove: bool):
-    global Paths, BOT, MSG, Messages
     _, filename = ospath.split(file_path)
     just_name, extension = ospath.splitext(filename)
 
