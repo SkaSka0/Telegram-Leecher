@@ -45,7 +45,6 @@ from colab_leecher.utility.variables import (
 
 
 async def task_starter(message, text):
-    global BOT
     await message.delete()
     BOT.State.started = True
     if BOT.State.task_going == False:
@@ -62,7 +61,6 @@ async def task_starter(message, text):
 
 
 async def taskScheduler():
-    global BOT, MSG, BotTimes, Messages, Paths, Transfer, TaskError
     src_text = []
     is_dualzip, is_unzip, is_zip, is_dir = (
         BOT.Mode.type == "undzip",
