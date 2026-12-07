@@ -76,7 +76,7 @@ def media_Name(media, message) -> str:
 
 
 async def download_progress(current, total):
-    speed_string, eta, percentage = speedETA(start_time, current, total)
+    speed_string, eta, percentage = speedETA(BotTimes.task_start, current, total)
 
     await status_bar(
         down_msg=Messages.status_head,
@@ -90,13 +90,12 @@ async def download_progress(current, total):
 
 
 async def TelegramDownload(link, num):
-    global start_time, TRANSFER_INFO
     media, message = await media_Identifier(link)
     name = media_Name(media, message)
     shown = BOT.Options.link_name or name
 
     Messages.status_head = f"<b>📥 DOWNLOADING FROM » </b><i>🔗Link {str(num).zfill(2)}</i>\n\n<code>{shown}</code>\n"
-    start_time = datetime.now()
+    BotTimes.task_start = datetime.now()
     file_path = ospath.join(Paths.down_path, name)
     if ospath.exists(file_path):
         base, ext = ospath.splitext(name)
