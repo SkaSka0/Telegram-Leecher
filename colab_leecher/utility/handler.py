@@ -42,7 +42,6 @@ from colab_leecher.utility.helper import (
 )
 
 async def Leech(folder_path: str, remove: bool):
-    global BOT, BotTimes, Messages, Paths, Transfer
 
     def copy_target(src_path: str, dst_root: str):
         rel_path = ospath.relpath(src_path, folder_path)
@@ -181,7 +180,6 @@ async def Leech(folder_path: str, remove: bool):
 
 
 async def Zip_Handler(down_path: str, is_split: bool, remove: bool):
-    global BOT, Messages, MSG, Transfer
 
     Messages.status_head = (
         f"<b>🔐 ZIPPING » </b>\n\n<code>{Messages.download_name}</code>\n"
@@ -210,7 +208,6 @@ async def Zip_Handler(down_path: str, is_split: bool, remove: bool):
 
 
 async def Unzip_Handler(down_path: str, remove: bool):
-    global MSG, Messages
 
     Messages.status_head = (
         f"\n<b>📂 EXTRACTING » </b>\n\n<code>{Messages.download_name}</code>\n"
@@ -330,7 +327,6 @@ def warnings_report(warnings):
 
 
 async def SendLogs(is_leech: bool):
-    global Transfer, Messages
     final_text = f"<b>☘️ File Count:</b>  <code>{len(Transfer.sent_file)}</code>\n\n<b>📜 Logs:</b>\n"
     l_ink = "⌬─────[「 Colab Usage 」](https://colab.research.google.com/drive/12hdEqaidRZ8krqj7rpnyDzg1dkKmvdvp)─────⌬"
 
