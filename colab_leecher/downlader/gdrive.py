@@ -35,7 +35,6 @@ async def build_service() -> None:
     or invalid refresh token). Only Drive links are affected, so the rest
     of a batch can continue.
     """
-    global Gdrive
 
     setup_hint = "See docs/008_GDRIVE.md."
 
@@ -71,8 +70,7 @@ async def build_service() -> None:
 
 
 async def g_DownLoad(link, num):
-    global start_time, down_msg
-    down_msg = f"<b>📥 DOWNLOADING FROM » </b><i>🔗Link {str(num).zfill(2)}</i>\n\n<b>🏷️ Name » </b><code>{Messages.download_name}</code>\n"
+    Messages.status_head = f"<b>📥 DOWNLOADING FROM » </b><i>🔗Link {str(num).zfill(2)}</i>\n\n<b>🏷️ Name » </b><code>{Messages.download_name}</code>\n"
     file_id = await getIDFromURL(link)
     meta = getFileMetadata(file_id)
 
@@ -171,7 +169,6 @@ def get_Gfolder_size(folder_id):
 
 
 async def gDownloadFile(file_id, path):
-    global TRANSFER_INFO
     # Check if the specified file or folder exists and is downloadable.
     try:
         file = getFileMetadata(file_id)
@@ -223,7 +220,7 @@ async def gDownloadFile(file_id, path):
                         BotTimes.task_start, down_done, Transfer.total_down_size
                     )
                     await status_bar(
-                        down_msg=down_msg,
+                        down_msg=Messages.status_head,
                         speed=speed_string,
                         percentage=percentage,
                         eta=getTime(eta),
