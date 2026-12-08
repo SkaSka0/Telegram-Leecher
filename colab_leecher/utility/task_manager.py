@@ -100,7 +100,12 @@ async def taskScheduler():
         Transfer.total_down_size = getSize(BOT.SOURCE[0])
         Messages.download_name = ospath.basename(BOT.SOURCE[0])
     else:
-        for link in BOT.SOURCE:
+        names = BOT.SOURCE_NAMES
+        if len(names) != len(BOT.SOURCE) or BOT.Mode.type != "normal":
+            names = [""] * len(BOT.SOURCE)  # per-link names only apply in Regular
+        if len(BOT.SOURCE) == 1 and BOT.Options.custom_name:
+            names = [BOT.Options.custom_name]  # single [name] for a single link
+        for link, name in zip(BOT.SOURCE, names):
             if is_telegram(link):
                 ida = "💬"
             elif is_google_drive(link):
@@ -112,7 +117,10 @@ async def taskScheduler():
             else:
                 ida = "🔗"
             shown = html_escape(MediaInbox.labels[link]) if link in MediaInbox.labels else link
-            code_link = f"\n\n{ida} <code>{shown}</code>"
+            if name:
+                code_link = f"\n\n{ida} Link    : <code>{shown}</code>\n🏷️ Name : <code>{html_escape(name)}</code>"
+            else:
+                code_link = f"\n\n{ida} <code>{shown}</code>"
             if len(Messages.dump_task + code_link) >= 4096:
                 src_text.append(Messages.dump_task)
                 Messages.dump_task = code_link
