@@ -82,7 +82,7 @@ async def taskScheduler():
     LinkResults.ok.clear()
     LinkResults.failed.clear()
     LinkResults.warnings.clear()
-    YTDL.error = ""
+    YTDL.reset()
     BOT.Options.link_name = ""
     Messages.download_name = ""
     Messages.task_msg = ""

@@ -53,13 +53,15 @@ class BOT:
 
 
 class YTDL:
-    header = ""
-    speed = ""
-    percentage = 0.0
-    eta = ""
-    done = ""
-    left = ""
-    error = ""
+    @classmethod
+    def reset(cls):
+        cls.header = ""
+        cls.speed = ""
+        cls.percentage = 0.0
+        cls.eta = ""
+        cls.done = ""
+        cls.left = ""
+        cls.error = ""
 
 
 class Transfer:
