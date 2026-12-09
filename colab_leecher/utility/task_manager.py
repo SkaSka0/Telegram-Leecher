@@ -79,9 +79,7 @@ async def taskScheduler():
     Transfer.sent_file_names = []
     Transfer.down_bytes = [0, 0]
     Transfer.up_bytes = [0, 0]
-    LinkResults.ok.clear()
-    LinkResults.failed.clear()
-    LinkResults.warnings.clear()
+    LinkResults.reset()
     YTDL.reset()
     BOT.Options.link_name = ""
     Messages.download_name = ""

@@ -82,6 +82,12 @@ class LinkResults:
     failed = []  # (link, reason) pairs
     warnings = []  # notes shown in the final report
 
+    @classmethod
+    def reset(cls):
+        cls.ok.clear()
+        cls.failed.clear()
+        cls.warnings.clear()
+
 class MediaInbox:
     PREFIX = "tgmedia:"
     items: dict[str, Message] = {}  # key -> Message; needed until the task ends
