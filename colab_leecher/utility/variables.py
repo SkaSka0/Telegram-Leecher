@@ -80,11 +80,6 @@ class Transfer:
         cls.total_down_size = 0
 
 
-class TaskError:
-    state = False
-    text = ""
-
-
 class LinkResults:
     ok = []  # links that finished
     failed = []  # (link, reason) pairs

@@ -37,7 +37,6 @@ from colab_leecher.utility.variables import (
     Paths,
     Aria2c,
     Transfer,
-    TaskError,
     LinkResults,
     YTDL,
     MediaInbox,
@@ -61,6 +60,14 @@ async def task_starter(message, text):
 
 
 async def taskScheduler():
+    """Run one task; any TaskAbort raised inside it stops the whole task."""
+    try:
+        await _run_task()
+    except TaskAbort as e:
+        await cancelTask(f"Processing Error: {e}")
+
+
+async def _run_task():
     src_text = []
     is_dualzip, is_unzip, is_zip, is_dir = (
         BOT.Mode.type == "undzip",
@@ -82,10 +89,7 @@ async def taskScheduler():
 
     if is_dir:
         if not ospath.exists(BOT.SOURCE[0]):
-            TaskError.state = True
-            TaskError.text = "Task Failed. Because: Provided Directory Path Not Exists"
-            logging.error(TaskError.text)
-            return
+            raise TaskAbort("The provided directory path does not exist.")
         if not ospath.exists(Paths.temp_dirleech_path):
             makedirs(Paths.temp_dirleech_path)
         Messages.dump_task += f"\n\n📂 <code>{BOT.SOURCE[0]}</code>"
@@ -177,10 +181,7 @@ async def taskScheduler():
 
     BotTimes.current_time = time()
 
-    try:
-        await Do_Leech(BOT.SOURCE, is_dir, BOT.Mode.ytdl, is_zip, is_unzip, is_dualzip)
-    except TaskAbort as e:
-        await cancelTask(f"Processing Error: {e}")
+    await Do_Leech(BOT.SOURCE, is_dir, BOT.Mode.ytdl, is_zip, is_unzip, is_dualzip)
 
 async def Do_Leech(source, is_dir, is_ytdl, is_zip, is_unzip, is_dualzip):
     if is_dir:
