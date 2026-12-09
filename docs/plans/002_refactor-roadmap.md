@@ -38,7 +38,7 @@ Catatan: SEC-003 (0.3.1) dan SEC-001 (0.3.2) sudah selesai. Sisa `shell=True`/`o
 
 | Usulan ID | Item | Catatan |
 |---|---|---|
-| CHORE-005 | Pecah fungsi besar: `Leech()` (`handler.py`), `taskScheduler()` (`task_manager.py`), `YouTubeDL()` (`ytdl.py`) | `Leech()` kini lebih panjang karena penjagaan `task_going`; pecah per tahap (konversi, cek ukuran, upload split, upload biasa, bersih-bersih) tanpa mengubah perilaku. Satu fungsi per commit, uji Regular/Compress/Extract/Split setelah tiap commit |
+| CHORE-005 | Pecah fungsi besar: `Leech()` (`handler.py`), `_run_task()` (`task_manager.py`, isi di balik pembungkus `taskScheduler()`), `YouTubeDL()` (`ytdl.py`) | `Leech()` kini lebih panjang karena penjagaan `task_going`; pecah per tahap (konversi, cek ukuran, upload split, upload biasa, bersih-bersih) tanpa mengubah perilaku. Satu fungsi per commit, uji Regular/Compress/Extract/Split setelah tiap commit |
 | FEAT-005 | Ganti dua kali `aria2c` di `get_Aria2c_Name` dengan satu permintaan `HEAD` | Hati-hati: `--dry-run` aria2 menghormati `Content-Disposition` dan redirect; `HEAD` harus menangani keduanya, dan sebagian server menolak `HEAD`. Sediakan fallback ke nama dari URL |
 | (keputusan) | Dukungan multi-task (`variables.py` jadi namespace per task) | Bot dirancang satu-pemilik, satu-task. **Default: tidak dikerjakan.** Buka lagi hanya bila ada kebutuhan nyata |
 

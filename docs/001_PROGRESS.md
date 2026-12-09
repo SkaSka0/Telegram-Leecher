@@ -1,6 +1,6 @@
 # Progress
 
-Terakhir diperbarui: 9 Desember 2026
+Terakhir diperbarui: 10 Desember 2026
 Branch kerja: `lokal`
 
 ## Status
@@ -22,8 +22,9 @@ Berkas ini menyimpan **apa yang sudah dan belum dikerjakan, beserta urutannya**.
 | Media yang dikirim langsung ke bot (FEAT-009), rilis 0.4.0 | ✅ Selesai |
 | Status unduhan HLS (BUG-011), rilis 0.4.1 | ✅ Selesai |
 | Link HLS (.m3u8) diunduh dengan yt-dlp (FEAT-010), rilis 0.5.0 | ✅ Selesai |
-| Peringatan torrent Colab dihapus (BUG-012) dan Cancel saat aria2c diam (BUG-015), belum dirilis | ✅ Selesai |
-| Global modul ke state bersama, `global` tak terpakai dihapus (CHORE-007), belum dirilis | ✅ Selesai |
+| Peringatan torrent Colab dihapus (BUG-012) dan Cancel saat aria2c diam (BUG-015), rilis 0.5.0 | ✅ Selesai |
+| Global modul ke state bersama, `global` tak terpakai dihapus (CHORE-007), rilis 0.5.1 | ✅ Selesai |
+| Metode `reset()` per task (CHORE-008, BUG-014) dan `TaskError` diganti `TaskAbort` (BUG-013), rilis 0.5.2 | ✅ Selesai |
 
 ### Belum dikerjakan (urut dari yang pertama)
 
@@ -33,11 +34,11 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 
 | # | Entri | Isi | Status | Catatan |
 | --- | --- | --- | --- | --- |
-| 1 | BUG-012 | `Messages.caution_msg` tidak di-reset antar task | ✅ selesai | Ditutup tanpa perbaikan reset: teks peringatan torrent Colab dihapus, jadi `caution_msg` tidak lagi diubah. Belum dirilis |
-| 2 | CHORE-007 | Global modul ke state bersama, hapus `global` tak terpakai | ✅ selesai | 7 Desember 2026, `<hash>`. `src_request_msg` sengaja dibiarkan (milik FEAT-011). Jalur Drive baru terverifikasi lewat kompilasi dan pylint; uji 7.5 menunggu paket Drive |
+| 1 | BUG-012 | `Messages.caution_msg` tidak di-reset antar task | ✅ selesai | Ditutup tanpa perbaikan reset: teks peringatan torrent Colab dihapus, jadi `caution_msg` tidak lagi diubah. Dirilis di 0.5.0 |
+| 2 | CHORE-007 | Global modul ke state bersama, hapus `global` tak terpakai | ✅ selesai | 7 Desember 2026, 94ee305. `src_request_msg` sengaja dibiarkan (milik FEAT-011). Jalur Drive baru terverifikasi lewat kompilasi dan pylint; uji 7.5 menunggu paket Drive |
 | 3 | CHORE-008 | Metode `reset()` per task | ✅ selesai | Menutup BUG-014 |
 | 4 | BUG-007 | Perintah kedua tidak membatalkan prompt pertama | ⏭ dilewati | Ditutup oleh FEAT-011 (Tahap 1B) |
-| 5 | BUG-013 | `TaskError` tidak pernah dibaca | ⬜ perlu-uji | Konfirmasi dulu; ganti dengan `TaskAbort`, hapus kelasnya |
+| 5 | BUG-013 | `TaskError` tidak pernah dibaca | ✅ selesai | 10 Desember 2026, 5e1750f. Diganti `TaskAbort` lewat pembungkus `taskScheduler()` di atas `_run_task()`; kelas `TaskError` dihapus. Uji 7.20 |
 | 6 | CHORE-009 | Konstanta nama mode dan tipe task | ⬜ direncanakan | Tanpa perubahan perilaku |
 | 7 | CHORE-011 | Satukan daftar ekstensi arsip dan video | ⬜ perlu-uji | Uji `.001` di atas batas split sebelum disatukan |
 | 8 | CHORE-010 | Angka dan batas tetap di satu tempat | ⬜ ide | Terakhir; keputusan `variables.py` atau `constants.py` |
@@ -64,7 +65,7 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | # | Entri | Isi | Status | Catatan |
 |---|---|---|---|---|
 | 15 | CHORE-006 | Ganti sisa `print()` dengan `logging` | ⬜ ide | Kecil; sebelum memecah fungsi agar diff bersih. Sisa `system(aria2c ...)` di `task_manager.py` dirapikan bersamaan |
-| 16 | CHORE-005 | Pecah `Leech()`, `taskScheduler()`, `YouTubeDL()` | ⬜ ide | Setelah #3. Satu fungsi per commit; regresi Regular, Compress, Extract, Split |
+| 16 | CHORE-005 | Pecah `Leech()`, `_run_task()`, `YouTubeDL()` | ⬜ ide | Setelah #3. `taskScheduler()` kini hanya pembungkus `TaskAbort`; yang dipecah isinya, `_run_task()`. Satu fungsi per commit; regresi Regular, Compress, Extract, Split |
 | 17 | FEAT-005 | Satu permintaan `HEAD` pengganti dua kali `aria2c` | ⬜ ide | Harus menangani `Content-Disposition`, redirect, dan server yang menolak `HEAD` |
 | 18 | TEST-004 | Uji unit fungsi murni | ⬜ ide | Butuh `credentials.json` palsu sebagai fixture |
 | 19 | FEAT-006 | Retry untuk downloader Drive dan Telegram | ⬜ ide | Setelah batch resilience (sudah) |
@@ -127,3 +128,4 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | `src_request_msg` dibiarkan sebagai `global` saat CHORE-007 (7 Desember 2026) | Itu satu-satunya global modul yang benar-benar di-assign handler, dan penggantinya adalah bagian BUG-007 dan FEAT-011; menggantinya dua kali berarti menyentuh handler yang sama dua kali |
 | Waktu mulai unduhan Telegram memakai `BotTimes.task_start`, header status Drive memakai `Messages.status_head` (7 Desember 2026) | Downloader lain (aria2, uploader) sudah memakai state bersama itu, jadi tidak ada lagi global modul yang diisi di satu fungsi dan dibaca di fungsi lain |
 | Perintah pembatalan antrean (9 Desember 2026): tombol Cancel dan `/cancel` hanya task berjalan, `/clearqueue` tetap ada (antrean saja), `/cancelall` membuang antrean lalu membatalkan task berjalan, `/queue` menampilkan daftar; dikerjakan di langkah 6 FEAT-011 | Sebelum langkah 5 belum ada antrean yang dibedakan dari task berjalan, jadi perintah ini tidak punya arti lebih awal. Callback `cancel:<id>` mencegah tombol basi membatalkan job yang salah |
+| `taskScheduler()` menjadi pembungkus tipis yang menangkap `TaskAbort`, isinya pindah ke `_run_task()` (10 Desember 2026) | Pemeriksaan path `/drupload` ada sebelum `try/except` lama, jadi `raise TaskAbort` di sana tidak tertangkap. Pembungkus membuat `TaskAbort` dari mana pun di dalam task sampai ke `cancelTask`, dengan diff paling kecil dan pemanggil (`handle_options`) tidak berubah |

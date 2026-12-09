@@ -61,14 +61,6 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 
 > `Catatan`: untuk file video yang rusak, ffmpeg kini gagal dan task dihentikan lewat `BUG-008 (uji 7.15 C)`; masalah bitrate untuk video valid yang ffprobe-nya gagal tetap terbuka.
 
-### BUG-013 · `TaskError` diisi tetapi tidak pernah dibaca
-
-- Status: perlu-uji
-- Prioritas: rendah
-- Area: `utility/task_manager.py` (`taskScheduler`, cabang `is_dir`), `utility/variables.py` (`TaskError`)
-- Detail: bila path `/drupload` hilang setelah divalidasi, `taskScheduler` mengisi `TaskError` lalu `return` tanpa `cancelTask`. Dari kode yang terlihat tidak ada yang membaca `TaskError`, sehingga task berhenti diam-diam dan pesan `#STARTING_TASK` tertinggal. Konfirmasi dengan menghapus folder sumber di antara pengiriman path dan penekanan tombol mode.
-- Rencana: ganti dengan `raise TaskAbort(...)` (ditangkap di `taskScheduler`), lalu hapus kelas `TaskError`. Setelah itu uji `/drupload` dengan path yang dihapus.
-
 ### BUG-016 · Nama task untuk link magnet menjadi `[METADATA]<hash>`
 
 - Status: perlu-uji
@@ -187,7 +179,7 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Status: ide
 - Prioritas: rendah
 - Area: `README.md`, `docs/README.md`, [005_VERSIONING.md](005_VERSIONING.md)
-- Detail: badge `versi-0.4.1` masih tertulis padahal `_version.py` sudah 0.5.0, dan 005 menyatakan nomor versi hanya ditulis di `_version.py`, CHANGELOG, dan tag git. Hapus badge versi (atau ganti dengan badge dinamis dari tag GitHub, bila repo sudah punya rilis).
+- Detail: badge `versi-0.4.1` masih tertulis, ganti dengan badge dinamis dari tag GitHub, bila repo sudah punya rilis.
 
 ---
 
@@ -222,10 +214,8 @@ _(Format: `ID · judul · hash commit(opsional)`)_
 - FEAT-009 · Terima media yang dikirim langsung ke bot · 0177962 (rilis 0.4.0)
 - BUG-011 · Status unduhan HLS (m3u8) menampilkan Total Size N/A, persen 0%, dan speed tanpa `/s` · 70322fe (rilis 0.4.1)
 - FEAT-010 · Link HLS (.m3u8) diunduh dengan yt-dlp di /tupload dan /lcupload · 3193bc6
-- BUG-012 · `Messages.caution_msg` tidak di-reset antar task · (tidak berlaku: teks peringatan torrent dihapus, jadi tidak ada lagi yang perlu di-reset)
-- BUG-015 · Cancel tidak menghentikan task saat aria2c tidak mengeluarkan output (magnet tanpa peer) ·
-- BUG-012 · `Messages.caution_msg` tidak di-reset antar task · 863ad4c (tidak berlaku: teks peringatan torrent dihapus, jadi tidak ada lagi yang perlu di-reset)
 - BUG-015 · Cancel tidak menghentikan task saat aria2c tidak mengeluarkan output (magnet tanpa peer) · 4dfde54
 - CHORE-007 · Pindahkan global modul ke state bersama dan hapus `global` tak terpakai · 94ee305 (Drive belum teruji, ikut paket Drive: 7.5)
 - CHORE-008 · Metode `reset()` untuk state per task · 16631b5
 - BUG-014 · State `YTDL` tidak di-reset antar task · 6c7f082
+- BUG-013 · `TaskError` diisi tetapi tidak pernah dibaca

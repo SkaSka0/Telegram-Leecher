@@ -351,3 +351,31 @@ python3 -m http.server 8000 --bind 127.0.0.1 -d /tmp/leech-fixtures
 ```
 
 Server port 8001 (`/lambat.bin`) disimpan sebagai `/tmp/test_server.py` dari skrip di [7.12](#712-regresi-batch-resilience-) dan dijalankan di terminal terpisah; skrip itu juga hilang bila PC di-restart. Setelah tiap uji, `pgrep -a aria2c; pgrep -a ffmpeg` harus kosong.
+
+### 7.20 Path `/drupload` hilang sebelum task mulai (BUG-013) ✅
+
+Bila folder sumber `/drupload` dihapus antara pengiriman path dan penekanan tombol mode, task harus berhenti dengan `#TASK_STOPPED`, bukan diam-diam dengan pesan `#STARTING_TASK` tertinggal. Isi `/tmp` hilang saat PC di-restart, jadi buat ulang fixture dulu:
+
+```fish
+mkdir -p /tmp/leech-fixtures
+printf 'halo\n' > /tmp/leech-fixtures/a.txt
+printf 'dunia\n' > /tmp/leech-fixtures/b.txt
+python3 -m http.server 8000 --bind 127.0.0.1 -d /tmp/leech-fixtures
+```
+
+Untuk uji A, buat folder sumber (hapus sendiri saat prosedur menyuruh):
+
+```fish
+mkdir -p /tmp/drtest-hilang
+printf 'halo\n' > /tmp/drtest-hilang/a.txt
+```
+
+| Uji | Input | Hasil yang benar |
+|---|---|---|
+| A | `/drupload`, kirim `/tmp/drtest-hilang`, **hapus folder** (`rm -rf /tmp/drtest-hilang`), lalu tekan Regular | `#TASK_STOPPED`, `Reason » Processing Error: The provided directory path does not exist.`; pesan `#STARTING_TASK` hilang. Sebelum perbaikan: pesan itu tertinggal tanpa pemberitahuan |
+| B | Setelah A, `/tupload` dengan `http://127.0.0.1:8000/a.txt`, Regular | Task baru berjalan normal |
+| C | Regresi: 7.9 (Regular dan Compress), 7.15 A, 7.10 | Sama seperti sebelumnya |
+
+Setelah tiap uji, `pgrep -a aria2c; pgrep -a ffmpeg` harus kosong, dan `grep -rn "TaskError" colab_leecher/ --include="*.py"` harus kosong.
+
+Catatan: log `Error Deleting Task Folder` boleh muncul di uji A bila `BOT_WORK` belum ada. Itu kosmetik, notifikasi tetap terkirim.
