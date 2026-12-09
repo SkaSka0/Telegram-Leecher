@@ -136,7 +136,7 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Status: direncanakan
 - Prioritas: sedang
 - Area: `__main__.py` (wizard, `handle_options`, handler media), `utility/task_manager.py` (`task_starter`, `taskScheduler`), `utility/variables.py` (`Draft`, `Job`, `JobQueue`, `MediaInbox`), `utility/handler.py` (`SendLogs`, `cancelTask`)
-- Detail: saat bot sibuk, perintah, link, dan media ditolak ("I am already working"). Target: semuanya diterima, wizard menulis ke draf, tombol mode membekukan draf menjadi Job, dan Job dikerjakan berurutan. Cancel hanya membatalkan job yang berjalan. `/queue`, tombol Batal per job, dan `/clearqueue`.
+- Detail: saat bot sibuk, perintah, link, dan media ditolak ("I am already working"). Target: semuanya diterima, wizard menulis ke draf, tombol mode membekukan draf menjadi Job, dan Job dikerjakan berurutan. Cancel hanya membatalkan job yang berjalan. Perintah: `/queue` (daftar), `/cancel` (job berjalan), `/clearqueue` (antrean saja), `/cancelall` (antrean dan job berjalan), plus tombol Batal per job. Callback Cancel membawa id job (`cancel:<id>`) supaya tombol dari pesan status lama tidak membatalkan job yang salah.
 - Prasyarat: Tahap 1 di 001_PROGRESS.md (#2, #3, #5, #6). Menutup BUG-007.
 - Rencana: [plans/004_queue.md](plans/004_queue.md)
 

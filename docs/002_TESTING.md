@@ -333,3 +333,21 @@ Untuk uji D dan F, simpan server dari [7.12](#712-regresi-batch-resilience-) seb
 | F | Regresi: `http://127.0.0.1:8001/putus.bin` | Link gagal, tanpa file sisa |
 
 Setelah tiap uji, `pgrep -a aria2c` harus kosong.
+
+### 7.19 Antrean task (FEAT-011) ⏸
+
+Ditunda sampai FEAT-011 dikerjakan (rilis 0.6.0). Matriks 21 skenario, termasuk `/queue`, `/cancel`, `/cancelall`, dan `/clearqueue`, ada di [plans/004_queue.md](plans/004_queue.md#matriks-uji-uji-719-di-002_testingmd).
+
+Isi `/tmp` hilang saat PC di-restart, jadi buat ulang fixture dulu:
+
+```fish
+mkdir -p /tmp/leech-fixtures
+pushd /tmp/leech-fixtures
+printf 'halo\n' > a.txt
+printf 'dunia\n' > b.txt
+zip -q test.zip a.txt b.txt
+popd
+python3 -m http.server 8000 --bind 127.0.0.1 -d /tmp/leech-fixtures
+```
+
+Server port 8001 (`/lambat.bin`) disimpan sebagai `/tmp/test_server.py` dari skrip di [7.12](#712-regresi-batch-resilience-) dan dijalankan di terminal terpisah; skrip itu juga hilang bila PC di-restart. Setelah tiap uji, `pgrep -a aria2c; pgrep -a ffmpeg` harus kosong.

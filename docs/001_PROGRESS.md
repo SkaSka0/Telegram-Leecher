@@ -1,6 +1,6 @@
 # Progress
 
-Terakhir diperbarui: 7 Desember 2026
+Terakhir diperbarui: 9 Desember 2026
 Branch kerja: `lokal`
 
 ## Status
@@ -46,7 +46,7 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 
 | # | Entri | Isi | Status | Catatan |
 |---|---|---|---|---|
-| 1B | FEAT-011 | Antrean task: Draft, Job, runner, `/queue`, `/clearqueue` | ⬜ direncanakan | Rilis 0.6.0; uji 7.19 ([plans/004_queue.md](plans/004_queue.md)). Menutup BUG-007, jadi #4 dilewati. Harus sebelum #16 (CHORE-005) dan sebelum rilis 1.0.0 |
+| 1B | FEAT-011 | Antrean task: Draft, Job, runner, `/queue`, `/cancel`, `/cancelall`, `/clearqueue` | ⬜ direncanakan | Rilis 0.6.0; uji 7.19 ([plans/004_queue.md](plans/004_queue.md)). Menutup BUG-007, jadi #4 dilewati. Harus sebelum #16 (CHORE-005) dan sebelum rilis 1.0.0 |
 
 **Tahap 2: verifikasi bug yang belum pasti dan perapian**
 
@@ -126,3 +126,4 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | FEAT-011 dikerjakan setelah Tahap 1 dan sebelum CHORE-005; BUG-007 ditutup olehnya (6 Desember 2026) | Draft tunggal menyelesaikan BUG-007, dan memecah `taskScheduler` lebih dulu berarti menyentuhnya dua kali |
 | `src_request_msg` dibiarkan sebagai `global` saat CHORE-007 (7 Desember 2026) | Itu satu-satunya global modul yang benar-benar di-assign handler, dan penggantinya adalah bagian BUG-007 dan FEAT-011; menggantinya dua kali berarti menyentuh handler yang sama dua kali |
 | Waktu mulai unduhan Telegram memakai `BotTimes.task_start`, header status Drive memakai `Messages.status_head` (7 Desember 2026) | Downloader lain (aria2, uploader) sudah memakai state bersama itu, jadi tidak ada lagi global modul yang diisi di satu fungsi dan dibaca di fungsi lain |
+| Perintah pembatalan antrean (9 Desember 2026): tombol Cancel dan `/cancel` hanya task berjalan, `/clearqueue` tetap ada (antrean saja), `/cancelall` membuang antrean lalu membatalkan task berjalan, `/queue` menampilkan daftar; dikerjakan di langkah 6 FEAT-011 | Sebelum langkah 5 belum ada antrean yang dibedakan dari task berjalan, jadi perintah ini tidak punya arti lebih awal. Callback `cancel:<id>` mencegah tombol basi membatalkan job yang salah |
