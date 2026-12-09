@@ -69,14 +69,6 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Detail: bila path `/drupload` hilang setelah divalidasi, `taskScheduler` mengisi `TaskError` lalu `return` tanpa `cancelTask`. Dari kode yang terlihat tidak ada yang membaca `TaskError`, sehingga task berhenti diam-diam dan pesan `#STARTING_TASK` tertinggal. Konfirmasi dengan menghapus folder sumber di antara pengiriman path dan penekanan tombol mode.
 - Rencana: ganti dengan `raise TaskAbort(...)` (ditangkap di `taskScheduler`), lalu hapus kelas `TaskError`. Setelah itu uji `/drupload` dengan path yang dihapus.
 
-### BUG-014 · State `YTDL` tidak di-reset antar task
-
-- Status: perlu-uji
-- Prioritas: rendah
-- Area: `utility/task_manager.py` (`taskScheduler`), `utility/variables.py` (`YTDL`), `downlader/ytdl.py`
-- Detail: hanya `YTDL.error` yang di-reset. `header`, `speed`, `percentage`, `eta`, `done`, dan `left` bisa membawa sisa task sebelumnya, misalnya `header` "Getting Video Information" bila task gagal sebelum hook pertama. Konfirmasi dengan menjalankan task YouTube yang gagal, lalu task YouTube berikutnya.
-- Rencana: dikerjakan bersama CHORE-008 (`YTDL.reset()`).
-
 ### BUG-016 · Nama task untuk link magnet menjadi `[METADATA]<hash>`
 
 - Status: perlu-uji
@@ -165,15 +157,6 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Area: `utility/helper.py` (`sysINFO`), `utility/handler.py` (`SendLogs`, `cancelTask`), `__main__.py` (`/start`, `/help`)
 - Detail: label "Colab Usage" di status bot, tombol repo/channel asli, dan teks `/help` yang menyebut `/colabxr`. Teks peringatan torrent sudah dihapus; teks bawaan caution_msg ("When I'm Doin This...") masih ada.
 
-### CHORE-008 · Metode `reset()` untuk state per task
-
-- Status: direncanakan
-- Prioritas: sedang
-- Area: `utility/variables.py` (`Transfer`, `LinkResults`, `YTDL`, `Messages`), `utility/task_manager.py` (`taskScheduler`)
-- Detail: reset tersebar sebagai belasan baris di `taskScheduler`, dan sebagian ganda (`Messages.download_name` dan `Messages.task_msg` diisi lalu ditimpa). `MediaInbox.reset_all()` sudah memberi pola yang bisa ditiru: `Transfer.reset()`, `LinkResults.reset()`, `YTDL.reset()`, dan `Messages.reset()`.
-- Catatan: menutup BUG-014.
-- Rencana: tambah metode satu kelas per commit, lalu ganti baris di `taskScheduler`. Perilaku tidak berubah; regresi Regular, Compress, Extract, batch (7.11, 7.12), dan Cancel (7.10).
-
 ### CHORE-009 · Konstanta untuk nama mode dan tipe task
 
 - Status: direncanakan
@@ -244,3 +227,5 @@ _(Format: `ID · judul · hash commit(opsional)`)_
 - BUG-012 · `Messages.caution_msg` tidak di-reset antar task · 863ad4c (tidak berlaku: teks peringatan torrent dihapus, jadi tidak ada lagi yang perlu di-reset)
 - BUG-015 · Cancel tidak menghentikan task saat aria2c tidak mengeluarkan output (magnet tanpa peer) · 4dfde54
 - CHORE-007 · Pindahkan global modul ke state bersama dan hapus `global` tak terpakai · 94ee305 (Drive belum teruji, ikut paket Drive: 7.5)
+- CHORE-008 · Metode `reset()` untuk state per task · 16631b5
+- BUG-014 · State `YTDL` tidak di-reset antar task · 6c7f082

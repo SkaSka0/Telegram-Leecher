@@ -35,7 +35,7 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | --- | --- | --- | --- | --- |
 | 1 | BUG-012 | `Messages.caution_msg` tidak di-reset antar task | ✅ selesai | Ditutup tanpa perbaikan reset: teks peringatan torrent Colab dihapus, jadi `caution_msg` tidak lagi diubah. Belum dirilis |
 | 2 | CHORE-007 | Global modul ke state bersama, hapus `global` tak terpakai | ✅ selesai | 7 Desember 2026, `<hash>`. `src_request_msg` sengaja dibiarkan (milik FEAT-011). Jalur Drive baru terverifikasi lewat kompilasi dan pylint; uji 7.5 menunggu paket Drive |
-| 3 | CHORE-008 | Metode `reset()` per task | ⬜ direncanakan | Menutup BUG-014 |
+| 3 | CHORE-008 | Metode `reset()` per task | ✅ selesai | Menutup BUG-014 |
 | 4 | BUG-007 | Perintah kedua tidak membatalkan prompt pertama | ⏭ dilewati | Ditutup oleh FEAT-011 (Tahap 1B) |
 | 5 | BUG-013 | `TaskError` tidak pernah dibaca | ⬜ perlu-uji | Konfirmasi dulu; ganti dengan `TaskAbort`, hapus kelasnya |
 | 6 | CHORE-009 | Konstanta nama mode dan tipe task | ⬜ direncanakan | Tanpa perubahan perilaku |
@@ -87,18 +87,6 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | FEAT-002 | `/setname`, `/zipaswd`, `/unzipaswd` bertahan antar link | ide | |
 | Multi-task | Dukungan lebih dari satu task | tidak dikerjakan | Buka lagi hanya bila ada kebutuhan nyata |
 | Format caption video | Caption tetap dari JSON eksternal | ide | Belum ada entri; buat FEAT baru bila dikerjakan |
-
-## Langkah berikutnya
-
-1. ✅ Uji **7.8** sampai **7.12** selesai (27 sampai 29 November 2026).
-2. ✅ Batch resilience dirilis sebagai **0.2.0**, nama kustom per link sebagai **0.3.0**.
-3. ✅ **SEC-003** dan **SEC-001** dirilis sebagai **0.3.1** dan **0.3.2**; **BUG-008** sebagai **0.3.3**.
-4. ✅ **CHORE-003**: README.md utama diperbarui (3 Desember 2026).
-5. ✅ **BUG-011** dirilis sebagai **0.4.1**, **FEAT-010** sebagai **0.5.0** (5 Desember 2026).
-6. ✅ **BUG-012** dan **BUG-015** selesai, menunggu rilis berikutnya (rilis 0.5.1 dibatalkan).
-7. ✅ **CHORE-007** selesai (7 Desember 2026), menunggu rilis berikutnya bersama BUG-012 dan BUG-015.
-8. Kerjakan tabel "Belum dikerjakan" dari atas, mulai **CHORE-008** (#3).
-9. Setelah #3, #5, #6 selesai, kerjakan FEAT-011 (Tahap 1B).
 
 ## Log keputusan
 
