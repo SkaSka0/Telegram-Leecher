@@ -4,6 +4,17 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_V
 
 ## [Belum dirilis]
 
+## [0.5.2] - 2026-12-10
+
+### Diperbaiki
+
+- `/drupload` yang path-nya hilang sebelum task mulai kini dihentikan dengan `#TASK_STOPPED` dan alasan yang jelas, bukan berhenti diam-diam dengan pesan `#STARTING_TASK` tertinggal (BUG-013).
+- State yt-dlp (header, kecepatan, persen, ETA, error) tidak lagi terbawa ke task berikutnya (BUG-014).
+
+### Diubah
+
+- Pembersihan internal: state per task (`Messages`, `Transfer`, `LinkResults`, `YTDL`) direset lewat metode `reset()` masing-masing (CHORE-008). Kelas `TaskError` yang tidak pernah dibaca dihapus, dan `taskScheduler()` kini menangkap `TaskAbort` untuk seluruh tahap task, termasuk persiapan sebelum unduhan.
+
 ## [0.5.1] - 2026-12-07
 
 ### Diubah
