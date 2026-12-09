@@ -68,20 +68,17 @@ async def taskScheduler():
         BOT.Mode.type == "zip",
         BOT.Mode.mode == "dir-leech",
     )
-    # Reset Texts
-    Messages.download_name = ""
-    Messages.task_msg = f"<b>🦞 TASK MODE » </b>"
-    Messages.dump_task = (
-        Messages.task_msg
-        + f"<i>{BOT.Mode.type.capitalize()} {BOT.Mode.mode.capitalize()} as {BOT.Setting.stream_upload}</i>\n\n<b>🖇️ SOURCES » </b>"
-    )
+    # Reset per-task state
+    Messages.reset()
     Transfer.reset()
     LinkResults.reset()
     YTDL.reset()
     BOT.Options.link_name = ""
-    Messages.download_name = ""
-    Messages.task_msg = ""
-    Messages.status_head = f"<b>📥 DOWNLOADING » </b>\n"
+
+    Messages.dump_task = (
+        "<b>🦞 TASK MODE » </b>"
+        + f"<i>{BOT.Mode.type.capitalize()} {BOT.Mode.mode.capitalize()} as {BOT.Setting.stream_upload}</i>\n\n<b>🖇️ SOURCES » </b>"
+    )
 
     if is_dir:
         if not ospath.exists(BOT.SOURCE[0]):

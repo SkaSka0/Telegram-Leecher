@@ -139,14 +139,24 @@ class Paths:
     thumbnail_ytdl = f"{WORK_PATH}/ytdl_thumbnails"
     access_token = str(_DATA / "token.pickle")
 
+_DOWNLOAD_HEAD = "<b>📥 DOWNLOADING » </b>\n"
+
+
 class Messages:
-    caution_msg = "\n\n<i>💖 When I'm Doin This, Do Something Else ! <b>Because, Time Is Precious ✨</b></i>"
+    caution_msg = "..."  # biarkan seperti sekarang
     download_name = ""
     task_msg = ""
-    status_head = f"<b>📥 DOWNLOADING » </b>\n"
+    status_head = _DOWNLOAD_HEAD
     dump_task = ""
     src_link = ""
     link_p = ""
+
+    @classmethod
+    def reset(cls):
+        cls.download_name = ""
+        cls.task_msg = ""
+        cls.status_head = _DOWNLOAD_HEAD
+        cls.dump_task = ""
 
 
 class MSG:
