@@ -77,6 +77,7 @@ class Transfer:
         cls.up_bytes = [0, 0]
         cls.sent_file = []
         cls.sent_file_names = []
+        cls.total_down_size = 0
 
 
 class TaskError:
