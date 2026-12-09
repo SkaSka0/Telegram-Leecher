@@ -71,6 +71,13 @@ class Transfer:
     sent_file = []
     sent_file_names = []
 
+    @classmethod
+    def reset(cls):
+        cls.down_bytes = [0, 0]
+        cls.up_bytes = [0, 0]
+        cls.sent_file = []
+        cls.sent_file_names = []
+
 
 class TaskError:
     state = False

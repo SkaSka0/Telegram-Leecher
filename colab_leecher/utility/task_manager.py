@@ -75,10 +75,7 @@ async def taskScheduler():
         Messages.task_msg
         + f"<i>{BOT.Mode.type.capitalize()} {BOT.Mode.mode.capitalize()} as {BOT.Setting.stream_upload}</i>\n\n<b>🖇️ SOURCES » </b>"
     )
-    Transfer.sent_file = []
-    Transfer.sent_file_names = []
-    Transfer.down_bytes = [0, 0]
-    Transfer.up_bytes = [0, 0]
+    Transfer.reset()
     LinkResults.reset()
     YTDL.reset()
     BOT.Options.link_name = ""
