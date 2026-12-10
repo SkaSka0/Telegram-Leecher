@@ -6,9 +6,26 @@ from datetime import datetime
 from pathlib import Path as _P
 from pyrogram.types import Message
 from asyncio import Lock, Task
+from enum import StrEnum
 
 _ROOT = _P(__file__).resolve().parents[2]
 _DATA = _P.home() / ".local" / "share" / "telegram-leecher"
+
+class TaskMode(StrEnum):
+    """What a task does with its result. Values appear in reports (#LOCAL-MIRROR_COMPLETE)."""
+
+    LEECH = "leech"
+    LOCAL_MIRROR = "local-mirror"
+    DIR_LEECH = "dir-leech"
+
+
+class TaskType(StrEnum):
+    """How a task processes its files. Values double as callback_data."""
+
+    NORMAL = "normal"
+    ZIP = "zip"
+    UNZIP = "unzip"
+    UNDZIP = "undzip"
 
 class BOT:
     SOURCE = []
@@ -40,8 +57,8 @@ class BOT:
         unzip_pswd = ""
 
     class Mode:
-        mode = "leech"
-        type = "normal"
+        mode = TaskMode.LEECH
+        type = TaskType.NORMAL
         ytdl = False
 
 
