@@ -22,6 +22,7 @@ from colab_leecher.utility.variables import (
     BotTimes,
     Messages,
     Paths,
+    TaskMode,
     Transfer,
     LinkResults,
 )
@@ -95,7 +96,7 @@ async def Leech(folder_path: str, remove: bool):
                 new_path = shortFileName(short_path)
                 os.rename(short_path, new_path)
 
-                if BOT.Mode.mode == "local-mirror":
+                if BOT.Mode.mode == TaskMode.LOCAL_MIRROR:
                     copied = copy_target(new_path, Paths.local_mirror_dir)
                     if not BOT.State.task_going:
                         return
@@ -136,7 +137,7 @@ async def Leech(folder_path: str, remove: bool):
             new_path = shortFileName(file_path)
             os.rename(file_path, new_path)
 
-            if BOT.Mode.mode == "local-mirror":
+            if BOT.Mode.mode == TaskMode.LOCAL_MIRROR:
                 copied = copy_target(new_path, Paths.local_mirror_dir)
                 if not BOT.State.task_going:
                     return

@@ -14,6 +14,7 @@ from colab_leecher.downlader.telegram import TelegramDownload, media_Identifier,
 from colab_leecher.utility.variables import (
     BOT,
     Gdrive,
+    TaskType,
     Transfer,
     MSG,
     Messages,
@@ -73,7 +74,7 @@ def _link_names(source) -> list:
     names = BOT.SOURCE_NAMES
     if len(names) != len(source) or not any(names):
         return [""] * len(source)
-    if BOT.Mode.type != "normal":
+    if BOT.Mode.type != TaskType.NORMAL:
         LinkResults.warnings.append(
             "The per-link names were skipped: they only apply in Regular mode. "
             "In Compress, Extract and UnDoubleZip send a single name."
