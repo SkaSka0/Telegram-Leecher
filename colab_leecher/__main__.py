@@ -7,7 +7,7 @@ from datetime import datetime
 from asyncio import sleep, get_event_loop
 from colab_leecher import colab_bot, OWNER
 from colab_leecher.utility.handler import cancelTask
-from .utility.variables import BOT, MSG, BotTimes, Paths
+from .utility.variables import BOT, MSG, BotTimes, Paths, TaskMode, TaskType
 from .utility.task_manager import taskScheduler, task_starter
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from .utility.variables import BOT, MSG, BotTimes, Paths, MediaInbox
@@ -31,12 +31,12 @@ src_request_msg = None
 def mode_keyboard():
     return InlineKeyboardMarkup(
         [
-            [InlineKeyboardButton("Regular", callback_data="normal")],
+            [InlineKeyboardButton("Regular", TaskType.NORMAL)],
             [
-                InlineKeyboardButton("Compress", callback_data="zip"),
-                InlineKeyboardButton("Extract", callback_data="unzip"),
+                InlineKeyboardButton("Compress", callback_data=TaskType.ZIP),
+                InlineKeyboardButton("Extract", callback_data=TaskType.UNZIP),
             ],
-            [InlineKeyboardButton("UnDoubleZip", callback_data="undzip")],
+            [InlineKeyboardButton("UnDoubleZip", callback_data=TaskType.UNDZIP)],
         ]
     )
 
@@ -70,7 +70,7 @@ async def version(client, message):
 @colab_bot.on_message(filters.command("tupload") & filters.private & owner_only)
 async def telegram_upload(client, message):
     global src_request_msg
-    BOT.Mode.mode = "leech"
+    BOT.Mode.mode = TaskMode.LEECH
     BOT.Mode.ytdl = False
 
     text = "<b>⚡ Send Me DOWNLOAD LINK(s) 🔗»</b>\n\n🦀 Follow the below pattern\n\n<code>https//linktofile1.mp4\nhttps//linktofile2.mp4\n[Custom name space.mp4]\n{Password for zipping}\n(Password for unzip)\n\n📎 Or send the file(s) directly.</code>"
@@ -81,7 +81,7 @@ async def telegram_upload(client, message):
 @colab_bot.on_message(filters.command("lcupload") & filters.private & owner_only)
 async def local_cloud_upload(client, message):
     global src_request_msg
-    BOT.Mode.mode = "local-mirror"
+    BOT.Mode.mode = TaskMode.LOCAL_MIRROR
     BOT.Mode.ytdl = False
 
     text = "<b>⚡ Send Me DOWNLOAD LINK(s) 🔗»</b>\n\n🦀 Follow the below pattern\n\n<code>https//linktofile1.mp4\nhttps//linktofile2.mp4\n[Custom name space.mp4]\n{Password for zipping}\n(Password for unzip)</code>\n\n📎 Or send the file(s) directly."
@@ -91,7 +91,7 @@ async def local_cloud_upload(client, message):
 @colab_bot.on_message(filters.command("drupload") & filters.private & owner_only)
 async def directory_upload(client, message):
     global src_request_msg
-    BOT.Mode.mode = "dir-leech"
+    BOT.Mode.mode = TaskMode.DIR_LEECH
     BOT.Mode.ytdl = False
 
     text = "<b>⚡ Send Me FOLDER PATH 🔗»</b>\n\n🦀 Below is an example\n\n<code>/home/user/Downloads/bot</code>"
@@ -102,7 +102,7 @@ async def directory_upload(client, message):
 @colab_bot.on_message(filters.command("ytupload") & filters.private & owner_only)
 async def yt_upload(client, message):
     global src_request_msg
-    BOT.Mode.mode = "leech"
+    BOT.Mode.mode = TaskMode.LEECH
     BOT.Mode.ytdl = True
 
     text = "<b>⚡ Send YTDL DOWNLOAD LINK(s) 🔗»</b>\n\n🦀 Follow the below pattern\n\n<code>https//linktofile1.mp4\nhttps//linktofile2.mp4\n[Custom name space.mp4]\n{Password for zipping}</code>"
@@ -160,7 +160,7 @@ async def handle_url(client, message):
             else:
                 BOT.Options.unzip_pswd = value
 
-        dir_mode = BOT.Mode.mode == "dir-leech"
+        dir_mode = BOT.Mode.mode == TaskMode.DIR_LEECH
         if len(names) == 1:
             # A single [name] keeps its old meaning: the archive name
             # (Compress) or the name of the one downloaded file (Regular).
@@ -197,8 +197,8 @@ async def handle_url(client, message):
 @colab_bot.on_callback_query(owner_only)
 async def handle_options(client, callback_query):
 
-    if callback_query.data in ["normal", "zip", "unzip", "undzip"]:
-        BOT.Mode.type = callback_query.data
+    if callback_query.data in list(TaskType):
+        BOT.Mode.type = TaskType(callback_query.data)
         MediaInbox.reset_pending()
         await callback_query.message.delete()
         reply_id = callback_query.message.reply_to_message_id
@@ -404,7 +404,7 @@ def _awaiting_media(_, __, message):
     return (
         BOT.State.started
         and not BOT.State.task_going
-        and BOT.Mode.mode in ("leech", "local-mirror")
+        and BOT.Mode.mode in (TaskMode.LEECH, TaskMode.LOCAL_MIRROR)
         and not BOT.Mode.ytdl
     )
 
