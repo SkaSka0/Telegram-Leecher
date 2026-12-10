@@ -62,7 +62,7 @@ Uji A: **Convert Yes** → `clip.mp4`, status memperlihatkan `Handler » CPU` (t
 Turunkan batas sementara, **jangan di-commit**:
 
 ```fish
-sed -i 's/SPLIT_SIZE_MB = 1950/SPLIT_SIZE_MB = 2/' colab_leecher/utility/variables.py
+sed -i 's/SPLIT_SIZE_MB = 1950/SPLIT_SIZE_MB = 2/' telegram_leecher/utility/variables.py
 ffmpeg -y -loglevel error -f lavfi -i testsrc2=duration=20:size=640x360:rate=25 -vf noise=alls=40:allf=t -c:v libx264 -crf 23 -g 25 -pix_fmt yuv420p /tmp/leech-fixtures/clip_big.mp4
 head -c 6291456 /dev/urandom > /tmp/leech-fixtures/big.bin
 ```
@@ -70,8 +70,8 @@ head -c 6291456 /dev/urandom > /tmp/leech-fixtures/big.bin
 Uji A: `clip_big.mp4` dengan **Split Videos** → beberapa bagian `.partNNN.mp4`, masing-masing bisa diputar. Uji B: `big.bin` → tiga bagian `.z01`, `.z02`, `.zip`; gabungkan dengan `7z x big.bin.zip` lalu `cmp` dengan file asli (harus identik). Setelah uji, **kembalikan**:
 
 ```fish
-git checkout -- colab_leecher/utility/variables.py
-grep -n "SPLIT_SIZE_MB =" colab_leecher/utility/variables.py
+git checkout -- telegram_leecher/utility/variables.py
+grep -n "SPLIT_SIZE_MB =" telegram_leecher/utility/variables.py
 ```
 
 ### 7.8 `/lcupload` ✅
@@ -180,7 +180,7 @@ cp clip_big.mp4 "big's clip.mp4"
 popd
 ```
 
-Uji F butuh batas split diturunkan sementara (`SPLIT_SIZE_MB = 2`), **jangan di-commit**; kembalikan dengan `git checkout -- colab_leecher/utility/variables.py`. Setelah tiap uji, `pgrep -a aria2c; pgrep -a ffmpeg` harus kosong.
+Uji F butuh batas split diturunkan sementara (`SPLIT_SIZE_MB = 2`), **jangan di-commit**; kembalikan dengan `git checkout -- telegram_leecher/utility/variables.py`. Setelah tiap uji, `pgrep -a aria2c; pgrep -a ffmpeg` harus kosong.
 
 | Uji | Input | Hasil |
 |---|---|---|
@@ -193,7 +193,7 @@ Uji F butuh batas split diturunkan sementara (`SPLIT_SIZE_MB = 2`), **jangan di-
 | G | Regresi: 7.2 A–C, 7.6 A–B, 7.7 A–B | Sama seperti sebelumnya |
 | H | `/drupload` Compress pada folder salinan | Isi zip utuh, folder asli tidak berubah |
 
-Tambahan: `grep -n "shell=True" colab_leecher/utility/converters.py` harus kosong.
+Tambahan: `grep -n "shell=True" telegram_leecher/utility/converters.py` harus kosong.
 
 Nama ditulis di baris `[ ]` di bawah link. Setelah tiap uji, `pgrep -a aria2c` harus kosong.
 
@@ -245,7 +245,7 @@ Server HTTP lokal (terminal terpisah): `python3 -m http.server 8000 --bind 127.0
 Uji C butuh batas split diturunkan sementara, **jangan di-commit**:
 
 ```fish
-sed -i 's/SPLIT_SIZE_MB = 1950/SPLIT_SIZE_MB = 2/' colab_leecher/utility/variables.py
+sed -i 's/SPLIT_SIZE_MB = 1950/SPLIT_SIZE_MB = 2/' telegram_leecher/utility/variables.py
 ```
 
 Uji D dan E butuh bot yang dijalankan tanpa `zip` di PATH: `env PATH=/tmp/nozip-bin ./run.sh`. Untuk uji lainnya jalankan bot seperti biasa.
@@ -263,8 +263,8 @@ Uji D dan E butuh bot yang dijalankan tanpa `zip` di PATH: `env PATH=/tmp/nozip-
 Setelah uji, kembalikan batas split dan pastikan tidak ada proses sisa:
 
 ```fish
-git checkout -- colab_leecher/utility/variables.py
-grep -n "SPLIT_SIZE_MB =" colab_leecher/utility/variables.py
+git checkout -- telegram_leecher/utility/variables.py
+grep -n "SPLIT_SIZE_MB =" telegram_leecher/utility/variables.py
 pgrep -a aria2c; pgrep -a ffmpeg; pgrep -a zip; pgrep -a 7z
 ```
 
@@ -376,6 +376,6 @@ printf 'halo\n' > /tmp/drtest-hilang/a.txt
 | B | Setelah A, `/tupload` dengan `http://127.0.0.1:8000/a.txt`, Regular | Task baru berjalan normal |
 | C | Regresi: 7.9 (Regular dan Compress), 7.15 A, 7.10 | Sama seperti sebelumnya |
 
-Setelah tiap uji, `pgrep -a aria2c; pgrep -a ffmpeg` harus kosong, dan `grep -rn "TaskError" colab_leecher/ --include="*.py"` harus kosong.
+Setelah tiap uji, `pgrep -a aria2c; pgrep -a ffmpeg` harus kosong, dan `grep -rn "TaskError" telegram_leecher/ --include="*.py"` harus kosong.
 
 Catatan: log `Error Deleting Task Folder` boleh muncul di uji A bila `BOT_WORK` belum ada. Itu kosmetik, notifikasi tetap terkirim.

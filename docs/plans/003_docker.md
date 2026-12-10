@@ -114,11 +114,11 @@ Kecil, dan semuanya harus mempertahankan perilaku bawaan bila variabel tidak dii
 
 | Berkas | Perubahan |
 |---|---|
-| `colab_leecher/utility/variables.py` | `_DATA` dan `local_mirror_dir` membaca `DATA_DIR` dan `MIRROR_DIR` bila ada |
-| `colab_leecher/utility/variables.py` | `THMB_PATH` pindah dari `colab_leecher/Thumbnail.jpg` ke `<DATA_DIR>/Thumbnail.jpg`. Folder kode tidak boleh ditulis (di container hanya-baca/milik user lain). Perlu migrasi: bila berkas lama ada, pindahkan sekali |
-| `colab_leecher/__init__.py` | `workdir` Client membaca `SESSION_DIR` bila ada (bawaan: root repo). `my_bot.session` harus berada di volume |
-| `colab_leecher/_version.py` | `git_build()` membaca `LEECHER_BUILD` lebih dulu |
-| `.gitignore` | Tambah `.env`, `data/`; hapus entri `colab_leecher/Thumbnail.jpg` bila `THMB_PATH` sudah pindah |
+| `telegram_leecher/utility/variables.py` | `_DATA` dan `local_mirror_dir` membaca `DATA_DIR` dan `MIRROR_DIR` bila ada |
+| `telegram_leecher/utility/variables.py` | `THMB_PATH` pindah dari `telegram_leecher/Thumbnail.jpg` ke `<DATA_DIR>/Thumbnail.jpg`. Folder kode tidak boleh ditulis (di container hanya-baca/milik user lain). Perlu migrasi: bila berkas lama ada, pindahkan sekali |
+| `telegram_leecher/__init__.py` | `workdir` Client membaca `SESSION_DIR` bila ada (bawaan: root repo). `my_bot.session` harus berada di volume |
+| `telegram_leecher/_version.py` | `git_build()` membaca `LEECHER_BUILD` lebih dulu |
+| `.gitignore` | Tambah `.env`, `data/`; hapus entri `telegram_leecher/Thumbnail.jpg` bila `THMB_PATH` sudah pindah |
 
 Karena ini mengubah kode, rilisnya **MINOR** (`1.1.0` bila 1.0.0 sudah terbit).
 
@@ -150,14 +150,14 @@ ENV PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1
 WORKDIR /app
 COPY --from=build /opt/venv /opt/venv
-COPY colab_leecher ./colab_leecher
+COPY telegram_leecher ./telegram_leecher
 COPY custom_thmb.jpg ./
 
 ARG BUILD_INFO=""
 ENV LEECHER_BUILD=${BUILD_INFO}
 
 USER leecher
-CMD ["python", "-m", "colab_leecher"]
+CMD ["python", "-m", "telegram_leecher"]
 ```
 
 ## Draf `.dockerignore`
@@ -171,7 +171,7 @@ client_secret.json
 token.pickle
 *.session
 *.session-journal
-colab_leecher/Thumbnail.jpg
+telegram_leecher/Thumbnail.jpg
 data/
 docs/
 **/__pycache__
@@ -232,7 +232,7 @@ docker compose up -d
 docker compose logs -f
 ```
 
-Log yang sehat berisi `Colab Leecher Started !` diikuti nomor versi. Cek versi: `docker compose run --rm leecher python colab_leecher/_version.py`.
+Log yang sehat berisi `Colab Leecher Started !` diikuti nomor versi. Cek versi: `docker compose run --rm leecher python telegram_leecher/_version.py`.
 
 Token Google Drive (`token.pickle`) dibuat **di host** (browser tidak ada di container) lalu ditaruh di `data/state/` ([008_GDRIVE.md](../008_GDRIVE.md)).
 

@@ -110,7 +110,7 @@ Aturan:
 Contoh:
 
 ```fish
-git add colab_leecher/downlader/aria2.py
+git add telegram_leecher/downlader/aria2.py
 git commit -m "fix(aria2): pass the link as an argument list" -m "get_Aria2c_Name built a shell string with the user's link, so a quote in the link could break or inject a command. Call subprocess with an argument list instead."
 ```
 
@@ -144,7 +144,7 @@ Bila Anda memperbaiki bug, tambahkan skenarionya ke [002_TESTING.md](002_TESTING
 
 Penomoran memakai Semantic Versioning (`MAJOR.MINOR.PATCH`); aturan lengkap ada di [005_VERSIONING.md](005_VERSIONING.md).
 
-- Perubahan **kode** menaikkan versi sekali per rilis (bukan per commit): ubah `__version__` di `colab_leecher/_version.py`, pindahkan isi `[Belum dirilis]` di [006_CHANGELOG.md](006_CHANGELOG.md) ke bagian versi baru, lalu beri tag `git tag -a vX.Y.Z`.
+- Perubahan **kode** menaikkan versi sekali per rilis (bukan per commit): ubah `__version__` di `telegram_leecher/_version.py`, pindahkan isi `[Belum dirilis]` di [006_CHANGELOG.md](006_CHANGELOG.md) ke bagian versi baru, lalu beri tag `git tag -a vX.Y.Z`.
 - Perubahan **dokumentasi saja** (`docs/`, `README.md`) tidak menaikkan versi dan tidak diberi tag.
 - Entri CHANGELOG ditulis dalam bahasa Indonesia, ringkas, dikelompokkan: **Ditambahkan**, **Diubah**, **Diperbaiki**, **Dihapus**, **Keamanan**.
 - Nomor versi hanya ditulis di `_version.py`, CHANGELOG, dan tag git.

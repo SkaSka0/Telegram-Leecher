@@ -81,7 +81,7 @@ run.sh                     => Menjalankan bot dengan Python dari .venv
 custom_thmb.jpg            => Gambar hero cadangan
 google_auth.py             => Skrip token Drive versi Colab (akan diganti, lihat docs/008_GDRIVE.md)
 
-colab_leecher/             => Paket bot
+telegram_leecher/             => Paket bot
 ├── __init__.py            => Membaca credentials.json, membuat klien Pyrogram
 ├── __main__.py            => Titik masuk, handler perintah dan callback
 ├── _version.py            => Satu sumber nomor versi dan metadata build

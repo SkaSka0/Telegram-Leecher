@@ -132,7 +132,7 @@ Aktivasi venv di fish dengan `source .venv/bin/activate.fish`, atau panggil `.ve
 Cek bahwa dependensi lengkap (butuh `credentials.json`, lihat bagian berikut):
 
 ```fish
-.venv/bin/python -c 'import colab_leecher.downlader.manager; print("import OK")'
+.venv/bin/python -c 'import telegram_leecher.downlader.manager; print("import OK")'
 ```
 
 ## Konfigurasi
@@ -311,7 +311,7 @@ requirements.txt                 => Dependensi Python
 run.sh                           => Menjalankan bot dengan Python dari .venv
 custom_thmb.jpg                  => Gambar hero cadangan
 
-colab_leecher/                   => Paket bot
+telegram_leecher/                   => Paket bot
 ├── __init__.py                  => Membaca credentials.json, membuat klien Pyrogram
 ├── __main__.py                  => Titik masuk, handler perintah dan callback
 ├── _version.py                  => Satu sumber nomor versi dan metadata build

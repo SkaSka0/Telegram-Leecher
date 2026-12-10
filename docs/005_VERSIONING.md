@@ -23,20 +23,20 @@ Aturan tambahan:
 1. Pastikan `git status --short` kosong dan uji yang relevan lolos.
 2. Tentukan angka baru dari tabel di atas.
 3. Di [006_CHANGELOG.md](006_CHANGELOG.md), pindahkan isi `[Belum dirilis]` ke bagian baru `## [X.Y.Z] - TAHUN-BULAN-TANGGAL`.
-4. Ubah `__version__` di `colab_leecher/_version.py` (lihat "Sumber nomor versi").
+4. Ubah `__version__` di `telegram_leecher/_version.py` (lihat "Sumber nomor versi").
 5. Commit dan beri tag:
 
 ```fish
-git add docs/006_CHANGELOG.md colab_leecher/_version.py
+git add docs/006_CHANGELOG.md telegram_leecher/_version.py
 git commit -m "chore(release): v0.2.0" -m "Move the unreleased entries to 0.2.0 in the changelog."
 git tag -a v0.2.0 -m "v0.2.0"
 ```
 
-Sertakan `colab_leecher/_version.py` di `git add` yang sama. Bila branch sudah di-push, kirim tag juga: `git push origin lokal --tags`.
+Sertakan `telegram_leecher/_version.py` di `git add` yang sama. Bila branch sudah di-push, kirim tag juga: `git push origin lokal --tags`.
 
 ## Sumber nomor versi
 
-Nomor versi hanya ditulis di **satu tempat**: `colab_leecher/_version.py`.
+Nomor versi hanya ditulis di **satu tempat**: `telegram_leecher/_version.py`.
 
 ```python
 __version__ = "0.1.1"
