@@ -14,9 +14,9 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaIoBaseDownload
 
-from colab_leecher.utility.errors import LinkError
-from colab_leecher.utility.helper import sizeUnit, getTime, speedETA, status_bar
-from colab_leecher.utility.variables import Gdrive, Messages, Paths, BotTimes, Transfer
+from telegram_leecher.utility.errors import LinkError
+from telegram_leecher.utility.helper import sizeUnit, getTime, speedETA, status_bar
+from telegram_leecher.utility.variables import Gdrive, Messages, Paths, BotTimes, Transfer
 
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials

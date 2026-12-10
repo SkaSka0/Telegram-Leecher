@@ -7,16 +7,16 @@ import logging
 import pathlib
 from asyncio import sleep
 from time import time
-from colab_leecher import OWNER, colab_bot
+from telegram_leecher import OWNER, colab_bot
 from natsort import natsorted
 from datetime import datetime
 from os import makedirs, path as ospath
-from colab_leecher.uploader.telegram import upload_file
+from telegram_leecher.uploader.telegram import upload_file
 from html import escape as html_escape
 from pyrogram.enums import ParseMode
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
-from colab_leecher.utility.errors import TaskAbort
-from colab_leecher.utility.variables import (
+from telegram_leecher.utility.errors import TaskAbort
+from telegram_leecher.utility.variables import (
     BOT,
     MSG,
     BotTimes,
@@ -26,13 +26,13 @@ from colab_leecher.utility.variables import (
     Transfer,
     LinkResults,
 )
-from colab_leecher.utility.converters import (
+from telegram_leecher.utility.converters import (
     archive,
     extract,
     videoConverter,
     sizeChecker,
 )
-from colab_leecher.utility.helper import (
+from telegram_leecher.utility.helper import (
     fileType,
     getSize,
     getTime,

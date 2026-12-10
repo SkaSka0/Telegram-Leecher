@@ -9,10 +9,10 @@ from datetime import datetime
 from asyncio import sleep
 from os import makedirs, path as ospath, system
 from html import escape as html_escape
-from colab_leecher import OWNER, colab_bot, DUMP_ID
-from colab_leecher.downlader.manager import calDownSize, get_d_name, downloadManager
-from colab_leecher.utility.errors import TaskAbort
-from colab_leecher.utility.helper import (
+from telegram_leecher import OWNER, colab_bot, DUMP_ID
+from telegram_leecher.downlader.manager import calDownSize, get_d_name, downloadManager
+from telegram_leecher.utility.errors import TaskAbort
+from telegram_leecher.utility.helper import (
     getSize,
     applyCustomName,
     keyboard,
@@ -22,14 +22,14 @@ from colab_leecher.utility.helper import (
     is_ytdl_link,
     is_torrent,
 )
-from colab_leecher.utility.handler import (
+from telegram_leecher.utility.handler import (
     Leech,
     Unzip_Handler,
     Zip_Handler,
     SendLogs,
     cancelTask,
 )
-from colab_leecher.utility.variables import (
+from telegram_leecher.utility.variables import (
     BOT,
     MSG,
     BotTimes,

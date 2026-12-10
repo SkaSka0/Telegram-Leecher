@@ -4,10 +4,10 @@
 import logging
 from datetime import datetime
 from os import path as ospath
-from colab_leecher import colab_bot
-from colab_leecher.utility.errors import LinkError
-from colab_leecher.utility.variables import Transfer, Paths, Messages, BotTimes, BOT, MediaInbox
-from colab_leecher.utility.helper import speedETA, getTime, sizeUnit, status_bar
+from telegram_leecher import colab_bot
+from telegram_leecher.utility.errors import LinkError
+from telegram_leecher.utility.variables import Transfer, Paths, Messages, BotTimes, BOT, MediaInbox
+from telegram_leecher.utility.helper import speedETA, getTime, sizeUnit, status_bar
 
 def media_Of(message):
     """Return the downloadable media object of a message, or None."""

@@ -11,9 +11,9 @@ from threading import Thread
 from datetime import datetime
 from os import makedirs, path as ospath
 from moviepy.editor import VideoFileClip as VideoClip
-from colab_leecher.utility.errors import TaskAbort
-from colab_leecher.utility.variables import BOT, MSG, BotTimes, Paths, Messages
-from colab_leecher.utility.helper import (
+from telegram_leecher.utility.errors import TaskAbort
+from telegram_leecher.utility.variables import BOT, MSG, BotTimes, Paths, Messages
+from telegram_leecher.utility.helper import (
     getSize,
     fileType,
     keyboard,

@@ -139,7 +139,7 @@ class Paths:
     # Jangan arahkan ke folder yang berisi data penting, dan jangan di /tmp (RAM).
     WORK_PATH = str(_DATA / "BOT_WORK")
     BASE_DOWN_PATH = f"{WORK_PATH}/Downloads"
-    THMB_PATH = str(_ROOT / "colab_leecher" / "Thumbnail.jpg")
+    THMB_PATH = str(_ROOT / "telegram_leecher" / "Thumbnail.jpg")
     VIDEO_FRAME = f"{WORK_PATH}/video_frame.jpg"
     HERO_IMAGE = f"{WORK_PATH}/Hero.jpg"
     DEFAULT_HERO = str(_ROOT / "custom_thmb.jpg")

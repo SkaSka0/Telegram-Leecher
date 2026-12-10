@@ -6,12 +6,12 @@ import logging
 from natsort import natsorted
 from datetime import datetime
 from asyncio import sleep, get_running_loop
-from colab_leecher.utility.handler import cancelTask
-from colab_leecher.utility.errors import LinkError, TaskAbort
-from colab_leecher.downlader.ytdl import YTDL_Status, get_YT_Name
-from colab_leecher.downlader.aria2 import aria2_Download, get_Aria2c_Name
-from colab_leecher.downlader.telegram import TelegramDownload, media_Identifier, media_Name
-from colab_leecher.utility.variables import (
+from telegram_leecher.utility.handler import cancelTask
+from telegram_leecher.utility.errors import LinkError, TaskAbort
+from telegram_leecher.downlader.ytdl import YTDL_Status, get_YT_Name
+from telegram_leecher.downlader.aria2 import aria2_Download, get_Aria2c_Name
+from telegram_leecher.downlader.telegram import TelegramDownload, media_Identifier, media_Name
+from telegram_leecher.utility.variables import (
     BOT,
     Gdrive,
     TaskType,
@@ -23,7 +23,7 @@ from colab_leecher.utility.variables import (
     Paths,
     LinkResults,
 )
-from colab_leecher.utility.helper import (
+from telegram_leecher.utility.helper import (
     isYtdlComplete,
     keyboard,
     sysINFO,
@@ -31,7 +31,7 @@ from colab_leecher.utility.helper import (
     is_ytdl_link,
     is_telegram,
 )
-from colab_leecher.downlader.gdrive import (
+from telegram_leecher.downlader.gdrive import (
     build_service,
     g_DownLoad,
     get_Gfolder_size,

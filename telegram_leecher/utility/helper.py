@@ -12,11 +12,11 @@ from os import path as ospath
 from datetime import datetime
 from urllib.parse import urlparse
 from asyncio import get_event_loop
-from colab_leecher import colab_bot
+from telegram_leecher import colab_bot
 from pyrogram.errors import BadRequest
 from moviepy.video.io.VideoFileClip import VideoFileClip
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, InputMediaPhoto
-from colab_leecher.utility.variables import (
+from telegram_leecher.utility.variables import (
     BOT,
     MSG,
     BotTimes,

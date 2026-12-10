@@ -4,7 +4,7 @@
 This module imports nothing from the rest of the package, so it can be
 read without credentials.json:
 
-    python colab_leecher/_version.py
+    python telegram_leecher/_version.py
 """
 
 import platform

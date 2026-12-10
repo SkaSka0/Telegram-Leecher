@@ -7,8 +7,8 @@ from asyncio import sleep
 from os import path as ospath
 from datetime import datetime
 from pyrogram.errors import FloodWait
-from colab_leecher.utility.variables import BOT, Transfer, BotTimes, Messages, MSG, Paths
-from colab_leecher.utility.helper import sizeUnit, fileType, getTime, status_bar, thumbMaintainer, videoExtFix
+from telegram_leecher.utility.variables import BOT, Transfer, BotTimes, Messages, MSG, Paths
+from telegram_leecher.utility.helper import sizeUnit, fileType, getTime, status_bar, thumbMaintainer, videoExtFix
 
 async def progress_bar(current, total):
     upload_speed = 4 * 1024 * 1024

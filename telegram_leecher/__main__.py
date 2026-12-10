@@ -5,8 +5,8 @@ import logging, os
 from pyrogram import filters
 from datetime import datetime
 from asyncio import sleep, get_event_loop
-from colab_leecher import colab_bot, OWNER
-from colab_leecher.utility.handler import cancelTask
+from telegram_leecher import colab_bot, OWNER
+from telegram_leecher.utility.handler import cancelTask
 from .utility.variables import BOT, MSG, BotTimes, Paths, TaskMode, TaskType
 from .utility.task_manager import taskScheduler, task_starter
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup

@@ -7,9 +7,9 @@ import subprocess
 import asyncio
 from collections import deque
 from datetime import datetime
-from colab_leecher.utility.helper import sizeUnit, status_bar
-from colab_leecher.utility.errors import LinkError, TaskAbort
-from colab_leecher.utility.variables import BOT, Aria2c, Paths, Messages, BotTimes
+from telegram_leecher.utility.helper import sizeUnit, status_bar
+from telegram_leecher.utility.errors import LinkError, TaskAbort
+from telegram_leecher.utility.variables import BOT, Aria2c, Paths, Messages, BotTimes
 
 
 async def aria2_Download(link: str, num: int):

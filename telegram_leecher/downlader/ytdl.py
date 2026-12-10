@@ -8,9 +8,9 @@ import yt_dlp
 from asyncio import sleep
 from threading import Thread
 from os import makedirs, path as ospath
-from colab_leecher.utility.errors import LinkError
-from colab_leecher.utility.variables import YTDL, MSG, Messages, Paths, BOT
-from colab_leecher.utility.helper import getTime, keyboard, sizeUnit, status_bar, sysINFO
+from telegram_leecher.utility.errors import LinkError
+from telegram_leecher.utility.variables import YTDL, MSG, Messages, Paths, BOT
+from telegram_leecher.utility.helper import getTime, keyboard, sizeUnit, status_bar, sysINFO
 
 
 async def YTDL_Status(link, num):
