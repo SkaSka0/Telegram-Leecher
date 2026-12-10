@@ -24,6 +24,8 @@ from colab_leecher.utility.variables import (
     Paths,
     LinkResults,
     MediaInbox,
+    TaskMode,
+    TaskType,
 )
 
 
@@ -74,7 +76,7 @@ def split_sources(lines, mode):
         line = raw.strip()
         if not line:
             continue
-        if mode == "dir-leech":
+        if mode == TaskMode.DIR_LEECH:
             if ospath.isabs(line) and ospath.exists(line):
                 valid.append(line)
             else:
@@ -389,7 +391,7 @@ def isTimeOver():
 
 
 def applyCustomName():
-    if len(BOT.Options.custom_name) != 0 and BOT.Mode.type not in ["zip", "undzip"]:
+    if len(BOT.Options.custom_name) != 0 and BOT.Mode.type not in (TaskType.UNZIP, TaskType.UNDZIP):
         entries = os.listdir(Paths.down_path)
         if not entries:
             return
