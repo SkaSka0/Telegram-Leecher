@@ -149,14 +149,6 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Area: `utility/helper.py` (`sysINFO`), `utility/handler.py` (`SendLogs`, `cancelTask`), `__main__.py` (`/start`, `/help`)
 - Detail: label "Colab Usage" di status bot, tombol repo/channel asli, dan teks `/help` yang menyebut `/colabxr`. Teks peringatan torrent sudah dihapus; teks bawaan caution_msg ("When I'm Doin This...") masih ada.
 
-### CHORE-009 · Konstanta untuk nama mode dan tipe task
-
-- Status: direncanakan
-- Prioritas: rendah
-- Area: `utility/variables.py`, `__main__.py`, `utility/handler.py`, `utility/task_manager.py`, `utility/helper.py`
-- Detail: string `"leech"`, `"local-mirror"`, `"dir-leech"` (mode) serta `"normal"`, `"zip"`, `"unzip"`, `"undzip"` (tipe, juga dipakai sebagai `callback_data`) tersebar di banyak berkas. Salah ketik baru ketahuan saat runtime. Gunakan `StrEnum` atau konstanta di `variables.py`. Nilai string tetap sama agar `#LOCAL-MIRROR_COMPLETE` dan `callback_data` tidak berubah.
-- Rencana: satu commit per berkas, mulai dari definisi. Setelah itu `grep -rn '"local-mirror"\|"dir-leech"\|"undzip"' colab_leecher/` hanya menyisakan definisi.
-
 ### CHORE-010 · Kumpulkan angka dan batas tetap di satu tempat
 
 - Status: ide
@@ -219,3 +211,4 @@ _(Format: `ID · judul · hash commit(opsional)`)_
 - CHORE-008 · Metode `reset()` untuk state per task · 16631b5
 - BUG-014 · State `YTDL` tidak di-reset antar task · 6c7f082
 - BUG-013 · `TaskError` diisi tetapi tidak pernah dibaca
+- CHORE-009 · Konstanta `TaskMode` dan `TaskType` untuk nama mode dan tipe task · 6be8be4 (belum dirilis)

@@ -39,11 +39,11 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | 3 | CHORE-008 | Metode `reset()` per task | ✅ selesai | Menutup BUG-014 |
 | 4 | BUG-007 | Perintah kedua tidak membatalkan prompt pertama | ⏭ dilewati | Ditutup oleh FEAT-011 (Tahap 1B) |
 | 5 | BUG-013 | `TaskError` tidak pernah dibaca | ✅ selesai | 10 Desember 2026, 5e1750f. Diganti `TaskAbort` lewat pembungkus `taskScheduler()` di atas `_run_task()`; kelas `TaskError` dihapus. Uji 7.20 |
-| 6 | CHORE-009 | Konstanta nama mode dan tipe task | ⬜ direncanakan | Tanpa perubahan perilaku |
+| 6 | CHORE-009 | Konstanta nama mode dan tipe task | ✅ selesai | 10 Desember 2026, 6be8be4. `StrEnum` `TaskMode` dan `TaskType` di `variables.py`; nilai string tetap sama. Entri di `[Belum dirilis]`, versi belum dinaikkan |
 | 7 | CHORE-011 | Satukan daftar ekstensi arsip dan video | ⬜ perlu-uji | Uji `.001` di atas batas split sebelum disatukan |
 | 8 | CHORE-010 | Angka dan batas tetap di satu tempat | ⬜ ide | Terakhir; keputusan `variables.py` atau `constants.py` |
 
-**Tahap 1B: antrean task** (setelah #2, #3, #5, dan #6 selesai; sengaja tanpa nomor `#` agar rujukan di dokumen lain tidak bergeser)
+**Tahap 1B: antrean task** (prasyarat #2, #3, #5, dan #6 sudah selesai; sengaja tanpa nomor `#` agar rujukan di dokumen lain tidak bergeser)
 
 | # | Entri | Isi | Status | Catatan |
 |---|---|---|---|---|
@@ -129,3 +129,4 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | Waktu mulai unduhan Telegram memakai `BotTimes.task_start`, header status Drive memakai `Messages.status_head` (7 Desember 2026) | Downloader lain (aria2, uploader) sudah memakai state bersama itu, jadi tidak ada lagi global modul yang diisi di satu fungsi dan dibaca di fungsi lain |
 | Perintah pembatalan antrean (9 Desember 2026): tombol Cancel dan `/cancel` hanya task berjalan, `/clearqueue` tetap ada (antrean saja), `/cancelall` membuang antrean lalu membatalkan task berjalan, `/queue` menampilkan daftar; dikerjakan di langkah 6 FEAT-011 | Sebelum langkah 5 belum ada antrean yang dibedakan dari task berjalan, jadi perintah ini tidak punya arti lebih awal. Callback `cancel:<id>` mencegah tombol basi membatalkan job yang salah |
 | `taskScheduler()` menjadi pembungkus tipis yang menangkap `TaskAbort`, isinya pindah ke `_run_task()` (10 Desember 2026) | Pemeriksaan path `/drupload` ada sebelum `try/except` lama, jadi `raise TaskAbort` di sana tidak tertangkap. Pembungkus membuat `TaskAbort` dari mana pun di dalam task sampai ke `cancelTask`, dengan diff paling kecil dan pemanggil (`handle_options`) tidak berubah |
+| Nama mode dan tipe task memakai `StrEnum` (`TaskMode`, `TaskType`), nilainya sama dengan string lama (10 Desember 2026) | `StrEnum` adalah subclass `str`, jadi perbandingan dengan string, `.capitalize()`, `.upper()`, dan `callback_data` tetap bekerja tanpa mengubah laporan seperti `#LOCAL-MIRROR_COMPLETE`. String `"zip"` pada `multipartArchive` dan `extract` sengaja tidak diganti karena itu jenis arsip, bukan tipe task |
