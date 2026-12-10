@@ -35,7 +35,9 @@ from colab_leecher.utility.variables import (
     BotTimes,
     Messages,
     Paths,
+    TaskMode,
     Aria2c,
+    TaskType,
     Transfer,
     LinkResults,
     YTDL,
@@ -70,10 +72,10 @@ async def taskScheduler():
 async def _run_task():
     src_text = []
     is_dualzip, is_unzip, is_zip, is_dir = (
-        BOT.Mode.type == "undzip",
-        BOT.Mode.type == "unzip",
-        BOT.Mode.type == "zip",
-        BOT.Mode.mode == "dir-leech",
+        BOT.Mode.type == TaskType.UNDZIP,
+        BOT.Mode.type == TaskType.UNZIP,
+        BOT.Mode.type == TaskType.ZIP,
+        BOT.Mode.mode == TaskMode.DIR_LEECH,
     )
     # Reset per-task state
     Messages.reset()
@@ -97,7 +99,7 @@ async def _run_task():
         Messages.download_name = ospath.basename(BOT.SOURCE[0])
     else:
         names = BOT.SOURCE_NAMES
-        if len(names) != len(BOT.SOURCE) or BOT.Mode.type != "normal":
+        if len(names) != len(BOT.SOURCE) or BOT.Mode.type != TaskType.NORMAL:
             names = [""] * len(BOT.SOURCE)  # per-link names only apply in Regular
         if len(BOT.SOURCE) == 1 and BOT.Options.custom_name:
             names = [BOT.Options.custom_name]  # single [name] for a single link
