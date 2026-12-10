@@ -4,6 +4,10 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_V
 
 ## [Belum dirilis]
 
+### Diubah
+
+- Nama mode dan tipe task kini konstanta (`TaskMode`, `TaskType`) di `variables.py`, bukan string tersebar. Tanpa perubahan perilaku (CHORE-009).
+
 ## [0.5.2] - 2026-12-10
 
 ### Diperbaiki
