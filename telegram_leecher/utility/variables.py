@@ -156,7 +156,7 @@ _DOWNLOAD_HEAD = "<b>📥 DOWNLOADING » </b>\n"
 
 
 class Messages:
-    caution_msg = "..."  # biarkan seperti sekarang
+    caution_msg = "\n\n<i>💖 When I'm Doin This, Do Something Else ! <b>Because, Time Is Precious ✨</b></i>"
     download_name = ""
     task_msg = ""
     status_head = _DOWNLOAD_HEAD
