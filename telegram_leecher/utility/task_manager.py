@@ -9,7 +9,7 @@ from datetime import datetime
 from asyncio import sleep
 from os import makedirs, path as ospath, system
 from html import escape as html_escape
-from telegram_leecher import OWNER, colab_bot, DUMP_ID
+from telegram_leecher import OWNER, tg_bot, DUMP_ID
 from telegram_leecher.downlader.manager import calDownSize, get_d_name, downloadManager
 from telegram_leecher.utility.errors import TaskAbort
 from telegram_leecher.utility.helper import (
@@ -148,7 +148,7 @@ async def _run_task():
     if not ospath.exists(Paths.HERO_IMAGE):
         shutil.copy(Paths.DEFAULT_HERO, Paths.HERO_IMAGE)
 
-    MSG.sent_msg = await colab_bot.send_message(chat_id=DUMP_ID, text=src_text[0])
+    MSG.sent_msg = await tg_bot.send_message(chat_id=DUMP_ID, text=src_text[0])
 
     if len(src_text) > 1:
         for lin in range(1, len(src_text)):
@@ -159,7 +159,7 @@ async def _run_task():
 
     await MSG.status_msg.delete()
     img = Paths.THMB_PATH if ospath.exists(Paths.THMB_PATH) else Paths.HERO_IMAGE
-    MSG.status_msg = await colab_bot.send_photo(  # type: ignore
+    MSG.status_msg = await tg_bot.send_photo(  # type: ignore
         chat_id=OWNER,
         photo=img,
         caption=Messages.task_msg

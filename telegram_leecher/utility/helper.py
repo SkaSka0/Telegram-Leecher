@@ -12,7 +12,7 @@ from os import path as ospath
 from datetime import datetime
 from urllib.parse import urlparse
 from asyncio import get_event_loop
-from telegram_leecher import colab_bot
+from telegram_leecher import tg_bot
 from pyrogram.errors import BadRequest
 from moviepy.video.io.VideoFileClip import VideoFileClip
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, InputMediaPhoto
@@ -467,7 +467,7 @@ async def send_settings(client, message, msg_id, command: bool):
         if command:
             await message.reply_text(text=text, reply_markup=keyboard)
         else:
-            await colab_bot.edit_message_text(
+            await tg_bot.edit_message_text(
                 chat_id=message.chat.id,
                 message_id=msg_id,
                 text=text,

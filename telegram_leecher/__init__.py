@@ -26,7 +26,7 @@ try:
 except RuntimeError:
     asyncio.set_event_loop(asyncio.new_event_loop())
 
-colab_bot = Client(
+tg_bot = Client(
     "my_bot",
     api_id=API_ID,
     api_hash=API_HASH,

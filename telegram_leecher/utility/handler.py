@@ -7,7 +7,7 @@ import logging
 import pathlib
 from asyncio import sleep
 from time import time
-from telegram_leecher import OWNER, colab_bot
+from telegram_leecher import OWNER, tg_bot
 from natsort import natsorted
 from datetime import datetime
 from os import makedirs, path as ospath
@@ -273,7 +273,7 @@ async def cancelTask(Reason: str):
                 logging.error(f"Error deleting status message: {de}")
 
             try:
-                await colab_bot.send_message(chat_id=OWNER, text=text)
+                await tg_bot.send_message(chat_id=OWNER, text=text)
             except Exception as se:
                 logging.error(f"Error sending cancellation notice: {se}")
 

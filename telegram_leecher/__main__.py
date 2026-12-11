@@ -5,7 +5,7 @@ import logging, os
 from pyrogram import filters
 from datetime import datetime
 from asyncio import sleep, get_event_loop
-from telegram_leecher import colab_bot, OWNER
+from telegram_leecher import tg_bot, OWNER
 from telegram_leecher.utility.handler import cancelTask
 from .utility.variables import BOT, MSG, BotTimes, Paths, TaskMode, TaskType
 from .utility.task_manager import taskScheduler, task_starter
@@ -44,7 +44,7 @@ def mode_keyboard():
 def mode_prompt_text():
     return f"<b>🐹 Select Type of {BOT.Mode.mode.capitalize()} You Want » </b>\n\nRegular:<i> Normal file upload</i>\nCompress:<i> Zip file upload</i>\nExtract:<i> extract before upload</i>\nUnDoubleZip:<i> Unzip then compress</i>"
 
-@colab_bot.on_message(filters.command("start") & filters.private & owner_only)
+@tg_bot.on_message(filters.command("start") & filters.private & owner_only)
 async def start(client, message):
     await message.delete()
     text = (
@@ -58,12 +58,12 @@ async def start(client, message):
     )
     await message.reply_text(text, reply_markup=keyboard)
 
-@colab_bot.on_message(filters.command("version") & filters.private & owner_only)
+@tg_bot.on_message(filters.command("version") & filters.private & owner_only)
 async def version(client, message):
     await message.reply_text(f"<code>{details()}</code>", quote=True)
 
 
-@colab_bot.on_message(filters.command("tupload") & filters.private & owner_only)
+@tg_bot.on_message(filters.command("tupload") & filters.private & owner_only)
 async def telegram_upload(client, message):
     global src_request_msg
     BOT.Mode.mode = TaskMode.LEECH
@@ -74,7 +74,7 @@ async def telegram_upload(client, message):
     src_request_msg = await task_starter(message, text)
 
 
-@colab_bot.on_message(filters.command("lcupload") & filters.private & owner_only)
+@tg_bot.on_message(filters.command("lcupload") & filters.private & owner_only)
 async def local_cloud_upload(client, message):
     global src_request_msg
     BOT.Mode.mode = TaskMode.LOCAL_MIRROR
@@ -84,7 +84,7 @@ async def local_cloud_upload(client, message):
 
     src_request_msg = await task_starter(message, text)
 
-@colab_bot.on_message(filters.command("drupload") & filters.private & owner_only)
+@tg_bot.on_message(filters.command("drupload") & filters.private & owner_only)
 async def directory_upload(client, message):
     global src_request_msg
     BOT.Mode.mode = TaskMode.DIR_LEECH
@@ -95,7 +95,7 @@ async def directory_upload(client, message):
     src_request_msg = await task_starter(message, text)
 
 
-@colab_bot.on_message(filters.command("ytupload") & filters.private & owner_only)
+@tg_bot.on_message(filters.command("ytupload") & filters.private & owner_only)
 async def yt_upload(client, message):
     global src_request_msg
     BOT.Mode.mode = TaskMode.LEECH
@@ -106,14 +106,14 @@ async def yt_upload(client, message):
     src_request_msg = await task_starter(message, text)
 
 
-@colab_bot.on_message(filters.command("settings") & filters.private & owner_only)
+@tg_bot.on_message(filters.command("settings") & filters.private & owner_only)
 async def settings(client, message):
     if message.chat.id == OWNER:
         await message.delete()
         await send_settings(client, message, message.id, True)
 
 
-@colab_bot.on_message(filters.reply & owner_only)
+@tg_bot.on_message(filters.reply & owner_only)
 async def setPrefix(client, message):
     if BOT.State.prefix:
         BOT.Setting.prefix = message.text
@@ -129,7 +129,7 @@ async def setPrefix(client, message):
         await message.delete()
 
 
-@colab_bot.on_message(filters.create(isLink) & ~filters.photo & owner_only)
+@tg_bot.on_message(filters.create(isLink) & ~filters.photo & owner_only)
 async def handle_url(client, message):
 
     # Reset
@@ -190,7 +190,7 @@ async def handle_url(client, message):
         )
 
 
-@colab_bot.on_callback_query(owner_only)
+@tg_bot.on_callback_query(owner_only)
 async def handle_options(client, callback_query):
 
     if callback_query.data in list(TaskType):
@@ -199,11 +199,11 @@ async def handle_options(client, callback_query):
         await callback_query.message.delete()
         reply_id = callback_query.message.reply_to_message_id
         if reply_id:
-            await colab_bot.delete_messages(
+            await tg_bot.delete_messages(
                 chat_id=callback_query.message.chat.id,
                 message_ids=reply_id,
             )
-        MSG.status_msg = await colab_bot.send_message(
+        MSG.status_msg = await tg_bot.send_message(
             chat_id=OWNER,
             text="#STARTING_TASK\n\n**Starting your task in a few Seconds...🦐**",
             reply_markup=InlineKeyboardMarkup(
@@ -369,11 +369,11 @@ async def handle_options(client, callback_query):
     elif callback_query.data in ["ytdl-true", "ytdl-false"]:
         BOT.Mode.ytdl = True if callback_query.data == "ytdl-true" else False
         await callback_query.message.delete()
-        await colab_bot.delete_messages(
+        await tg_bot.delete_messages(
             chat_id=callback_query.message.chat.id,
             message_ids=callback_query.message.reply_to_message_id,
         )
-        MSG.status_msg = await colab_bot.send_message(
+        MSG.status_msg = await tg_bot.send_message(
             chat_id=OWNER,
             text="#STARTING_TASK\n\n**Starting your task in a few Seconds...🦐**",
             reply_markup=InlineKeyboardMarkup(
@@ -408,7 +408,7 @@ def _awaiting_media(_, __, message):
 awaiting_media = filters.create(_awaiting_media)
 
 
-@colab_bot.on_message(
+@tg_bot.on_message(
     (
         filters.document
         | filters.video
@@ -459,7 +459,7 @@ async def handle_media(client, message):
                 logging.info(f"Could not update the media prompt: {e}")
 
 
-@colab_bot.on_message(filters.photo & filters.private & owner_only)
+@tg_bot.on_message(filters.photo & filters.private & owner_only)
 async def handle_image(client, message):
     msg = await message.reply_text("<i>Trying To Save Thumbnail...</i>")
     success = await setThumbnail(message)
@@ -474,7 +474,7 @@ async def handle_image(client, message):
     await message_deleter(message, msg)
 
 
-@colab_bot.on_message(filters.command("setname") & filters.private & owner_only)
+@tg_bot.on_message(filters.command("setname") & filters.private & owner_only)
 async def custom_name(client, message):
     if len(message.command) != 2:
         msg = await message.reply_text(
@@ -491,7 +491,7 @@ async def custom_name(client, message):
     await message_deleter(message, msg)
 
 
-@colab_bot.on_message(filters.command("zipaswd") & filters.private & owner_only)
+@tg_bot.on_message(filters.command("zipaswd") & filters.private & owner_only)
 async def zip_pswd(client, message):
     if len(message.command) != 2:
         msg = await message.reply_text(
@@ -508,7 +508,7 @@ async def zip_pswd(client, message):
     await message_deleter(message, msg)
 
 
-@colab_bot.on_message(filters.command("unzipaswd") & filters.private & owner_only)
+@tg_bot.on_message(filters.command("unzipaswd") & filters.private & owner_only)
 async def unzip_pswd(client, message):
     if len(message.command) != 2:
         msg = await message.reply_text(
@@ -525,7 +525,7 @@ async def unzip_pswd(client, message):
     await message_deleter(message, msg)
 
 
-@colab_bot.on_message(filters.command("help") & filters.private & owner_only)
+@tg_bot.on_message(filters.command("help") & filters.private & owner_only)
 async def help_command(client, message):
     msg = await message.reply_text(
         "Send /start To Check If I am alive 🤨\n\n"
@@ -542,4 +542,4 @@ async def help_command(client, message):
     await message_deleter(message, msg)
 
 logging.info(f"Bot Started ! {version_text()}")
-colab_bot.run()
+tg_bot.run()

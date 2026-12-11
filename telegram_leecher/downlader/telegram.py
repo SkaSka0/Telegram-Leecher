@@ -4,7 +4,7 @@
 import logging
 from datetime import datetime
 from os import path as ospath
-from telegram_leecher import colab_bot
+from telegram_leecher import tg_bot
 from telegram_leecher.utility.errors import LinkError
 from telegram_leecher.utility.variables import Transfer, Paths, Messages, BotTimes, BOT, MediaInbox
 from telegram_leecher.utility.helper import speedETA, getTime, sizeUnit, status_bar
@@ -37,7 +37,7 @@ async def media_Identifier(link):
         except (ValueError, IndexError):
             raise LinkError("Invalid Telegram message link.")
         try:
-            message = await colab_bot.get_messages(msg_chat_id, message_id)
+            message = await tg_bot.get_messages(msg_chat_id, message_id)
         except Exception as e:
             logging.error(f"Error getting messages {e}")
             raise LinkError(f"Could not get the Telegram message: {e}")
