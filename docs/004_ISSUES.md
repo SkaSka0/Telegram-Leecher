@@ -118,7 +118,7 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 
 - Status: direncanakan
 - Prioritas: sedang
-- Area: `colab_leecher/__init__.py`, `requirements.txt`, `.gitignore`, `.env.example` (baru), `docs/README.md`
+- Area: `telegram_leecher/__init__.py`, `requirements.txt`, `.gitignore`, `.env.example` (baru), `docs/README.md`
 - Detail: konfigurasi dibaca dari environment (`API_ID`, `API_HASH`, `BOT_TOKEN`, `USER_ID`, `DUMP_ID`) lewat `python-dotenv`. Loader mengubah `API_ID`, `USER_ID`, `DUMP_ID` menjadi `int`, memvalidasi awalan `-100` pada `DUMP_ID`, dan gagal dengan pesan jelas bila ada nilai kosong. `credentials.json` tetap diterima sebagai cadangan selama satu rilis lalu dihapus. Manfaat: TEST-004 tidak butuh `credentials.json` palsu, dan Docker (FEAT-003) bisa memakai `env_file:`. Bukan perbaikan keamanan, karena kedua format sama-sama berkas teks yang di-gitignore.
 - Catatan: `.env` ditambahkan ke `.gitignore`, `.env.example` berisi placeholder dan di-commit. `my_bot.session` tetap rahasia dan sudah di-gitignore. `_version.py` tidak boleh mengimpor apa pun dari paket, supaya `./run.sh --version` tetap jalan tanpa konfigurasi.
 - Prasyarat: TEST-001 sampai TEST-003 sudah selesai. Rilis tersendiri (MINOR), jangan digabung dengan batch resilience (0.2.0).
@@ -155,7 +155,7 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Prioritas: rendah
 - Area: `utility/variables.py` atau modul baru `utility/constants.py` (keputusan terbuka), `task_manager.py`, `handler.py`, `helper.py`, `aria2.py`, `gdrive.py`, `ytdl.py`, `__main__.py`
 - Detail: `4096` (batas pesan Telegram, beberapa tempat), `60` (panjang nama file), `sleep(15)` (hapus pesan otomatis), `270` detik, `-x16`, `--max-tries=3` (aria2), `70 * 1024 * 1024` dan `pageSize=200` (Drive), format yt-dlp dan `4` fragmen konkuren, `bar_length = 12`. Parameter yang sering diutak-atik saat uji (seperti `SPLIT_SIZE_MB`) lebih aman bila berkumpul.
-- Keputusan terbuka: tetap di `variables.py` atau modul `constants.py` terpisah (memisahkan konstanta dari state). Perlu dicatat: modul baru tidak menyelesaikan kendala TEST-004, karena semua modul di bawah `colab_leecher` tetap memicu `__init__.py` yang membaca `credentials.json`.
+- Keputusan terbuka: tetap di `variables.py` atau modul `constants.py` terpisah (memisahkan konstanta dari state). Perlu dicatat: modul baru tidak menyelesaikan kendala TEST-004, karena semua modul di bawah `telegram_leecher` tetap memicu `__init__.py` yang membaca `credentials.json`.
 - Catatan: path berbasis environment (`DATA_DIR`, `MIRROR_DIR`) dan kredensial **tidak** termasuk, karena ditangani rencana Docker dan FEAT-007.
 
 ### CHORE-011 · Satukan daftar ekstensi arsip, video, dan tipe file

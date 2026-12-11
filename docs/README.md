@@ -201,7 +201,7 @@ Pastikan runtime Colab lama sudah dihentikan; dua instance dengan token yang sam
 
 Opsi `./run.sh --version` mencetak versi tanpa menjalankan bot dan tanpa butuh `credentials.json`.
 
-Log yang sehat berisi `Colab Leecher Started !` diikuti nomor versi, dan `Started 16 HandlerTasks` (16 adalah worker dispatcher Pyrogram, bukan jumlah handler kita). Uji dari akun owner dengan `/start`, `/settings`, `/help`, dan `/version`. Dari akun lain, bot **tidak boleh membalas sama sekali**.
+Log yang sehat berisi `Bot Started !` diikuti nomor versi, dan `Started 16 HandlerTasks` (16 adalah worker dispatcher Pyrogram, bukan jumlah handler kita). Uji dari akun owner dengan `/start`, `/settings`, `/help`, dan `/version`. Dari akun lain, bot **tidak boleh membalas sama sekali**.
 
 ### Menjalankan dengan Docker
 

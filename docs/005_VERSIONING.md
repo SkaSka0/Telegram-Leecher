@@ -51,7 +51,7 @@ Berkas ini sengaja tidak meng-import apa pun dari paket lain, sehingga bisa diba
 | `./run.sh --version` | Versi dan build, tanpa menjalankan bot dan tanpa butuh `credentials.json` |
 | `/version` di Telegram | Versi, build, versi Python, `pyrofork`, `yt-dlp`, lisensi, upstream |
 | `/start` di Telegram | Baris versi di bawah deskripsi bot |
-| Log saat bot start | `Colab Leecher Started ! Telegram Leecher (lokal) v0.1.1 (...)` |
+| Log saat bot start | `Bot Started ! Telegram Leecher (lokal) v0.1.1 (...)` |
 | `git describe --tags --always --dirty` | Posisi kode terhadap tag terakhir |
 
 Arti **build** (hasil `git describe`):

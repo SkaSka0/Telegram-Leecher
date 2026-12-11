@@ -232,7 +232,7 @@ docker compose up -d
 docker compose logs -f
 ```
 
-Log yang sehat berisi `Colab Leecher Started !` diikuti nomor versi. Cek versi: `docker compose run --rm leecher python telegram_leecher/_version.py`.
+Log yang sehat berisi `Bot Started !` diikuti nomor versi. Cek versi: `docker compose run --rm leecher python telegram_leecher/_version.py`.
 
 Token Google Drive (`token.pickle`) dibuat **di host** (browser tidak ada di container) lalu ditaruh di `data/state/` ([008_GDRIVE.md](../008_GDRIVE.md)).
 
