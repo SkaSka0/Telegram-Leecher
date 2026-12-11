@@ -379,3 +379,23 @@ printf 'halo\n' > /tmp/drtest-hilang/a.txt
 Setelah tiap uji, `pgrep -a aria2c; pgrep -a ffmpeg` harus kosong, dan `grep -rn "TaskError" telegram_leecher/ --include="*.py"` harus kosong.
 
 Catatan: log `Error Deleting Task Folder` boleh muncul di uji A bila `BOT_WORK` belum ada. Itu kosmetik, notifikasi tetap terkirim.
+
+### 7.21 Sisa teks Colab (CHORE-004) ✅
+
+Teks dan tombol milik proyek Colab asli sudah dihapus, dan teks `caution_msg` tetap tampil. Isi `/tmp` hilang saat PC di-restart, jadi buat ulang fixture dulu:
+
+```fish
+mkdir -p /tmp/leech-fixtures
+printf 'halo\n' > /tmp/leech-fixtures/a.txt
+python3 -m http.server 8000 --bind 127.0.0.1 -d /tmp/leech-fixtures
+```
+
+Untuk uji D, simpan server dari [7.12](#712-regresi-batch-resilience-) sebagai `/tmp/test_server.py` dan jalankan di terminal terpisah.
+
+| Uji | Input | Hasil yang benar |
+|---|---|---|
+| A | `/start`, `/help` | Tanpa kata Colab dan tanpa `/colabxr`; `/start` punya satu tombol Repository, `/help` tanpa tombol |
+| B | `/tupload`, `http://127.0.0.1:8000/a.txt`, Regular | Status berjudul `System Usage` dengan teks `caution_msg` di bawahnya; status akhir berjudul `Task Report` tanpa tombol |
+| C | Log startup | `Bot Started !` diikuti versi |
+| D | `http://127.0.0.1:8001/lambat.bin`, Cancel saat `DOWNLOADING` | `#TASK_STOPPED` tanpa tombol; `pgrep -a aria2c` kosong |
+| E | `grep -rniI "colab" telegram_leecher/ --include="*.py"` | Kosong |

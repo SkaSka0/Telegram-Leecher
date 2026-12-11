@@ -47,7 +47,7 @@ Catatan: SEC-003 (0.3.1) dan SEC-001 (0.3.2) sudah selesai. Sisa `shell=True`/`o
 | Usulan ID | Item | Catatan |
 |---|---|---|
 | CHORE-006 | Ganti sisa `print()` dengan `logging` | Sisa saat ini: `downlader/manager.py`, `utility/task_manager.py` (`Do_Leech`), `utility/helper.py` (`thumbMaintainer`). `handler.py` sudah bersih |
-| TEST-004 | Uji unit untuk fungsi murni | `sizeUnit`, `getTime`, `speedETA`, `fileType`, `shortFileName` (`helper.py`), `getIDFromURL` (`gdrive.py`), `media_Name` (`telegram.py`). **Kendala:** semua modul itu mengimpor `colab_leecher`, yang membaca `credentials.json` saat di-import. Pakai `credentials.json` palsu di fixture uji, atau pindahkan fungsi murni ke modul tanpa efek samping |
+| TEST-004 | Uji unit untuk fungsi murni | `sizeUnit`, `getTime`, `speedETA`, `fileType`, `shortFileName` (`helper.py`), `getIDFromURL` (`gdrive.py`), `media_Name` (`telegram.py`). **Kendala:** semua modul itu mengimpor `telegram_leecher`, yang membaca `credentials.json` saat di-import. Pakai `credentials.json` palsu di fixture uji, atau pindahkan fungsi murni ke modul tanpa efek samping |
 | FEAT-006 | Retry untuk downloader Drive dan Telegram | aria2 sudah punya `--max-tries=3`. Kerjakan **setelah** batch-resilience supaya retry berada di dalam isolasi per link |
 
 ### D. Distribusi (setelah rilis 1.0.0)

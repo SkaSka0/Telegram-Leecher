@@ -7,6 +7,12 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_V
 ### Diubah
 
 - Nama mode dan tipe task kini konstanta (`TaskMode`, `TaskType`) di `variables.py`, bukan string tersebar. Tanpa perubahan perilaku (CHORE-009).
+- Teks `/start` dan `/help` tidak lagi menyebut Colab. Tombol `/start` kini menuju repositori fork ini, `/help` tanpa tombol, label status menjadi `System Usage`, laporan akhir berjudul `Task Report`, dan log startup menjadi `Bot Started !` (CHORE-004).
+- Objek klien Pyrogram `colab_bot` diganti `tg_bot`. Tanpa perubahan perilaku.
+
+### Dihapus
+
+- Tautan notebook Colab di laporan akhir, serta tombol Channel, Group, Git Repo, dan Instructions milik proyek asli di status akhir, notifikasi `#TASK_STOPPED`, dan `/help` (CHORE-004).
 
 ## [0.5.2] - 2026-12-10
 

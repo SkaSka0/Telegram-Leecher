@@ -1,6 +1,6 @@
 # Progress
 
-Terakhir diperbarui: 10 Desember 2026
+Terakhir diperbarui: 11 Desember 2026
 Branch kerja: `lokal`
 
 ## Status
@@ -57,7 +57,7 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | 10 | BUG-010 | `splitVideo` tidak membelah bila `ffprobe` gagal | ⬜ perlu-uji | Video rusak sudah tertangani BUG-008 |
 | 11 | BUG-016 | Nama task magnet menjadi `[METADATA]<hash>` | ⬜ perlu-uji | Konfirmasi di bot dulu; perbaikan kecil di `get_Aria2c_Name` |
 | 12 | BUG-017 | `get_Aria2c_Name` memblokir event loop | ⬜ perlu-uji | Buktikan dengan server yang menahan koneksi; gugur bila FEAT-005 (#17) dikerjakan lebih dulu |
-| 13 | CHORE-004 | Sisa teks Colab di bot | ⬜ ide | Termasuk teks `caution_msg` |
+| 13 | CHORE-004 | Sisa teks Colab di bot | ✅ selesai | 11 Desember 2026, <39c0418. Teks `caution_msg` sengaja dipertahankan (bukan teks Colab). `colab_bot` diganti `tg_bot` di commit terpisah. Entri di `[Belum dirilis]` |
 | 14 | CHORE-012 | Badge versi di README basi dan melanggar aturan 005 | ⬜ ide | Lihat catatan di bawah |
 
 **Tahap 3: struktur dan keandalan**
@@ -130,3 +130,6 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | Perintah pembatalan antrean (9 Desember 2026): tombol Cancel dan `/cancel` hanya task berjalan, `/clearqueue` tetap ada (antrean saja), `/cancelall` membuang antrean lalu membatalkan task berjalan, `/queue` menampilkan daftar; dikerjakan di langkah 6 FEAT-011 | Sebelum langkah 5 belum ada antrean yang dibedakan dari task berjalan, jadi perintah ini tidak punya arti lebih awal. Callback `cancel:<id>` mencegah tombol basi membatalkan job yang salah |
 | `taskScheduler()` menjadi pembungkus tipis yang menangkap `TaskAbort`, isinya pindah ke `_run_task()` (10 Desember 2026) | Pemeriksaan path `/drupload` ada sebelum `try/except` lama, jadi `raise TaskAbort` di sana tidak tertangkap. Pembungkus membuat `TaskAbort` dari mana pun di dalam task sampai ke `cancelTask`, dengan diff paling kecil dan pemanggil (`handle_options`) tidak berubah |
 | Nama mode dan tipe task memakai `StrEnum` (`TaskMode`, `TaskType`), nilainya sama dengan string lama (10 Desember 2026) | `StrEnum` adalah subclass `str`, jadi perbandingan dengan string, `.capitalize()`, `.upper()`, dan `callback_data` tetap bekerja tanpa mengubah laporan seperti `#LOCAL-MIRROR_COMPLETE`. String `"zip"` pada `multipartArchive` dan `extract` sengaja tidak diganti karena itu jenis arsip, bukan tipe task |
+| Teks `caution_msg` dipertahankan saat CHORE-004 (11 Desember 2026) | Isinya bukan teks Colab dan dipakai sebagai pengingat di bawah status task. Hanya label `Colab Usage` yang diganti `System Usage` |
+| Tombol Channel, Group, Git Repo, dan Instructions milik proyek asli dihapus; `/start` memakai satu tombol ke repositori fork (11 Desember 2026) | Semuanya menunjuk ke proyek Colab asli. Kredit tetap ada di README, `/version`, dan baris hak cipta berkas |
+| Objek klien `colab_bot` diganti `tg_bot` (11 Desember 2026) | Nama lama sisa versi Colab, dan `tg_bot` tidak membingungkan dengan kelas `BOT`. Folder paket sudah `telegram_leecher` |

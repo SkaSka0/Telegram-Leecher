@@ -108,7 +108,7 @@ Persistensi ke disk, reorder, batas panjang antrean, dan task paralel (bot tetap
 6. `feat(queue): add /queue, /cancel, /cancelall, /clearqueue and per-job cancel`
 7. `chore(release): v0.6.0` + `git tag -a v0.6.0 -m "v0.6.0"`
 
-Langkah 1 sampai 4 tidak boleh mengubah perilaku, jadi setelah masing-masing jalankan regresi Regular, Compress, Extract, `/lcupload`, dan Cancel. Langkah 5 baru membuka antrean. Periksa juga cabang `ytdl-true`/`ytdl-false` di `handle_options`: tidak ada keyboard yang mengirimnya, hapus bila terbukti tak terpakai (`grep -rn "ytdl-true" colab_leecher/`), bila tidak, arahkan lewat runner yang sama.
+Langkah 1 sampai 4 tidak boleh mengubah perilaku, jadi setelah masing-masing jalankan regresi Regular, Compress, Extract, `/lcupload`, dan Cancel. Langkah 5 baru membuka antrean. Periksa juga cabang `ytdl-true`/`ytdl-false` di `handle_options`: tidak ada keyboard yang mengirimnya, hapus bila terbukti tak terpakai (`grep -rn "ytdl-true" telegram_leecher/`), bila tidak, arahkan lewat runner yang sama.
 
 ## Matriks uji (uji 7.19 di [002_TESTING.md](../002_TESTING.md))
 

@@ -142,13 +142,6 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Prioritas: rendah
 - Detail: dikerjakan bersama FEAT-004. Langkah di [008_GDRIVE.md](008_GDRIVE.md).
 
-### CHORE-004 · Hapus sisa teks Colab di bot
-
-- Status: ide
-- Prioritas: rendah
-- Area: `utility/helper.py` (`sysINFO`), `utility/handler.py` (`SendLogs`, `cancelTask`), `__main__.py` (`/start`, `/help`)
-- Detail: label "Colab Usage" di status bot, tombol repo/channel asli, dan teks `/help` yang menyebut `/colabxr`. Teks peringatan torrent sudah dihapus; teks bawaan caution_msg ("When I'm Doin This...") masih ada.
-
 ### CHORE-010 · Kumpulkan angka dan batas tetap di satu tempat
 
 - Status: ide
@@ -212,3 +205,4 @@ _(Format: `ID · judul · hash commit(opsional)`)_
 - BUG-014 · State `YTDL` tidak di-reset antar task · 6c7f082
 - BUG-013 · `TaskError` diisi tetapi tidak pernah dibaca
 - CHORE-009 · Konstanta `TaskMode` dan `TaskType` untuk nama mode dan tipe task · 6be8be4 (belum dirilis)
+- CHORE-004 · Hapus sisa teks Colab di bot · 39c0418 (belum dirilis)

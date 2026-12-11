@@ -2,6 +2,8 @@
 
 Catatan lengkap semua patch (4.1 sampai 4.17) yang dibutuhkan agar bot berjalan di Arch Linux, dengan kode, perintah, dan pesan commit. Semua pesan commit berbahasa Inggris, **satu commit per langkah**, dan selalu `git add <file-spesifik>` (jangan `git add .`).
 
+> Path di dokumen ini memakai nama lama `colab_leecher` karena patch ini berlaku untuk branch `main`. Di branch `lokal` folder itu bernama `telegram_leecher`.
+
 | Patch | Berkas | Tujuan |
 |---|---|---|
 | 4.1 | `colab_leecher/__init__.py` | Path `credentials.json` relatif, `workdir` sesi |
