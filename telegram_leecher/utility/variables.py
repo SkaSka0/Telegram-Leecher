@@ -131,7 +131,7 @@ class BotTimes:
     current_time = time()
     start_time = datetime.now()
     task_start = datetime.now()
-    telegram_refresh_interval = 20
+    telegram_refresh_interval = 10
 
 
 class Paths:
