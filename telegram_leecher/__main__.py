@@ -47,20 +47,16 @@ def mode_prompt_text():
 @colab_bot.on_message(filters.command("start") & filters.private & owner_only)
 async def start(client, message):
     await message.delete()
-    text = "**Hey There, 👋🏼 It's Colab Leecher**\n\n◲ I am a Powerful File Transloading Bot 🚀\n◲ I can Transfer Files To Telegram or Your Google Drive From Various Sources 🦐\n\n◲ Version: <code>v" + __version__ + "</code>"
+    text = (
+        "**Hey There, 👋🏼 It's Telegram Leecher**\n\n"
+        "◲ I am a Powerful File Transloading Bot 🚀\n"
+        "◲ I can Transfer Files To Telegram or Your Local Disk From Various Sources 🦐\n\n"
+        "◲ Version: <code>v" + __version__ + "</code>"
+    )
     keyboard = InlineKeyboardMarkup(
-        [
-            [
-                InlineKeyboardButton(
-                    "Repository 🦄",
-                    url="https://github.com/XronTrix10/Telegram-Leecher",
-                ),
-                InlineKeyboardButton("Support 💝", url="https://t.me/Colab_Leecher"),
-            ],
-        ]
+        [[InlineKeyboardButton("Repository 🦄", url="https://github.com/SkaSka0/Telegram-Leecher")]]
     )
     await message.reply_text(text, reply_markup=keyboard)
-
 
 @colab_bot.on_message(filters.command("version") & filters.private & owner_only)
 async def version(client, message):
@@ -532,32 +528,18 @@ async def unzip_pswd(client, message):
 @colab_bot.on_message(filters.command("help") & filters.private & owner_only)
 async def help_command(client, message):
     msg = await message.reply_text(
-        "Send /start To Check If I am alive 🤨\n\nSend /colabxr and follow prompts to start transloading 🚀\n\nSend /settings to edit bot settings ⚙️\n\nSend /setname To Set Custom File Name 📛\n\nSend /zipaswd To Set Password For Zip File 🔐\n\nSend /unzipaswd To Set Password to Extract Archives 🔓\n\n⚠️ **You can ALWAYS SEND an image To Set it as THUMBNAIL for your files 🌄**",
+        "Send /start To Check If I am alive 🤨\n\n"
+        "Send /tupload, /ytupload, /lcupload or /drupload and follow the prompts to start transloading 🚀\n\n"
+        "Send /settings to edit bot settings ⚙️\n\n"
+        "Send /setname To Set Custom File Name 📛\n\n"
+        "Send /zipaswd To Set Password For Zip File 🔐\n\n"
+        "Send /unzipaswd To Set Password to Extract Archives 🔓\n\n"
+        "Send /version To See The Bot Version 🏷️\n\n"
+        "⚠️ **You can ALWAYS SEND an image To Set it as THUMBNAIL for your files 🌄**",
         quote=True,
-        reply_markup=InlineKeyboardMarkup(
-            [
-                [
-                    InlineKeyboardButton(
-                        "Instructions 📖",
-                        url="https://github.com/XronTrix10/Telegram-Leecher/wiki/INSTRUCTIONS",
-                    ),
-                ],
-                [
-                    InlineKeyboardButton(  # Opens a web URL
-                        "Channel 📣",
-                        url="https://t.me/Colab_Leecher",
-                    ),
-                    InlineKeyboardButton(  # Opens a web URL
-                        "Group 💬",
-                        url="https://t.me/Colab_Leecher_Discuss",
-                    ),
-                ],
-            ]
-        ),
     )
     await sleep(15)
     await message_deleter(message, msg)
 
-
-logging.info(f"Colab Leecher Started ! {version_text()}")
+logging.info(f"Bot Started ! {version_text()}")
 colab_bot.run()

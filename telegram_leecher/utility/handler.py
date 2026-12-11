@@ -14,7 +14,6 @@ from os import makedirs, path as ospath
 from telegram_leecher.uploader.telegram import upload_file
 from html import escape as html_escape
 from pyrogram.enums import ParseMode
-from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from telegram_leecher.utility.errors import TaskAbort
 from telegram_leecher.utility.variables import (
     BOT,
@@ -274,24 +273,7 @@ async def cancelTask(Reason: str):
                 logging.error(f"Error deleting status message: {de}")
 
             try:
-                await colab_bot.send_message(
-                    chat_id=OWNER,
-                    text=text,
-                    reply_markup=InlineKeyboardMarkup(
-                        [
-                            [
-                                InlineKeyboardButton(
-                                    "Channel 📣",
-                                    url="https://t.me/Colab_Leecher",
-                                ),
-                                InlineKeyboardButton(
-                                    "Group 💬",
-                                    url="https://t.me/Colab_Leecher_Discuss",
-                                ),
-                            ],
-                        ]
-                    ),
-                )
+                await colab_bot.send_message(chat_id=OWNER, text=text)
             except Exception as se:
                 logging.error(f"Error sending cancellation notice: {se}")
 
@@ -329,7 +311,7 @@ def warnings_report(warnings):
 
 async def SendLogs(is_leech: bool):
     final_text = f"<b>☘️ File Count:</b>  <code>{len(Transfer.sent_file)}</code>\n\n<b>📜 Logs:</b>\n"
-    l_ink = "⌬─────[「 Colab Usage 」](https://colab.research.google.com/drive/12hdEqaidRZ8krqj7rpnyDzg1dkKmvdvp)─────⌬"
+    l_ink = "⌬─────「 Task Report 」─────⌬"
 
     if is_leech:
         file_count = (
@@ -362,30 +344,8 @@ async def SendLogs(is_leech: bool):
         await MSG.sent_msg.reply_text(
             text=f"**SOURCE »** __[Here]({Messages.src_link})__" + last_text
         )
-        await MSG.status_msg.edit_text(
-            text=Messages.task_msg + l_ink + last_text,
-            reply_markup=InlineKeyboardMarkup(
-                [
-                    [
-                        InlineKeyboardButton(
-                            "Git Repo 🪲",
-                            url="https://github.com/XronTrix10/Telegram-Leecher",
-                        ),
-                    ],
-                    [
-                        InlineKeyboardButton(  # Opens a web URL
-                            "Channel 📣",
-                            url="https://t.me/Colab_Leecher",
-                        ),
-                        InlineKeyboardButton(  # Opens a web URL
-                            "Group 💬",
-                            url="https://t.me/Colab_Leecher_Discuss",
-                        ),
-                    ],
-                ]
-            ),
-        )
-
+        await MSG.status_msg.edit_text(text=Messages.task_msg + l_ink + last_text)
+        
         if is_leech:
             try:
                 final_texts = []
@@ -408,7 +368,6 @@ async def SendLogs(is_leech: bool):
                     MSG.status_msg = await MSG.status_msg.reply_text(text=fn_txt)
             except Exception as e:
                 Err = f"<b>Error Sending logs » </b><i>{e}</i>"
-                Err += f"\n\n<i>⚠️ If You are Unknown with this **ERROR**, Then Forward This Message in [Colab Leecher Discussion](https://t.me/Colab_Leecher_Discuss) Where [Xron Trix](https://t.me/XronTrix) may fix it</i>"
                 await MSG.status_msg.reply_text(text=Err)
 
         report_texts = []
