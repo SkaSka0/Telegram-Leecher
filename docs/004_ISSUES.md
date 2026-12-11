@@ -12,6 +12,7 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 | `FEAT` | Fitur atau peningkatan baru |
 | `CHORE` | Kebersihan repo, dokumentasi, tanpa perubahan perilaku |
 | `SEC` | Keamanan dan ketahanan |
+| `CFG` |	Perubahan konfigurasi aplikasi |
 | `TEST` | Uji yang tertunda ([002_TESTING.md](002_TESTING.md)) |
 
 **Status:** `ide` → `perlu-uji` (belum pasti ada) → `direncanakan` (sudah jelas, belum jalan) → `dikerjakan` → `selesai`.
