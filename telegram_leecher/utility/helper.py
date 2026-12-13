@@ -111,6 +111,18 @@ def skipped_notice(skipped, nothing_valid=False):
         text += f"\n\n<i>...and {len(skipped) - 15} more</i>"
     return text
 
+def shownName(name: str) -> str:
+    """Return the name to show in the download status.
+
+    Priority: the per-link [name], then the single custom name (only when the
+    task has exactly one link, so it is not repeated on every link of a
+    batch), then the original name.
+    """
+    if BOT.Options.link_name:
+        return BOT.Options.link_name
+    if BOT.Options.custom_name and len(BOT.SOURCE) == 1:
+        return BOT.Options.custom_name
+    return name
 
 def argValue(line):
     """Return the text inside an argument line such as [name], {password} or (password)."""

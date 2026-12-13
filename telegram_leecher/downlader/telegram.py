@@ -7,7 +7,7 @@ from os import path as ospath
 from telegram_leecher import tg_bot
 from telegram_leecher.utility.errors import LinkError
 from telegram_leecher.utility.variables import Transfer, Paths, Messages, BotTimes, BOT, MediaInbox
-from telegram_leecher.utility.helper import speedETA, getTime, sizeUnit, status_bar
+from telegram_leecher.utility.helper import shownName, speedETA, getTime, sizeUnit, status_bar
 
 def media_Of(message):
     """Return the downloadable media object of a message, or None."""
@@ -92,7 +92,7 @@ async def download_progress(current, total):
 async def TelegramDownload(link, num):
     media, message = await media_Identifier(link)
     name = media_Name(media, message)
-    shown = BOT.Options.link_name or name
+    shown = shownName(name)
 
     Messages.status_head = f"<b>📥 DOWNLOADING FROM » </b><i>🔗Link {str(num).zfill(2)}</i>\n\n<code>{shown}</code>\n"
     BotTimes.task_start = datetime.now()

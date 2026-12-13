@@ -10,12 +10,11 @@ from threading import Thread
 from os import makedirs, path as ospath
 from telegram_leecher.utility.errors import LinkError
 from telegram_leecher.utility.variables import YTDL, MSG, Messages, Paths, BOT
-from telegram_leecher.utility.helper import getTime, keyboard, sizeUnit, status_bar, sysINFO
-
+from telegram_leecher.utility.helper import getTime, keyboard, shownName, sizeUnit, status_bar, sysINFO
 
 async def YTDL_Status(link, num):
     name = await get_YT_Name(link)
-    shown = BOT.Options.link_name or name
+    shown = shownName(name)
 
     Messages.status_head = f"<b>📥 DOWNLOADING FROM » </b><i>🔗Link {str(num).zfill(2)}</i>\n\n<code>{shown}</code>\n"
     YTDL.error = ""
