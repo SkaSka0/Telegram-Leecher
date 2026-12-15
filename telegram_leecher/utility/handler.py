@@ -43,8 +43,8 @@ from telegram_leecher.utility.helper import (
 
 async def Leech(folder_path: str, remove: bool):
 
-    def copy_target(src_path: str, dst_root: str):
-        rel_path = ospath.relpath(src_path, folder_path)
+    def copy_target(src_path: str, dst_root: str, base: str = folder_path):
+        rel_path = ospath.relpath(src_path, base)
         dst_path = ospath.join(dst_root, rel_path)
         dst_dir = ospath.dirname(dst_path)
         if not ospath.exists(dst_dir):
@@ -96,7 +96,7 @@ async def Leech(folder_path: str, remove: bool):
                 os.rename(short_path, new_path)
 
                 if BOT.Mode.mode == TaskMode.LOCAL_MIRROR:
-                    copied = copy_target(new_path, Paths.local_mirror_dir)
+                    copied = copy_target(new_path, Paths.local_mirror_dir, Paths.temp_zpath)
                     if not BOT.State.task_going:
                         return
                     Transfer.up_bytes.append(os.stat(copied).st_size)
