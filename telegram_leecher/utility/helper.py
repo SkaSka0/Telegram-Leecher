@@ -416,9 +416,16 @@ def applyCustomName():
             logging.warning("Custom name skipped: more than one downloaded file")
             return
         current_name = ospath.join(Paths.down_path, entries[0])
-        new_name = ospath.join(Paths.down_path, BOT.Options.custom_name)
+        name = BOT.Options.custom_name
+        # Regular mode: add the original extension when the name has none.
+        # In Compress the name belongs to the archive, so it is left alone.
+        if BOT.Mode.type == TaskType.NORMAL and ospath.isfile(current_name):
+            ext = ospath.splitext(current_name)[1]
+            if ext and not name.lower().endswith(ext.lower()):
+                name += ext
+        new_name = ospath.join(Paths.down_path, name)
         os.rename(current_name, new_name)
-
+        
 
 def speedETA(start, done, total):
     percentage = (done / total) * 100
