@@ -160,13 +160,6 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Detail: ekstensi arsip didefinisikan dua kali dan berbeda: `sizeChecker` memakai `.zip .rar .7z .tar .gz`, `Unzip_Handler` menambah `.001` dan `.z01`. Mungkin disengaja (bagian split tidak perlu dipecah lagi), tetapi belum didokumentasikan, dan `.001` atau `.z01` di atas batas ukuran akan masuk jalur `archive`. `[".mkv", ".mp4"]` juga diulang di dua fungsi.
 - Rencana: tentukan dulu apakah perbedaannya disengaja (uji file `.001` di atas `SPLIT_SIZE_MB`), lalu satu definisi dengan komentar alasan.
 
-### CHORE-012 · Badge versi di README tidak sinkron dan melanggar aturan 005
-
-- Status: ide
-- Prioritas: rendah
-- Area: `README.md`, `docs/README.md`, [005_VERSIONING.md](005_VERSIONING.md)
-- Detail: badge `versi-0.4.1` masih tertulis, ganti dengan badge dinamis dari tag GitHub, bila repo sudah punya rilis.
-
 ---
 
 ## SEC
@@ -207,3 +200,4 @@ _(Format: `ID · judul · hash commit(opsional)`)_
 - BUG-013 · `TaskError` diisi tetapi tidak pernah dibaca
 - CHORE-009 · Konstanta `TaskMode` dan `TaskType` untuk nama mode dan tipe task · 6be8be4 (belum dirilis)
 - CHORE-004 · Hapus sisa teks Colab di bot · 39c0418 (belum dirilis)
+- CHORE-012 · Badge versi di README dinamis dari tag GitHub · 819bbc5
