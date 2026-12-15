@@ -57,8 +57,8 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | 10 | BUG-010 | `splitVideo` tidak membelah bila `ffprobe` gagal | ⬜ perlu-uji | Video rusak sudah tertangani BUG-008 |
 | 11 | BUG-016 | Nama task magnet menjadi `[METADATA]<hash>` | ⬜ perlu-uji | Konfirmasi di bot dulu; perbaikan kecil di `get_Aria2c_Name` |
 | 12 | BUG-017 | `get_Aria2c_Name` memblokir event loop | ⬜ perlu-uji | Buktikan dengan server yang menahan koneksi; gugur bila FEAT-005 (#17) dikerjakan lebih dulu |
-| 13 | CHORE-004 | Sisa teks Colab di bot | ✅ selesai | 11 Desember 2026, <39c0418. Teks `caution_msg` sengaja dipertahankan (bukan teks Colab). `colab_bot` diganti `tg_bot` di commit terpisah. Entri di `[Belum dirilis]` |
-| 14 | CHORE-012 | Badge versi di README basi dan melanggar aturan 005 | ⬜ ide | Lihat catatan di bawah |
+| 13 | CHORE-004 | Sisa teks Colab di bot | ✅ selesai | 11 Desember 2026, 39c0418. Teks `caution_msg` sengaja dipertahankan (bukan teks Colab). `colab_bot` diganti `tg_bot` di commit terpisah. Entri di `[Belum dirilis]` |
+| 14 | CHORE-012 | Badge versi di README basi dan melanggar aturan 005 | ✅ selesai | Lihat catatan di bawah |
 
 **Tahap 3: struktur dan keandalan**
 
