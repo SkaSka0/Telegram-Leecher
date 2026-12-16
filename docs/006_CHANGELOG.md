@@ -4,6 +4,10 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_V
 
 ## [Belum dirilis]
 
+### Diperbaiki
+
+- Bagian split hasil `/lcupload` untuk file di atas batas ukuran kini disalin ke `~/Downloads/Leecher`, tidak lagi ke folder `~/Downloads/Leeched_Files` di luar folder mirror (BUG-018).
+
 ### Diubah
 
 - Nama mode dan tipe task kini konstanta (`TaskMode`, `TaskType`) di `variables.py`, bukan string tersebar. Tanpa perubahan perilaku (CHORE-009).

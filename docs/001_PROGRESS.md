@@ -40,7 +40,7 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | 4 | BUG-007 | Perintah kedua tidak membatalkan prompt pertama | ⏭ dilewati | Ditutup oleh FEAT-011 (Tahap 1B) |
 | 5 | BUG-013 | `TaskError` tidak pernah dibaca | ✅ selesai | 10 Desember 2026, 5e1750f. Diganti `TaskAbort` lewat pembungkus `taskScheduler()` di atas `_run_task()`; kelas `TaskError` dihapus. Uji 7.20 |
 | 6 | CHORE-009 | Konstanta nama mode dan tipe task | ✅ selesai | 10 Desember 2026, 6be8be4. `StrEnum` `TaskMode` dan `TaskType` di `variables.py`; nilai string tetap sama. Entri di `[Belum dirilis]`, versi belum dinaikkan |
-| 7 | CHORE-011 | Satukan daftar ekstensi arsip dan video | ⬜ perlu-uji | Uji `.001` di atas batas split sebelum disatukan |
+| 7 | CHORE-011 | Satukan daftar ekstensi arsip dan video | ⬜ direncanakan | 16 Desember 2026: uji `.001`/`.z01` di atas batas split lolos (dibungkus zip split, isi identik; kontrol `.7z` dan Extract juga lolos), jadi perbedaannya disengaja. Uji ini menemukan BUG-NNN (bagian split `/lcupload` keluar dari folder mirror), sudah diperbaiki. Tinggal penyatuan daftar; `videoExtFix` kemungkinan kode mati, hapus di commit terpisah |
 | 8 | CHORE-010 | Angka dan batas tetap di satu tempat | ⬜ ide | Terakhir; keputusan `variables.py` atau `constants.py` |
 
 **Tahap 1B: antrean task** (prasyarat #2, #3, #5, dan #6 sudah selesai; sengaja tanpa nomor `#` agar rujukan di dokumen lain tidak bergeser)

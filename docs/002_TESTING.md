@@ -78,6 +78,28 @@ grep -n "SPLIT_SIZE_MB =" telegram_leecher/utility/variables.py
 
 Kirim `/lcupload`, tempel `http://127.0.0.1:8000/a.txt`, mode **Regular**. Hasil yang diharapkan: file muncul di `~/Downloads/Leecher/` (bukan di Telegram), dan pesan akhir `#LOCAL-MIRROR_COMPLETE`.
 
+**Uji B (BUG-NNN): file di atas batas split.** Semua bagian split harus tetap berada di `~/Downloads/Leecher/`. Butuh batas split diturunkan sementara, **jangan di-commit**:
+
+```fish
+mkdir -p /tmp/leech-fixtures
+head -c 7340032 /dev/urandom > /tmp/leech-fixtures/big.bin
+sed -i 's/SPLIT_SIZE_MB = 1950/SPLIT_SIZE_MB = 2/' telegram_leecher/utility/variables.py
+rm -rf ~/Downloads/Leeched_Files
+rm -f ~/Downloads/Leecher/big.bin*
+```
+
+Kirim `/lcupload`, tempel `http://127.0.0.1:8000/big.bin`, mode **Regular**. Hasil yang benar: `big.bin.z01`, `.z02`, `.z03`, dan `big.bin.zip` ada di `~/Downloads/Leecher/`, dan folder `~/Downloads/Leeched_Files` **tidak ada**. Sebelum perbaikan, bagian-bagian itu mendarat di `~/Downloads/Leeched_Files`.
+
+```fish
+test -e ~/Downloads/Leeched_Files; and echo ADA; or echo tidak-ada
+7z x -y -o/tmp/chk-b ~/Downloads/Leecher/big.bin.zip
+cmp /tmp/chk-b/big.bin /tmp/leech-fixtures/big.bin; and echo identik
+git checkout -- telegram_leecher/utility/variables.py
+grep -n "SPLIT_SIZE_MB =" telegram_leecher/utility/variables.py
+```
+
+Hasil yang benar: `tidak-ada`, `identik`, dan `SPLIT_SIZE_MB = 1950`. Setelah uji, `pgrep -a aria2c; pgrep -a zip; pgrep -a 7z` harus kosong.
+
 ### 7.9 `/drupload` ✅
 
 Pakai **folder salinan**, bukan folder data asli:
