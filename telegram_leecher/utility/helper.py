@@ -348,7 +348,7 @@ def convertIMG(image_path):
 
 def sysINFO():
     ram_usage = psutil.Process(os.getpid()).memory_info().rss
-    disk_usage = psutil.disk_usage("/")
+    disk_usage = psutil.disk_usage(Paths.HOME_DIR)
     cpu_usage_percent = psutil.cpu_percent()
 
     string = "\n\n⌬─────「 System Usage 」─────⌬\n"
