@@ -15,6 +15,10 @@ mkdir -p /tmp/leech-fixtures
 python3 -m http.server 8000 --bind 127.0.0.1 -d /tmp/leech-fixtures
 ```
 
+### Catatan path `/drupload`
+
+Bot hanya menerima **path absolut di dalam folder home**. Di perintah fish, `~/drtest` berlaku, tetapi ke bot kirim hasil `echo ~/drtest` (misalnya `/home/<user>/drtest`). Folder uji `/drupload` dibuat di home, bukan di `/tmp`.
+
 ### 7.1 Direct link ✅
 
 `/tupload` → tempel link GitHub → **Regular**. Hasil: `Name » custom_thmb.jpg`, `1 Files`, foto sampai di dump. Uji kegagalan (link yang diblokir) harus menghasilkan `#TASK_STOPPED` dengan `Reason`, **bukan** `#LEECH_COMPLETE`.
@@ -105,19 +109,19 @@ Hasil yang benar: `tidak-ada`, `identik`, dan `SPLIT_SIZE_MB = 1950`. Setelah uj
 Pakai **folder salinan**, bukan folder data asli:
 
 ```fish
-mkdir -p /tmp/drtest/sub
-cp /tmp/leech-fixtures/clip.mov /tmp/drtest/
-cp /tmp/leech-fixtures/a.txt /tmp/drtest/sub/
-find /tmp/drtest -type f | sort > /tmp/drtest.before
+mkdir -p ~/drtest/sub
+cp /tmp/leech-fixtures/clip.mov ~/drtest/
+cp /tmp/leech-fixtures/a.txt ~/drtest/sub/
+find ~/drtest -type f | sort > /tmp/drtest.before
 ```
 
-Kirim `/drupload`, tempel `/tmp/drtest`, mode **Regular**. Setelah selesai:
+Kirim `/drupload`, tempel `~/drtest`, mode **Regular**. Setelah selesai:
 
 ```fish
-find /tmp/drtest -type f | sort | diff - /tmp/drtest.before; and echo "folder asli utuh"
+find ~/drtest -type f | sort | diff - /tmp/drtest.before; and echo "folder asli utuh"
 ```
 
-Hasil yang benar: `folder asli utuh` (bukti patch 4.7 bekerja: `clip.mov` tidak dikonversi atau dihapus). Uji juga Compress pada folder yang sama, lalu path di luar `/home` (misalnya `/tmp/...` seperti di atas) harus dikenali (bukti patch 4.5).
+Hasil yang benar: `folder asli utuh` (bukti patch 4.7 bekerja: `clip.mov` tidak dikonversi atau dihapus). Uji juga Compress pada folder yang sama. Path di luar folder home harus **ditolak** (lihat [7.22](#722-batas-path-drupload-dan-disk-free-sec-002-bug-019-)).
 
 ### 7.10 Tombol Cancel ✅
 
@@ -251,10 +255,10 @@ head -c 6291456 /dev/urandom > big.bin
 head -c 6291456 /dev/urandom > rusak.mp4
 popd
 
-mkdir -p /tmp/drtest/sub
-cp /tmp/leech-fixtures/clip.mov /tmp/drtest/
-cp /tmp/leech-fixtures/a.txt /tmp/drtest/sub/
-find /tmp/drtest -type f | sort > /tmp/drtest.before
+mkdir -p ~/drtest/sub
+cp /tmp/leech-fixtures/clip.mov ~/drtest/
+cp /tmp/leech-fixtures/a.txt ~/drtest/sub/
+find ~/drtest -type f | sort > /tmp/drtest.before
 
 mkdir -p /tmp/nozip-bin
 for t in bash dirname aria2c ffmpeg ffprobe 7z unrar tar git
@@ -278,7 +282,7 @@ Uji D dan E butuh bot yang dijalankan tanpa `zip` di PATH: `env PATH=/tmp/nozip-
 | B | Extract, `enc.zip`, `(pa ss"x)` | Dua file, `a.txt` dan `b.txt` (regresi, sandi benar) |
 | C | Regular, `rusak.mp4`, batas split 2 MB | `#TASK_STOPPED` dengan `ffmpeg failed with exit code ...`; tidak ada bagian `.part` yang terkirim |
 | D | Compress, `a.txt`, bot tanpa `zip` | `#TASK_STOPPED`, `zip could not be started. Is it installed?` |
-| E | `/drupload` Compress pada `/tmp/drtest`, bot tanpa `zip` | Gagal dengan alasan yang sama; folder asli utuh (`find /tmp/drtest -type f \| sort \| diff - /tmp/drtest.before`) |
+| E | `/drupload` Compress pada `~/drtest`, bot tanpa `zip` | Gagal dengan alasan yang sama; folder asli utuh (`find ~/drtest -type f \| sort \| diff - /tmp/drtest.before`) |
 | F | Cancel saat `ZIPPING` (`big.bin`, batas split normal) | Hanya satu `#TASK_STOPPED` (`User Cancelled !`), tanpa pesan kedua |
 | G | Regresi: 7.2 A sampai C, 7.6 A dan B, 7.7 A dan B, 7.9, 7.10 | Sama seperti sebelumnya |
 
@@ -388,13 +392,13 @@ python3 -m http.server 8000 --bind 127.0.0.1 -d /tmp/leech-fixtures
 Untuk uji A, buat folder sumber (hapus sendiri saat prosedur menyuruh):
 
 ```fish
-mkdir -p /tmp/drtest-hilang
-printf 'halo\n' > /tmp/drtest-hilang/a.txt
+mkdir -p ~/drtest-hilang
+printf 'halo\n' > ~/drtest-hilang/a.txt
 ```
 
 | Uji | Input | Hasil yang benar |
 |---|---|---|
-| A | `/drupload`, kirim `/tmp/drtest-hilang`, **hapus folder** (`rm -rf /tmp/drtest-hilang`), lalu tekan Regular | `#TASK_STOPPED`, `Reason » Processing Error: The provided directory path does not exist.`; pesan `#STARTING_TASK` hilang. Sebelum perbaikan: pesan itu tertinggal tanpa pemberitahuan |
+| A | `/drupload`, kirim `~/drtest-hilang`, **hapus folder** (`rm -rf ~/drtest-hilang`), lalu tekan Regular | `#TASK_STOPPED`, `Reason » Processing Error: The provided directory path does not exist.`; pesan `#STARTING_TASK` hilang. Sebelum perbaikan: pesan itu tertinggal tanpa pemberitahuan |
 | B | Setelah A, `/tupload` dengan `http://127.0.0.1:8000/a.txt`, Regular | Task baru berjalan normal |
 | C | Regresi: 7.9 (Regular dan Compress), 7.15 A, 7.10 | Sama seperti sebelumnya |
 
@@ -421,3 +425,37 @@ Untuk uji D, simpan server dari [7.12](#712-regresi-batch-resilience-) sebagai `
 | C | Log startup | `Bot Started !` diikuti versi |
 | D | `http://127.0.0.1:8001/lambat.bin`, Cancel saat `DOWNLOADING` | `#TASK_STOPPED` tanpa tombol; `pgrep -a aria2c` kosong |
 | E | `grep -rniI "colab" telegram_leecher/ --include="*.py"` | Kosong |
+
+### 7.22 Batas path `/drupload` dan Disk Free (SEC-002, BUG-019) ✅
+
+`/drupload` hanya menerima path yang ada di dalam folder home, dan `DISK Free` di status dibaca dari partisi folder home. Isi `/tmp` hilang saat PC di-restart, jadi buat ulang fixture dulu (`/tmp/luar-home` sengaja di luar home):
+
+```fish
+mkdir -p ~/drtest-uji/sub
+printf 'halo\n' > ~/drtest-uji/sub/a.txt
+find ~/drtest-uji -type f | sort > /tmp/drtest-uji.before
+mkdir -p /tmp/luar-home
+printf 'rahasia\n' > /tmp/luar-home/x.txt
+ln -sfn /tmp/luar-home ~/tautan-keluar
+echo ~/drtest-uji
+```
+
+| Uji | Input (`/drupload`, Regular) | Hasil yang benar |
+|---|---|---|
+| A | `/etc` | Balasan `Skipped 1 line(s)` dengan alasan `path is outside the home folder`; tidak ada task |
+| B | `/tmp/luar-home` | Sama seperti A |
+| C | `/home/<user>/tautan-keluar` (symlink ke luar home) | Ditolak dengan alasan yang sama |
+| D | `/home/<user>/drtest-uji/../../../etc` | Ditolak (`..` di-resolve ke `/etc`) |
+| E | `/home/<user>/drtest-uji` | Task jalan, `a.txt` terkirim; `find ~/drtest-uji -type f \| sort \| diff - /tmp/drtest-uji.before` kosong |
+| F | Dua baris: `/home/<user>/drtest-uji` dan `/etc` | Satu pemberitahuan untuk `/etc`, task tetap jalan untuk path yang valid |
+| G | Path home dihapus (`rm -rf ~/drtest-uji`) sebelum menekan mode | `#TASK_STOPPED`, `Reason » Processing Error: The provided directory path does not exist.` |
+| H | Bandingkan `DISK Free` di pesan status dengan `df -h ~`, lalu `df -h /` | Angkanya sama dengan `df -h ~`; bila `/home` partisi terpisah, berbeda dari `df -h /` |
+| I | Regresi: 7.9 (Regular dan Compress), 7.10, 7.20 | Sama seperti sebelumnya |
+
+Setelah uji:
+
+```fish
+rm -rf ~/drtest-uji ~/tautan-keluar /tmp/luar-home /tmp/drtest-uji.before
+pgrep -a aria2c; pgrep -a ffmpeg
+git status --short
+```

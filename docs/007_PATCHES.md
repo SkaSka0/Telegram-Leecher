@@ -183,6 +183,8 @@ git add colab_leecher/utility/helper.py
 git commit -m "fix(helper): detect any existing absolute path in isLink" -m "The old check only matched strings containing /content/ or /home, so paths such as /mnt or /run/media were ignored by /drupload. Accept the first line if it is an absolute path that exists on disk, and guard against empty messages."
 ```
 
+> Diperbarui (belum dirilis): `isLink` tetap mengenali path absolut apa pun yang ada, tetapi `/drupload` kini hanya menerima path di dalam folder home lewat `drupload_path_error()` di `helper.py` (SEC-002). Path di luar home dilewati dengan pemberitahuan.
+
 ### 4.6 Ganti `GPUtil` (`utility/converters.py`)
 
 ```fish

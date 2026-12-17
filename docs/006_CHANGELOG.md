@@ -4,8 +4,13 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_V
 
 ## [Belum dirilis]
 
+### Keamanan
+
+- `/drupload` hanya menerima path di dalam folder home; .. dan symlink di-resolve (SEC-002).
+
 ### Diperbaiki
 
+- Baris `DISK Free` di status task kini dibaca dari folder home, tempat `BOT_WORK` berada, bukan dari `/`. Bila `/home` partisi terpisah, angka sebelumnya salah (BUG-019).
 - Bagian split hasil `/lcupload` untuk file di atas batas ukuran kini disalin ke `~/Downloads/Leecher`, tidak lagi ke folder `~/Downloads/Leeched_Files` di luar folder mirror (BUG-018).
 
 ### Diubah

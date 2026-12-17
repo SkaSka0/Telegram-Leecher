@@ -64,7 +64,7 @@ Daftar paket lengkap (termasuk yang opsional), isi `credentials.json`, lokasi da
 | `/tupload` | Unduh dari link, unggah ke Telegram |
 | `/ytupload` | Sama, tetapi semua link diproses yt-dlp |
 | `/lcupload` | Unduh dari link, salin ke `~/Downloads/Leecher` |
-| `/drupload` | Unggah folder atau file lokal (kirim path absolut) |
+| `/drupload` | Unggah folder atau file lokal (kirim path absolut di dalam folder home) |
 | `/settings` | Pengaturan bot |
 | `/version` | Versi dan metadata build (`./run.sh --version` tanpa menjalankan bot) |
 

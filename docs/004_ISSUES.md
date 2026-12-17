@@ -165,13 +165,7 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 
 ## SEC
 
-### SEC-002 · `/drupload` menerima path absolut apa pun
-
-- Status: ide
-- Prioritas: rendah
-- Area: `utility/helper.py` (`isLink`), `utility/task_manager.py`
-- Detail: patch 4.5 sengaja membuka semua path yang ada di disk. Pertimbangkan daftar folder yang diizinkan.
-
+_(Tidak ada entri terbuka.)_
 
 ## Selesai
 
@@ -203,3 +197,5 @@ _(Format: `ID · judul · hash commit(opsional)`)_
 - CHORE-004 · Hapus sisa teks Colab di bot · 39c0418 (belum dirilis)
 - CHORE-012 · Badge versi di README dinamis dari tag GitHub · 819bbc5
 - BUG-018 · Bagian split `/lcupload` tersimpan di `~/Downloads/Leeched_Files`, bukan `~/Downloads/Leecher` · 1cc5a2c (belum dirilis)
+- SEC-002 · `/drupload` menerima path absolut apa pun · 353371a
+- BUG-019 · `Disk Free` di status kini dibaca dari folder home. c4ff48e

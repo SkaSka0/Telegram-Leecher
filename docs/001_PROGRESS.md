@@ -25,6 +25,7 @@ Berkas ini menyimpan **apa yang sudah dan belum dikerjakan, beserta urutannya**.
 | Peringatan torrent Colab dihapus (BUG-012) dan Cancel saat aria2c diam (BUG-015), rilis 0.5.0 | ✅ Selesai |
 | Global modul ke state bersama, `global` tak terpakai dihapus (CHORE-007), rilis 0.5.1 | ✅ Selesai |
 | Metode `reset()` per task (CHORE-008, BUG-014) dan `TaskError` diganti `TaskAbort` (BUG-013), rilis 0.5.2 | ✅ Selesai |
+| `/drupload` dibatasi ke folder home (SEC-002) dan `Disk Free` dari folder home (BUG-019) | ✅ Selesai |
 
 ### Belum dikerjakan (urut dari yang pertama)
 
@@ -83,7 +84,6 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | Entri | Isi | Status | Catatan |
 |---|---|---|---|
 | Paket Google Drive: FEAT-004, CHORE-002, BUG-006, uji 7.5 | Token Drive, ganti `google_auth.py`, saring shortcut Docs/Sheets | ⏸ ditunda ([008_GDRIVE.md](008_GDRIVE.md)) | Kerjakan sepaket bila butuh Drive. Ikut diverifikasi: patch `gDownloadFile` (hapus file lama sebelum menulis, **dipatch, belum diuji**) dan skenario token dicabut, format lama, berkas hilang di `build_service` |
-| SEC-002 | `/drupload` menerima path absolut apa pun | ide | Pertimbangkan daftar folder yang diizinkan |
 | FEAT-001 | Nama file YouTube berupa judul | ide | |
 | FEAT-002 | `/setname`, `/zipaswd`, `/unzipaswd` bertahan antar link | ide | |
 | Multi-task | Dukungan lebih dari satu task | tidak dikerjakan | Buka lagi hanya bila ada kebutuhan nyata |
@@ -133,3 +133,5 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | Teks `caution_msg` dipertahankan saat CHORE-004 (11 Desember 2026) | Isinya bukan teks Colab dan dipakai sebagai pengingat di bawah status task. Hanya label `Colab Usage` yang diganti `System Usage` |
 | Tombol Channel, Group, Git Repo, dan Instructions milik proyek asli dihapus; `/start` memakai satu tombol ke repositori fork (11 Desember 2026) | Semuanya menunjuk ke proyek Colab asli. Kredit tetap ada di README, `/version`, dan baris hak cipta berkas |
 | Objek klien `colab_bot` diganti `tg_bot` (11 Desember 2026) | Nama lama sisa versi Colab, dan `tg_bot` tidak membingungkan dengan kelas `BOT`. Folder paket sudah `telegram_leecher` |
+| `/drupload` hanya menerima path di dalam folder home; `..` dan symlink di-resolve, dan pemeriksaan diulang saat task mulai (17 Desember 2026) | Path absolut apa pun dulu diterima, jadi akun owner bisa mengunggah file dari mana saja di disk. Folder home cukup untuk pemakaian harian, dan tilde tidak diterima karena bot hanya menerima path absolut |
+| `Disk Free` dibaca dari folder home lewat `Paths.HOME_DIR` (17 Desember 2026) | `BOT_WORK` ada di bawah home. Pada `/home` terpisah, `/` menampilkan ruang yang salah |

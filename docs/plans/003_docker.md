@@ -71,6 +71,7 @@ Variabel baru yang dibutuhkan Docker (lihat "Perubahan kode"):
 | `SESSION_DIR` | root repo | `/data/state/session` |
 | `MIRROR_DIR` | `~/Downloads/Leecher` | `/data/mirror` |
 | `LEECHER_BUILD` | kosong (pakai `git describe`) | diisi saat build |
+| `DRUPLOAD_ROOT` | folder home (`Paths.HOME_DIR`) | `/data/host` |
 
 Tanpa variabel itu, perilaku bot di luar Docker **tidak berubah**.
 
@@ -119,6 +120,7 @@ Kecil, dan semuanya harus mempertahankan perilaku bawaan bila variabel tidak dii
 | `telegram_leecher/__init__.py` | `workdir` Client membaca `SESSION_DIR` bila ada (bawaan: root repo). `my_bot.session` harus berada di volume |
 | `telegram_leecher/_version.py` | `git_build()` membaca `LEECHER_BUILD` lebih dulu |
 | `.gitignore` | Tambah `.env`, `data/`; hapus entri `telegram_leecher/Thumbnail.jpg` bila `THMB_PATH` sudah pindah |
+| `telegram_leecher/utility/variables.py`, `utility/helper.py` | `Paths.HOME_DIR` membaca `DRUPLOAD_ROOT` bila ada. Itu batas path `/drupload` (SEC-002). Pembacaan `Disk Free` di `sysINFO()` diarahkan ke `DATA_DIR`, karena di container `HOME` adalah `/tmp` |
 
 Karena ini mengubah kode, rilisnya **MINOR** (`1.1.0` bila 1.0.0 sudah terbit).
 
@@ -277,6 +279,7 @@ Langkah 2 sampai 4 harus lolos uji bot di luar Docker (`./run.sh`, regresi Regul
 - **Disk.** `BOT_WORK` besar; volume di partisi kecil membuat unduhan gagal (aria2c exit 9, sudah ditangani sebagai `TaskAbort`).
 - **yt-dlp cepat usang.** Image yang lama dibangun bisa gagal untuk YouTube.
 - **Jaringan uji.** Container tidak bisa memakai `127.0.0.1` milik host; server uji harus dibuka di `0.0.0.0` hanya selama uji.
+- **Batas path `/drupload`.** Tanpa `DRUPLOAD_ROOT=/data/host`, `/drupload` di container selalu menolak karena `HOME` adalah `/tmp` dan mount sumber ada di `/data/host`.
 
 ## Pertanyaan terbuka
 
