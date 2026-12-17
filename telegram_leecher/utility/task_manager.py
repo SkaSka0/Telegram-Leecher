@@ -13,6 +13,7 @@ from telegram_leecher import OWNER, tg_bot, DUMP_ID
 from telegram_leecher.downlader.manager import calDownSize, get_d_name, downloadManager
 from telegram_leecher.utility.errors import TaskAbort
 from telegram_leecher.utility.helper import (
+    drupload_path_error,
     getSize,
     applyCustomName,
     keyboard,
@@ -90,6 +91,10 @@ async def _run_task():
     )
 
     if is_dir:
+        for path in BOT.SOURCE:
+            error = drupload_path_error(path)
+            if error:
+                raise TaskAbort(f"The provided directory {error}.")
         if not ospath.exists(BOT.SOURCE[0]):
             raise TaskAbort("The provided directory path does not exist.")
         if not ospath.exists(Paths.temp_dirleech_path):

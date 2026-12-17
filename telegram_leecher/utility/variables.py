@@ -146,6 +146,7 @@ class Paths:
     down_path = BASE_DOWN_PATH
     temp_dirleech_path = f"{WORK_PATH}/dir_leech_temp"
     local_mirror_dir = str(_P.home() / "Downloads" / "Leecher")
+    HOME_DIR = str(_P.home())
     temp_zpath = f"{WORK_PATH}/Leeched_Files"
     temp_unzip_path = f"{WORK_PATH}/Unzipped_Files"
     temp_files_dir = f"{WORK_PATH}/leech_temp"

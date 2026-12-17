@@ -68,6 +68,22 @@ def is_torrent(link):
 UNSUPPORTED_DOMAINS = ("mega.nz", "terabox", "1024tera")
 
 
+def drupload_path_error(path: str) -> str | None:
+    """Return why `path` cannot be used by /drupload, or None when it is fine.
+
+    Only an existing absolute path inside the home directory is accepted.
+    `..` and symlinks are resolved first, so a link inside the home folder
+    that points outside it is refused too.
+    """
+    if not ospath.isabs(path) or not ospath.exists(path):
+        return "path does not exist"
+    home = ospath.realpath(Paths.HOME_DIR)
+    real = ospath.realpath(path)
+    if ospath.commonpath([real, home]) != home:
+        return "path is outside the home folder"
+    return None
+
+
 def split_sources(lines, mode):
     """Split user lines into valid sources and (line, reason) pairs that were skipped."""
     valid, skipped = [], []
@@ -77,10 +93,11 @@ def split_sources(lines, mode):
         if not line:
             continue
         if mode == TaskMode.DIR_LEECH:
-            if ospath.isabs(line) and ospath.exists(line):
+            error = drupload_path_error(line)
+            if error is None:
                 valid.append(line)
             else:
-                skipped.append((line, "path does not exist"))
+                skipped.append((line, error))
             continue
         if any(d in line for d in UNSUPPORTED_DOMAINS):
             skipped.append((line, "Mega and Terabox are not supported"))

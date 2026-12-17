@@ -90,8 +90,8 @@ async def directory_upload(client, message):
     BOT.Mode.mode = TaskMode.DIR_LEECH
     BOT.Mode.ytdl = False
 
-    text = "<b>⚡ Send Me FOLDER PATH 🔗»</b>\n\n🦀 Below is an example\n\n<code>/home/user/Downloads/bot</code>"
-
+    text = "<b>⚡ Send Me FOLDER PATH 🔗»</b>\n\n🦀 Below is an example\n\n<code>/home/user/Downloads/bot</code>\n\n<i>Only paths inside your home folder are accepted.</i>"
+    
     src_request_msg = await task_starter(message, text)
 
 
