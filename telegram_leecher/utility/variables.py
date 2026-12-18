@@ -55,6 +55,8 @@ class BOT:
         link_name = ""
         zip_pswd = ""
         unzip_pswd = ""
+        referer = ""
+        origin = ""
 
     class Mode:
         mode = TaskMode.LEECH

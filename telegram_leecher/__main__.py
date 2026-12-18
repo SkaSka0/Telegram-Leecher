@@ -15,6 +15,7 @@ from .downlader.telegram import media_Of, media_Name
 from ._version import __version__, details, version_text
 from .utility.helper import (
     isLink,
+    normalize_header,
     setThumbnail,
     message_deleter,
     send_settings,
@@ -22,6 +23,7 @@ from .utility.helper import (
     skipped_notice,
     argValue,
     names_notice,
+    headerArg,
 )
 
 owner_only = filters.user(OWNER)
@@ -136,6 +138,8 @@ async def handle_url(client, message):
     BOT.Options.custom_name = ""
     BOT.Options.zip_pswd = ""
     BOT.Options.unzip_pswd = ""
+    BOT.Options.referer = ""
+    BOT.Options.origin = ""
     BOT.SOURCE_NAMES = []
 
     if src_request_msg:
@@ -144,10 +148,28 @@ async def handle_url(client, message):
         temp_source = [l.strip() for l in message.text.splitlines() if l.strip()]
 
         # Argument lines sit at the bottom of the message, in any order:
-        # [name] (one per link), {zip password} and (unzip password).
+        # [name] (one per link), {zip password}, (unzip password),
+        # referer: URL and origin: URL.
         names = []
-        while temp_source and temp_source[-1][0] in "[{(":
-            line = temp_source.pop()
+        while temp_source:
+            line = temp_source[-1]
+            header = headerArg(line)
+            if line[0] not in "[{(" and header is None:
+                break
+            temp_source.pop()
+            if header is not None:
+                key, raw = header
+                clean = normalize_header(key, raw)
+                if clean is None:
+                    await message.reply_text(
+                        f"<b>⚠️ No task was started</b>\n"
+                        f"<i>The <code>{key}</code> line needs a valid http(s) URL. "
+                        "Send your links again.</i>",
+                        quote=True,
+                    )
+                    return
+                setattr(BOT.Options, key, clean)
+                continue
             value = argValue(line)
             if line[0] == "[":
                 names.insert(0, value.strip())

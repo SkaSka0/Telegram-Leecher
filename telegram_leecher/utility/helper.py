@@ -116,6 +116,36 @@ def split_sources(lines, mode):
     return valid, skipped
 
 
+def headerArg(line):
+    """Return (key, value) for a `referer:` or `origin:` line, else None."""
+    key, sep, value = line.partition(":")
+    key = key.strip().lower()
+    if key == "referrer":
+        key = "referer"
+    if sep and key in ("referer", "origin"):
+        return key, value.strip()
+    return None
+
+
+def normalize_header(key, value):
+    """Return the cleaned header value, or None when it is not a valid http(s) URL."""
+    parsed = urlparse(value)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        return None
+    if key == "origin":
+        return f"{parsed.scheme}://{parsed.netloc}"
+    return value
+
+
+def ytdl_headers() -> dict[str, str]:
+    headers: dict[str, str] = {}
+    if BOT.Options.referer:
+        headers["Referer"] = BOT.Options.referer
+    if BOT.Options.origin:
+        headers["Origin"] = BOT.Options.origin
+    return headers
+
+
 def skipped_notice(skipped, nothing_valid=False):
     """Build the Telegram message that lists the skipped lines."""
     text = f"<b>⚠️ Skipped {len(skipped)} line(s)</b>"
