@@ -10,7 +10,7 @@ from threading import Thread
 from os import makedirs, path as ospath
 from telegram_leecher.utility.errors import LinkError
 from telegram_leecher.utility.variables import YTDL, MSG, Messages, Paths, BOT
-from telegram_leecher.utility.helper import getTime, keyboard, shownName, sizeUnit, status_bar, sysINFO
+from telegram_leecher.utility.helper import getTime, keyboard, shownName, sizeUnit, status_bar, sysINFO, ytdl_headers
 
 async def YTDL_Status(link, num):
     name = await get_YT_Name(link)
@@ -169,6 +169,7 @@ def YouTubeDL(url):
         "writesubtitles": "srt",  # Enable subtitles download
         "extractor_args": {"subtitlesformat": "srt"},  # Extract subtitles in SRT format
         "logger": MyLogger(),
+        "http_headers": ytdl_headers(),
     }
 
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -211,7 +212,7 @@ def YouTubeDL(url):
             YTDL.error = _clean_error(e)
 
 async def get_YT_Name(link):
-    with yt_dlp.YoutubeDL({"logger": MyLogger()}) as ydl:
+    with yt_dlp.YoutubeDL({"logger": MyLogger(), "http_headers": ytdl_headers()}) as ydl:  # type: ignore
         try:
             info = ydl.extract_info(link, download=False)
             if "title" in info and info["title"]:
