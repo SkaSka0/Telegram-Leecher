@@ -106,7 +106,7 @@ Persistensi ke disk, reorder, batas panjang antrean, dan task paralel (bot tetap
 4. `refactor(media): keep queued media until its job ends and refetch it by message id`
 5. `feat(queue): accept commands while a task is running and enqueue the job`
 6. `feat(queue): add /queue, /cancel, /cancelall, /clearqueue and per-job cancel`
-7. `chore(release): v0.6.0` + `git tag -a v0.6.0 -m "v0.6.0"`
+7. `chore(release): v0.x.0` + `git tag -a v0.x.0 -m "v0.x.0"`
 
 Langkah 1 sampai 4 tidak boleh mengubah perilaku, jadi setelah masing-masing jalankan regresi Regular, Compress, Extract, `/lcupload`, dan Cancel. Langkah 5 baru membuka antrean. Periksa juga cabang `ytdl-true`/`ytdl-false` di `handle_options`: tidak ada keyboard yang mengirimnya, hapus bila terbukti tak terpakai (`grep -rn "ytdl-true" telegram_leecher/`), bila tidak, arahkan lewat runner yang sama.
 
@@ -168,6 +168,6 @@ Setelah tiap uji, `pgrep -a aria2c; pgrep -a ffmpeg` harus kosong dan `git statu
 3. `/queue`, tombol Batal per job, `/clearqueue`, dan (ditambah 9 Desember 2026) `/cancel` serta `/cancelall`; tanpa reorder.
 4. `/settings` tetap global, berlaku saat eksekusi.
 5. Antrean hanya di memori, tanpa batas panjang.
-6. Rilis MINOR `0.6.0`, dikerjakan setelah Tahap 1 `variables.py`.
+6. Rilis MINOR berikutnya (`0.x.0`; nomor ditentukan saat rilis), dikerjakan setelah Tahap 1 `variables.py`.
 7. BUG-007 ditutup oleh FEAT-011.
 8. (9 Desember 2026) Tombol Cancel dan `/cancel` hanya membatalkan task yang berjalan; `/clearqueue` tetap dipertahankan untuk mengosongkan antrean saja; `/cancelall` membuang antrean lalu membatalkan task yang berjalan. Dikerjakan di langkah 6, bukan terpisah, karena sebelum langkah 5 belum ada antrean yang dibedakan dari task berjalan.

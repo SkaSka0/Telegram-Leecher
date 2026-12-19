@@ -48,7 +48,7 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 
 | # | Entri | Isi | Status | Catatan |
 |---|---|---|---|---|
-| 1B | FEAT-011 | Antrean task: Draft, Job, runner, `/queue`, `/cancel`, `/cancelall`, `/clearqueue` | ⬜ direncanakan | Rilis 0.6.0; uji 7.19 ([plans/004_queue.md](plans/004_queue.md)). Menutup BUG-007, jadi #4 dilewati. Harus sebelum #16 (CHORE-005) dan sebelum rilis 1.0.0 |
+| 1B | FEAT-011 | Antrean task: Draft, Job, runner, `/queue`, `/cancel`, `/cancelall`, `/clearqueue` | ⬜ direncanakan | Rilis MINOR berikutnya (0.x.0); uji 7.19 ([plans/004_queue.md](plans/004_queue.md)). Menutup BUG-007, jadi #4 dilewati. Harus sebelum #16 (CHORE-005) dan sebelum rilis 1.0.0 |
 
 **Tahap 2: verifikasi bug yang belum pasti dan perapian**
 

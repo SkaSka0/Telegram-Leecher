@@ -362,7 +362,7 @@ Setelah tiap uji, `pgrep -a aria2c` harus kosong.
 
 ### 7.19 Antrean task (FEAT-011) ⏸
 
-Ditunda sampai FEAT-011 dikerjakan (rilis 0.6.0). Matriks 21 skenario, termasuk `/queue`, `/cancel`, `/cancelall`, dan `/clearqueue`, ada di [plans/004_queue.md](plans/004_queue.md#matriks-uji-uji-719-di-002_testingmd).
+Ditunda sampai FEAT-011 dikerjakan (rilis MINOR berikutnya, 0.x.0). Matriks 21 skenario, termasuk `/queue`, `/cancel`, `/cancelall`, dan `/clearqueue`, ada di [plans/004_queue.md](plans/004_queue.md#matriks-uji-uji-719-di-002_testingmd).
 
 Isi `/tmp` hilang saat PC di-restart, jadi buat ulang fixture dulu:
 
