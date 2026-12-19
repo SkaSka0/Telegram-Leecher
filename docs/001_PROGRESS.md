@@ -86,6 +86,7 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | Paket Google Drive: FEAT-004, CHORE-002, BUG-006, uji 7.5 | Token Drive, ganti `google_auth.py`, saring shortcut Docs/Sheets | ⏸ ditunda ([008_GDRIVE.md](008_GDRIVE.md)) | Kerjakan sepaket bila butuh Drive. Ikut diverifikasi: patch `gDownloadFile` (hapus file lama sebelum menulis, **dipatch, belum diuji**) dan skenario token dicabut, format lama, berkas hilang di `build_service` |
 | FEAT-001 | Nama file YouTube berupa judul | ide | |
 | FEAT-002 | `/setname`, `/zipaswd`, `/unzipaswd` bertahan antar link | ide | |
+| FEAT-013 | Impersonate browser untuk yt-dlp | ide | Hanya bila ada situs nyata yang butuh; prasyarat FEAT-012 |
 | Multi-task | Dukungan lebih dari satu task | tidak dikerjakan | Buka lagi hanya bila ada kebutuhan nyata |
 | Format caption video | Caption tetap dari JSON eksternal | ide | Belum ada entri; buat FEAT baru bila dikerjakan |
 

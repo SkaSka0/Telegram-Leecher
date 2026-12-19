@@ -459,3 +459,58 @@ rm -rf ~/drtest-uji ~/tautan-keluar /tmp/luar-home /tmp/drtest-uji.before
 pgrep -a aria2c; pgrep -a ffmpeg
 git status --short
 ```
+
+### 7.23 Header referer dan origin (FEAT-012)
+
+Baris `referer:` dan `origin:` di bawah link dikirim sebagai header HTTP ke yt-dlp. Server uji di port 8003 membalas 403 kecuali `Referer` persis `https://contoh.test/` **dan** `Origin` persis `https://contoh.test`. Isi `/tmp` hilang saat PC di-restart, jadi buat ulang fixture dulu:
+
+```fish
+mkdir -p /tmp/leech-fixtures
+pushd /tmp/leech-fixtures
+ffmpeg -y -loglevel error -f lavfi -i testsrc=duration=6:size=320x240:rate=25 -c:v libx264 -pix_fmt yuv420p -hls_time 2 -hls_playlist_type vod -hls_segment_filename '/tmp/leech-fixtures/ep%d.ts' /tmp/leech-fixtures/ep.m3u8
+popd
+```
+
+Simpan server ini sebagai `/tmp/test_header_server.py` dan jalankan di terminal terpisah (`python3 /tmp/test_header_server.py`):
+
+    import functools
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+
+    class H(SimpleHTTPRequestHandler):
+        def do_GET(self):
+            if (
+                self.headers.get("Referer") != "https://contoh.test/"
+                or self.headers.get("Origin") != "https://contoh.test"
+            ):
+                self.send_error(403, "bad referer or origin")
+                return
+            super().do_GET()
+
+
+    handler = functools.partial(H, directory="/tmp/leech-fixtures")
+    ThreadingHTTPServer(("127.0.0.1", 8003), handler).serve_forever()
+
+Link uji: `http://127.0.0.1:8003/ep.m3u8`. Baris argumen ditulis di bawah link. Kecuali disebut lain, uji memakai `/ytupload` mode Regular.
+
+| Uji | Input | Hasil yang benar |
+|---|---|---|
+| A | Link tanpa baris header | `#TASK_STOPPED` (satu-satunya link gagal) dengan alasan berisi `403`; tidak menggantung; `pgrep -a ffmpeg` kosong |
+| B | Link, `referer: https://contoh.test/`, `origin: https://contoh.test` | `ep.mp4` terkirim, `File Count` 1; nama task bukan `UNKNOWN DOWNLOAD NAME` |
+| C | Link, `origin: https://contoh.test/jalur/panjang`, `referer: https://contoh.test/` | Berhasil seperti B (path di `origin` dibuang) |
+| D | Link, `Referrer: https://contoh.test/` dan `ORIGIN: https://contoh.test` | Berhasil seperti B (ejaan `referrer` dan huruf besar dikenali) |
+| E | Link dan hanya `referer: https://contoh.test/` | Gagal 403 seperti A (server menuntut keduanya, jadi `origin` benar-benar dikirim terpisah) |
+| F | Link, `referer: bukan-url` | Pesan `No task was started` yang menyebut baris `referer`; tidak ada task. Kirim ulang yang benar, task berjalan |
+| G | Link, `[eps satu]`, `origin: https://contoh.test`, `referer: https://contoh.test/` (urutan bebas) | File bernama `eps satu.mp4`; nama dan header sama-sama terpakai |
+| H | `/tupload` dengan link yang sama dan kedua header | Berhasil lewat jalur yt-dlp, `ep.mp4` terkirim |
+| I | Setelah B, kirim task baru tanpa baris header | Gagal 403 seperti A; header task sebelumnya tidak terbawa |
+| J | Regresi: 7.3 (YouTube), 7.13 I (`ep1.m3u8` sampai `ep3.m3u8` dengan tiga nama), 7.17 A | Sama seperti sebelumnya |
+
+Tambahan: selama uji B, terminal bot tidak boleh memuat `contoh.test` (nilai header tidak dicatat ke log), dan `grep -n "http_headers" telegram_leecher/downlader/ytdl.py` harus menampilkan dua tempat (`YouTubeDL` dan `get_YT_Name`).
+
+Setelah uji, hentikan server dengan Ctrl+C dan pastikan tidak ada proses sisa:
+
+```fish
+pgrep -a aria2c; pgrep -a ffmpeg
+git status --short
+```

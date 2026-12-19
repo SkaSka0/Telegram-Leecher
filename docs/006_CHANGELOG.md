@@ -4,6 +4,10 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_V
 
 ## [Belum dirilis]
 
+### Ditambahkan
+
+- Baris `referer:` dan `origin:` di bawah link dikirim sebagai header HTTP ke yt-dlp (`/ytupload`, serta link HLS dan YouTube di `/tupload` dan `/lcupload`), untuk situs yang menolak unduhan tanpa header itu. Berlaku untuk seluruh task; link aria2 mengabaikannya (FEAT-012).
+
 ### Keamanan
 
 - `/drupload` hanya menerima path di dalam folder home; .. dan symlink di-resolve (SEC-002).

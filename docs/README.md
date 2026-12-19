@@ -244,6 +244,8 @@ Argumen ditulis di **baris paling bawah** pesan, setelah semua link, dalam uruta
 | `[nama]` | Nama file kustom: satu untuk seluruh task, atau satu per link |
 | `{password}` | Password untuk membuat zip |
 | `(password)` | Password untuk membuka arsip |
+| `referer: URL` | Header `Referer` untuk unduhan yt-dlp (juga `referrer:`). Berlaku untuk seluruh task |
+| `origin: URL` | Header `Origin` untuk unduhan yt-dlp. Path dibuang, tinggal `scheme://host` |
 
 Nama harus **di dalam kurung siku**. Tanpa kurung, baris itu dianggap link lain.
 

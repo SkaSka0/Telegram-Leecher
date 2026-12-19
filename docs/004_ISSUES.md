@@ -133,6 +133,16 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Prasyarat: Tahap 1 di 001_PROGRESS.md (#2, #3, #5, #6). Menutup BUG-007.
 - Rencana: [plans/004_queue.md](plans/004_queue.md)
 
+### FEAT-013 · Impersonate browser untuk yt-dlp
+
+- Status: ide
+- Prioritas: rendah
+- Area: `downlader/ytdl.py` (`YouTubeDL`, `get_YT_Name`), `utility/helper.py` (`headerArg`), `__main__.py` (`handle_url`), `utility/variables.py` (`BOT.Options`), `requirements.txt`
+- Detail: sebagian situs menolak klien berdasarkan sidik jari TLS/HTTP2 (403 atau halaman tantangan) walaupun `referer:` dan `origin:` sudah benar. yt-dlp bisa meniru browser lewat opsi `impersonate`, tetapi butuh `curl_cffi`, yang tidak ada di `yt-dlp[default]`. Tidak diaktifkan permanen: YouTube dan kebanyakan situs tidak membutuhkannya, dan itu menambah dependensi biner pada semua unduhan. Dikerjakan hanya bila ada situs nyata yang terbukti butuh.
+- Bukti sebelum dikerjakan: `.venv/bin/yt-dlp --impersonate chrome --simulate URL` berhasil sedangkan tanpa opsi itu gagal.
+- Rencana: baris argumen opsional `impersonate: chrome` di bawah link, divalidasi di `handle_url` dengan `ImpersonateTarget.from_str`. Satu fungsi `_base_opts()` di `ytdl.py` memuat `http_headers` dan `impersonate`, dipakai oleh `YouTubeDL()` dan `get_YT_Name`. Ganti `requirements.txt` ke `yt-dlp[default,curl-cffi]` dan ikutkan di Docker bila sudah ada. Uji target tidak tersedia (pustaka belum terpasang) agar gagal sebagai kegagalan link, bukan menggantung. Catatan: ffmpeg sebagai downloader eksternal memakai klien HTTP sendiri, jadi efeknya pada sebagian HLS perlu dibuktikan.
+- Prasyarat: FEAT-012.
+
 ---
 
 ## CHORE
@@ -199,3 +209,4 @@ _(Format: `ID · judul · hash commit(opsional)`)_
 - BUG-018 · Bagian split `/lcupload` tersimpan di `~/Downloads/Leeched_Files`, bukan `~/Downloads/Leecher` · 1cc5a2c (belum dirilis)
 - SEC-002 · `/drupload` menerima path absolut apa pun · 353371a
 - BUG-019 · `Disk Free` di status kini dibaca dari folder home. c4ff48e
+- FEAT-012 · Argumen `referer:` dan `origin:` untuk unduhan yt-dlp · a478e0a (belum dirilis)
