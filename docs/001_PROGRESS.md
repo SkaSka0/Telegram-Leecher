@@ -1,6 +1,6 @@
 # Progress
 
-Terakhir diperbarui: 11 Desember 2026
+Terakhir diperbarui: 19 Desember 2026
 Branch kerja: `lokal`
 
 ## Status
@@ -26,6 +26,7 @@ Berkas ini menyimpan **apa yang sudah dan belum dikerjakan, beserta urutannya**.
 | Global modul ke state bersama, `global` tak terpakai dihapus (CHORE-007), rilis 0.5.1 | ✅ Selesai |
 | Metode `reset()` per task (CHORE-008, BUG-014) dan `TaskError` diganti `TaskAbort` (BUG-013), rilis 0.5.2 | ✅ Selesai |
 | `/drupload` dibatasi ke folder home (SEC-002) dan `Disk Free` dari folder home (BUG-019) | ✅ Selesai |
+| Header `referer` dan `origin` untuk unduhan yt-dlp (FEAT-012), rilis 0.6.0 | ✅ Selesai |
 
 ### Belum dikerjakan (urut dari yang pertama)
 
@@ -136,3 +137,4 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | Objek klien `colab_bot` diganti `tg_bot` (11 Desember 2026) | Nama lama sisa versi Colab, dan `tg_bot` tidak membingungkan dengan kelas `BOT`. Folder paket sudah `telegram_leecher` |
 | `/drupload` hanya menerima path di dalam folder home; `..` dan symlink di-resolve, dan pemeriksaan diulang saat task mulai (17 Desember 2026) | Path absolut apa pun dulu diterima, jadi akun owner bisa mengunggah file dari mana saja di disk. Folder home cukup untuk pemakaian harian, dan tilde tidak diterima karena bot hanya menerima path absolut |
 | `Disk Free` dibaca dari folder home lewat `Paths.HOME_DIR` (17 Desember 2026) | `BOT_WORK` ada di bawah home. Pada `/home` terpisah, `/` menampilkan ruang yang salah |
+| Rilis 0.6.0 dipakai untuk FEAT-012 (referer dan origin); rencana antrean (FEAT-011) menyebut rilisnya sebagai `0.x.0`, nomornya ditentukan saat rilis (19 Desember 2026) | Antrean belum dikerjakan dan FEAT-012 sudah teruji lebih dulu. Versi dinaikkan sekali per rilis dan nomor mengikuti urutan rilis, bukan urutan rencana |
