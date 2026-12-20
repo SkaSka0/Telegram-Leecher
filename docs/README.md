@@ -221,8 +221,8 @@ Direncanakan setelah rilis 1.0.0 ([FEAT-003](004_ISSUES.md)); **belum tersedia**
  /setname - Set Nama file, lihat catatan di bawah 
  /unzipaswd - Set Unzip password, lihat catatan di bawah
  /zipaswd - Set Zip password, lihat catatan di bawah
- /version  Versi, build, versi Python, pyrofork, yt-dlp 
- /help  Daftar bantuan 
+ /version - Versi, build, versi Python, pyrofork, yt-dlp 
+ /help - Daftar bantuan 
 ```
 
 Kirim sebuah **gambar** kapan saja untuk menjadikannya thumbnail.
