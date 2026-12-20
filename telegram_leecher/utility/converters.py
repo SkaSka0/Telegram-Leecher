@@ -354,6 +354,7 @@ async def splitVideo(file_path, max_size, remove: bool):
     cmd = [
         "ffmpeg", "-i", file_path, "-c", "copy",
         "-f", "segment", "-segment_time", str(duration),
+        "-segment_start_number", "1",
         "-reset_timestamps", "1",
         f"{Paths.temp_zpath}/{just_name}.part%03d{extension}",
     ]

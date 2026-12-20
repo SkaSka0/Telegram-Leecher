@@ -4,6 +4,10 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_V
 
 ## [Belum dirilis]
 
+### Diubah
+
+- Bagian hasil split video kini dinomori mulai dari `001` (`.part001.mp4`), bukan `000`.
+
 ## [0.6.0] - 2026-12-19
 
 ### Ditambahkan
