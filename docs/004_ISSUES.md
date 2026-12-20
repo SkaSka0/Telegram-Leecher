@@ -81,6 +81,18 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
   lalu `/tupload` dengan `http://127.0.0.1:8002/x.bin`, Regular. Selagi status `Starting DOWNLOAD`, kirim `/version`. Bila tidak dibalas sampai aria2c menyerah, terbukti.
 - Rencana: ganti `subprocess.run` dengan `asyncio.create_subprocess_exec` dan `asyncio.wait_for` (batas sekitar 15 detik), jadikan `get_Aria2c_Name` async, dan perbarui pemanggilnya. Mitigasi minimal: tambahkan `--timeout=15 --max-tries=1` pada perintah dry-run (membatasi lamanya, tidak menghilangkan pemblokiran). Bila FEAT-005 (satu permintaan `HEAD`, [plans/002_refactor-roadmap.md](plans/002_refactor-roadmap.md)) dikerjakan lebih dulu, entri ini gugur. Kerjakan bersama BUG-016.
 
+### BUG-020 · Kirim link dua kali sebelum memilih mode membuat dua task berjalan bersamaan dan keduanya gagal
+
+- Status: direncanakan
+- Prioritas: sedang
+- Area: `__main__.py` (`handle_url`, `handle_options` cabang `TaskType` dan `ytdl-true`/`ytdl-false`)
+- Detail: setelah `/tupload`, kirim link, lalu kirim link lagi sebelum menekan mode. Bot membalas dengan prompt mode kedua, dan prompt pertama tidak dihapus. Kedua prompt masih bisa ditekan. `handle_options` tidak memeriksa `BOT.State.started` maupun `BOT.State.task_going`, jadi setiap tekanan memulai `taskScheduler()` sendiri. Dua task berjalan di atas state global yang sama: `BOT.SOURCE` sudah berisi link kedua, `BOT.TASK` dan `MSG.status_msg` saling menimpa, dan `_run_task()` menghapus `WORK_PATH` milik task lainnya. Akibatnya keduanya gagal. Tekanan kedua juga mencoba menghapus pesan yang sudah terhapus (`reply_to_message_id`).
+- Rencana: dua perubahan kecil, tanpa menunggu FEAT-011.
+  1. Di `handle_options` (cabang `TaskType` dan `ytdl-*`): bila `not BOT.State.started or BOT.State.task_going`, balas `callback_query.answer("Prompt ini sudah tidak berlaku")`, hapus pesan prompt (dibungkus try/except), lalu `return`.
+  2. Di `handle_url`: simpan prompt mode yang aktif dan hapus yang lama sebelum mengirim yang baru, jadi hanya satu prompt yang tampil.
+  Cara kerja yang dipilih: link terakhir menggantikan yang sebelumnya, karena `BOT.SOURCE` memang ditimpa. Seperti BUG-007, FEAT-011 (Draft dan Job) akan menggantikan solusi ini. Perbaikan kecil di sini hanya perlu selama FEAT-011 belum dikerjakan.
+- Uji: tambahkan ke [002_TESTING.md](002_TESTING.md) sebagai skenario baru, dan ulangi 7.2 dan 7.10 sebagai regresi.
+
 ---
 
 ## FEAT
