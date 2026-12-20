@@ -54,19 +54,20 @@ class MyLogger:
         pass
 
     def debug(self, msg):
-        if "item" in str(msg):
+        msg = str(msg)
+        if "item" in msg:
             msgs = msg.split(" ")
             YTDL.header = f"\n⏳ __Getting Video Information {msgs[-3]} of {msgs[-1]}__"
+        elif not msg.startswith("[debug] "):
+            logging.info(f"yt-dlp: {msg}")
 
     @staticmethod
     def warning(msg):
-        pass
+        logging.warning(f"yt-dlp: {msg}")
 
     @staticmethod
     def error(msg):
-        # if msg != "ERROR: Cancelling...":
-        # print(msg)
-        pass
+        logging.error(f"yt-dlp: {msg}")
 
 
 def _clean_error(error) -> str:
@@ -154,7 +155,7 @@ def YouTubeDL(url):
             # print(log_str, end="")
             pass
         else:
-            logging.info(d)
+            logging.info(f"yt-dlp {d['status']}: {d.get('filename')}")
 
     ydl_opts = {
         "format": "bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/b",
@@ -170,6 +171,7 @@ def YouTubeDL(url):
         "extractor_args": {"subtitlesformat": "srt"},  # Extract subtitles in SRT format
         "logger": MyLogger(),
         "http_headers": ytdl_headers(),
+        "noprogress": True,
     }
 
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
