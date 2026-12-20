@@ -211,17 +211,19 @@ Direncanakan setelah rilis 1.0.0 ([FEAT-003](004_ISSUES.md)); **belum tersedia**
 
 ### Perintah
 
-| Perintah | Fungsi |
-|---|---|
-| `/start` | Cek bot hidup |
-| `/tupload` | Download dari link, lalu upload ke Telegram (channel dump) |
-| `/ytupload` | Seperti `/tupload`, tetapi semua link diproses yt-dlp |
-| `/lcupload` | Download dari link, lalu salin ke `~/Downloads/Leecher` (tidak diupload ke Telegram) |
-| `/drupload` | Upload folder atau file **lokal** ke Telegram. Kirim path absolut **di dalam folder home** (misalnya `/home/<user>/folder`); path di luar home ditolak |
-| `/settings` | Pengaturan: Media/Document, video (convert, split, format, kualitas), caption, thumbnail, prefix, suffix |
-| `/setname`, `/zipaswd`, `/unzipaswd` | Nama file dan password; lihat catatan di bawah |
-| `/version` | Versi, build, versi Python, `pyrofork`, `yt-dlp` |
-| `/help` | Daftar bantuan |
+```markdown
+ /start - Cek bot hidup 
+ /tupload - Download dari link, lalu upload ke Telegram (channel dump) 
+ /ytupload - Seperti /tupload, tetapi semua link diproses yt-dlp 
+ /lcupload - Download dari link, lalu salin ke ~/Downloads/Leecher (tidak diupload ke Telegram) 
+ /drupload - Upload folder atau file **lokal** ke Telegram. Kirim path absolut **di dalam folder home** (misalnya /home/<user>/folder); path di luar home ditolak 
+ /settings - Pengaturan: Media/Document, video (convert, split, format, kualitas), caption, thumbnail, prefix, suffix 
+ /setname - Set Nama file, lihat catatan di bawah 
+ /unzipaswd - Set Unzip password, lihat catatan di bawah
+ /zipaswd - Set Zip password, lihat catatan di bawah
+ /version  Versi, build, versi Python, pyrofork, yt-dlp 
+ /help  Daftar bantuan 
+```
 
 Kirim sebuah **gambar** kapan saja untuk menjadikannya thumbnail.
 
