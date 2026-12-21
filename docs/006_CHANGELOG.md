@@ -4,6 +4,8 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_V
 
 ## [Belum dirilis]
 
+## [0.6.1] - 2026-12-22
+
 ### Diperbaiki
 
 - Bagian split video yang melebihi batas upload Telegram kini dipotong ulang dengan durasi lebih pendek, atau dipecah sebagai zip bila tetap tidak muat.

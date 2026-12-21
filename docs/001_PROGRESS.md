@@ -27,7 +27,7 @@ Berkas ini menyimpan **apa yang sudah dan belum dikerjakan, beserta urutannya**.
 | Metode `reset()` per task (CHORE-008, BUG-014) dan `TaskError` diganti `TaskAbort` (BUG-013), rilis 0.5.2 | ✅ Selesai |
 | `/drupload` dibatasi ke folder home (SEC-002) dan `Disk Free` dari folder home (BUG-019) | ✅ Selesai |
 | Header `referer` dan `origin` untuk unduhan yt-dlp (FEAT-012), rilis 0.6.0 | ✅ Selesai |
-| Hanya satu prompt mode yang aktif, tidak bisa lagi memulai dua task sekaligus (BUG-020), belum dirilis | ✅ Selesai |
+| Hanya satu prompt mode yang aktif, tidak bisa lagi memulai dua task sekaligus (BUG-020), rilis 0.6.1 | ✅ Selesai |
 
 ### Dikerjakan (urut dari yang pertama)
 

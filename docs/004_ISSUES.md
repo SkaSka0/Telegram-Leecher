@@ -226,11 +226,11 @@ _(Format: `ID · judul · hash commit(opsional)`)_
 - CHORE-008 · Metode `reset()` untuk state per task · 16631b5
 - BUG-014 · State `YTDL` tidak di-reset antar task · 6c7f082
 - BUG-013 · `TaskError` diisi tetapi tidak pernah dibaca
-- CHORE-009 · Konstanta `TaskMode` dan `TaskType` untuk nama mode dan tipe task · 6be8be4 (belum dirilis)
-- CHORE-004 · Hapus sisa teks Colab di bot · 39c0418 (belum dirilis)
+- CHORE-009 · Konstanta `TaskMode` dan `TaskType` untuk nama mode dan tipe task · 6be8be4 (rilis 0.6.0)
+- CHORE-004 · Hapus sisa teks Colab di bot · 39c0418 (rilis 0.6.0)
 - CHORE-012 · Badge versi di README dinamis dari tag GitHub · 819bbc5
-- BUG-018 · Bagian split `/lcupload` tersimpan di `~/Downloads/Leeched_Files`, bukan `~/Downloads/Leecher` · 1cc5a2c (belum dirilis)
+- BUG-018 · Bagian split `/lcupload` tersimpan di `~/Downloads/Leeched_Files`, bukan `~/Downloads/Leecher` · 1cc5a2c (rilis 0.6.0)
 - SEC-002 · `/drupload` menerima path absolut apa pun · 353371a
 - BUG-019 · `Disk Free` di status kini dibaca dari folder home. c4ff48e
-- FEAT-012 · Argumen `referer:` dan `origin:` untuk unduhan yt-dlp · a478e0a (belum dirilis)
-- BUG-020 · Kirim link dua kali sebelum memilih mode membuat dua task berjalan bersamaan · bd36aee (belum dirilis; uji 7.24)
+- FEAT-012 · Argumen `referer:` dan `origin:` untuk unduhan yt-dlp · a478e0a (rilis 0.6.0)
+- BUG-020 · Kirim link dua kali sebelum memilih mode membuat dua task berjalan bersamaan · bd36aee (rilis 0.6.1; uji 7.24)
