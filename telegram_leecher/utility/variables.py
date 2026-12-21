@@ -31,7 +31,7 @@ class BOT:
     SOURCE = []
     SOURCE_NAMES = []
     TASK: Task | None = None
-    SPLIT_SIZE_MB = 1900
+    SPLIT_SIZE_MB = 1800
     SPLIT_SIZE_BYTES = SPLIT_SIZE_MB * 1024 * 1024
     
     class Setting:
