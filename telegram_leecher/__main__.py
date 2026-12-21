@@ -46,6 +46,33 @@ def mode_keyboard():
 def mode_prompt_text():
     return f"<b>🐹 Select Type of {BOT.Mode.mode.capitalize()} You Want » </b>\n\nRegular:<i> Normal file upload</i>\nCompress:<i> Zip file upload</i>\nExtract:<i> extract before upload</i>\nUnDoubleZip:<i> Unzip then compress</i>"
 
+
+async def drop_mode_prompt():
+    """Delete the active mode prompt, if any."""
+    prompt, MSG.mode_prompt = MSG.mode_prompt, None
+    MediaInbox.reset_pending()
+    if prompt:
+        try:
+            await prompt.delete()
+        except Exception as e:
+            logging.info(f"Could not delete the old mode prompt: {e}")
+
+
+def claim_prompt(message) -> bool:
+    """Reserve the task slot for this prompt. No await, so two taps cannot both pass."""
+    if (
+        not BOT.State.started
+        or BOT.State.task_going
+        or MSG.mode_prompt is None
+        or message.id != MSG.mode_prompt.id
+    ):
+        return False
+    BOT.State.task_going = True
+    BOT.State.started = False
+    MSG.mode_prompt = None
+    return True
+
+
 @tg_bot.on_message(filters.command("start") & filters.private & owner_only)
 async def start(client, message):
     await message.delete()
@@ -145,8 +172,9 @@ async def handle_url(client, message):
     if src_request_msg:
         await src_request_msg.delete()
     if BOT.State.task_going == False and BOT.State.started:
+        await drop_mode_prompt()
         temp_source = [l.strip() for l in message.text.splitlines() if l.strip()]
-
+        
         # Argument lines sit at the bottom of the message, in any order:
         # [name] (one per link), {zip password}, (unzip password),
         # referer: URL and origin: URL.
@@ -202,7 +230,7 @@ async def handle_url(client, message):
         BOT.SOURCE = temp_source
         BOT.SOURCE_NAMES = source_names
 
-        await message.reply_text(
+        MSG.mode_prompt = await message.reply_text(
             text=mode_prompt_text(), reply_markup=mode_keyboard(), quote=True
         )
     elif BOT.State.started:
@@ -216,32 +244,37 @@ async def handle_url(client, message):
 async def handle_options(client, callback_query):
 
     if callback_query.data in list(TaskType):
-        BOT.Mode.type = TaskType(callback_query.data)
-        MediaInbox.reset_pending()
-        await callback_query.message.delete()
-        reply_id = callback_query.message.reply_to_message_id
-        if reply_id:
-            await tg_bot.delete_messages(
-                chat_id=callback_query.message.chat.id,
-                message_ids=reply_id,
+        if not claim_prompt(callback_query.message):
+            await callback_query.answer("This prompt is no longer valid")
+            try:
+                await callback_query.message.delete()
+            except Exception as e:
+                logging.info(f"Could not delete the stale prompt: {e}")
+            return
+
+        try:
+            BOT.Mode.type = TaskType(callback_query.data)
+            MediaInbox.reset_pending()
+            await callback_query.message.delete()
+            reply_id = callback_query.message.reply_to_message_id
+            if reply_id:
+                await tg_bot.delete_messages(
+                    chat_id=callback_query.message.chat.id,
+                    message_ids=reply_id,
+                )
+            MSG.status_msg = await tg_bot.send_message(
+                chat_id=OWNER,
+                text="#STARTING_TASK\n\n**Starting your task in a few Seconds...🦐**",
+                reply_markup=InlineKeyboardMarkup(
+                    [[InlineKeyboardButton("Cancel ❌", callback_data="cancel")]]
+                ),
             )
-        MSG.status_msg = await tg_bot.send_message(
-            chat_id=OWNER,
-            text="#STARTING_TASK\n\n**Starting your task in a few Seconds...🦐**",
-            reply_markup=InlineKeyboardMarkup(
-                [
-                    [InlineKeyboardButton("Cancel ❌", callback_data="cancel")],
-                ]
-            ),
-        )
-        BOT.State.task_going = True
-        BOT.State.started = False
-        BotTimes.start_time = datetime.now()
-        event_loop = get_event_loop()
-        task = event_loop.create_task(taskScheduler())
-        BOT.TASK = task
-        await task
-        BOT.State.task_going = False
+            BotTimes.start_time = datetime.now()
+            BOT.TASK = get_event_loop().create_task(taskScheduler())
+            await BOT.TASK
+        finally:
+            # Without this, a failed send would leave the bot "busy" forever.
+            BOT.State.task_going = False
 
     elif callback_query.data == "video":
         keyboard = InlineKeyboardMarkup(
@@ -446,7 +479,14 @@ async def handle_media(client, message):
             "<i>Send more files, or choose the type below.</i>\n\n" + mode_prompt_text()
         )
         if MediaInbox.prompt is None:
-            MediaInbox.prompt = await message.reply_text(
+            # A link prompt may still be open; the media replaces it.
+            old, MSG.mode_prompt = MSG.mode_prompt, None
+            if old:
+                try:
+                    await old.delete()
+                except Exception as e:
+                    logging.info(f"Could not delete the old mode prompt: {e}")
+            MediaInbox.prompt = MSG.mode_prompt = await message.reply_text(
                 text, reply_markup=mode_keyboard(), quote=False
             )
         else:

@@ -31,7 +31,7 @@ class BOT:
     SOURCE = []
     SOURCE_NAMES = []
     TASK: Task | None = None
-    SPLIT_SIZE_MB = 1950
+    SPLIT_SIZE_MB = 1900
     SPLIT_SIZE_BYTES = SPLIT_SIZE_MB * 1024 * 1024
     
     class Setting:
@@ -178,6 +178,7 @@ class Messages:
 class MSG:
     sent_msg = Message(id=1)
     status_msg = Message(id=2)
+    mode_prompt: Message | None = None  # the only mode prompt that may start a task
 
 
 

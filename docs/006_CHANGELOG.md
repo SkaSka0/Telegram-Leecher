@@ -4,6 +4,10 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_V
 
 ## [Belum dirilis]
 
+### Diperbaiki
+
+- Mengirim link atau media lagi sebelum memilih mode kini mengganti prompt lama, sehingga tidak bisa lagi memulai dua task sekaligus (BUG-020).
+
 ### Diubah
 
 - Bagian hasil split video kini dinomori mulai dari `001` (`.part001.mp4`), bukan `000`.
