@@ -28,7 +28,7 @@ Berkas ini menyimpan **apa yang sudah dan belum dikerjakan, beserta urutannya**.
 | `/drupload` dibatasi ke folder home (SEC-002) dan `Disk Free` dari folder home (BUG-019) | ✅ Selesai |
 | Header `referer` dan `origin` untuk unduhan yt-dlp (FEAT-012), rilis 0.6.0 | ✅ Selesai |
 
-### Belum dikerjakan (urut dari yang pertama)
+### Dikerjakan (urut dari yang pertama)
 
 Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Versi dinaikkan sekali per rilis ([005_VERSIONING.md](005_VERSIONING.md)).
 
