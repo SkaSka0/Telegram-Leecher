@@ -14,7 +14,7 @@ Bot Telegram berbasis [Pyrofork](https://github.com/Mayuri-Chan/pyrofork) untuk 
 - Unduh dari direct link, YouTube dan situs lain (yt-dlp), link pesan Telegram, Google Drive, dan magnet.
 - Kirim file langsung ke bot (dokumen, video, audio, voice, foto) setelah `/tupload` atau `/lcupload` sebagai pengganti link; boleh beberapa sekaligus dan semua mode berlaku.
 - Empat mode: **Regular**, **Compress** (zip), **Extract**, dan **UnDoubleZip** (ekstrak lalu zip ulang).
-- Konversi video ke MP4/MKV (GPU NVIDIA dipakai bila ada, jika tidak CPU), thumbnail otomatis, dan pemecahan file di atas 1950 MB.
+- Konversi video ke MP4/MKV (GPU NVIDIA dipakai bila ada, jika tidak CPU), thumbnail otomatis, dan pemecahan file di atas 1800 MB.
 - Batch tahan-gagal: link bermasalah dilewati, sisanya tetap diproses, dan laporan akhir mencantumkan tiap link yang gagal beserta alasannya.
 - Nama kustom per link (`[nama]`, satu per link, mode Regular), password zip `{...}`, dan password extract `(...)`.
 - `/lcupload` menyalin hasil ke `~/Downloads/Leecher` tanpa mengunggah ke Telegram, dan `/drupload` mengunggah folder atau file lokal.

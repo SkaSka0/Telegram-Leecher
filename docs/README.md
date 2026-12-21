@@ -233,6 +233,8 @@ Kirim sebuah **gambar** kapan saja untuk menjadikannya thumbnail.
 2. Kirim link, satu per baris (atau path untuk `/drupload`).
 3. Pilih mode: **Regular** (unggah apa adanya), **Compress** (zip), **Extract** (ekstrak dulu), **UnDoubleZip** (ekstrak lalu zip ulang).
 
+Mengirim link atau media lagi sebelum memilih mode menggantikan yang sebelumnya; hanya prompt terbaru yang berlaku.
+
 ```markdown
 Bila alat pemrosesan (`zip`, `7z`, `unrar`, `tar`, `ffmpeg`) gagal, misalnya karena password arsip salah, task dihentikan dengan `#TASK_STOPPED` dan alasannya, bukan dilaporkan selesai dengan 0 file.
 ```

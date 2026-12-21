@@ -11,6 +11,7 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_V
 
 ### Diubah
 
+- Batas split file diturunkan dari 1950 MB ke 1800 MB.
 - Bagian hasil split video kini dinomori mulai dari `001` (`.part001.mp4`), bukan `000`.
 
 ## [0.6.0] - 2026-12-19

@@ -19,6 +19,8 @@ Menghapus penolakan itu begitu saja tidak aman, karena **state wizard dan state 
 
 Perintah kedua yang menulis ke `BOT.*` akan mengubah task pertama di tengah jalan. `/setname`, `/zipaswd`, dan `/unzipaswd` juga menulis ke sana. `SendLogs()` dan `handle_options` juga mengatur `BOT.State.started` di akhir task, yang akan mematikan draf yang sedang disusun.
 
+Perbaikan BUG-020 (bd36aee) sudah menambahkan `MSG.mode_prompt`, `drop_mode_prompt()`, dan `claim_prompt()` di `__main__.py`. `claim_prompt()` menolak prompt selama `BOT.State.task_going`, jadi langkah 3 dan 5 harus menggantinya supaya tombol mode bisa memasukkan Job ke antrean saat bot sibuk.
+
 ## Perilaku target
 
 - Saat bot sibuk, perintah (`/tupload`, `/ytupload`, `/lcupload`, `/drupload`), link, dan media tetap diterima. Wizard tiga langkah (perintah, sumber, mode) berjalan normal.
@@ -108,7 +110,7 @@ Persistensi ke disk, reorder, batas panjang antrean, dan task paralel (bot tetap
 6. `feat(queue): add /queue, /cancel, /cancelall, /clearqueue and per-job cancel`
 7. `chore(release): v0.x.0` + `git tag -a v0.x.0 -m "v0.x.0"`
 
-Langkah 1 sampai 4 tidak boleh mengubah perilaku, jadi setelah masing-masing jalankan regresi Regular, Compress, Extract, `/lcupload`, dan Cancel. Langkah 5 baru membuka antrean. Periksa juga cabang `ytdl-true`/`ytdl-false` di `handle_options`: tidak ada keyboard yang mengirimnya, hapus bila terbukti tak terpakai (`grep -rn "ytdl-true" telegram_leecher/`), bila tidak, arahkan lewat runner yang sama.
+Langkah 1 sampai 4 tidak boleh mengubah perilaku, jadi setelah masing-masing jalankan regresi Regular, Compress, Extract, `/lcupload`, dan Cancel. Langkah 5 baru membuka antrean. Cabang `ytdl-true`/`ytdl-false` sudah dihapus (7acc3ce).
 
 ## Matriks uji (uji 7.19 di [002_TESTING.md](../002_TESTING.md))
 

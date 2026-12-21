@@ -66,7 +66,7 @@ Uji A: **Convert Yes** → `clip.mp4`, status memperlihatkan `Handler » CPU` (t
 Turunkan batas sementara, **jangan di-commit**:
 
 ```fish
-sed -i 's/SPLIT_SIZE_MB = 1950/SPLIT_SIZE_MB = 2/' telegram_leecher/utility/variables.py
+sed -i 's/SPLIT_SIZE_MB = [0-9]*/SPLIT_SIZE_MB = 2/' telegram_leecher/utility/variables.py
 ffmpeg -y -loglevel error -f lavfi -i testsrc2=duration=20:size=640x360:rate=25 -vf noise=alls=40:allf=t -c:v libx264 -crf 23 -g 25 -pix_fmt yuv420p /tmp/leech-fixtures/clip_big.mp4
 head -c 6291456 /dev/urandom > /tmp/leech-fixtures/big.bin
 ```
@@ -87,7 +87,7 @@ Kirim `/lcupload`, tempel `http://127.0.0.1:8000/a.txt`, mode **Regular**. Hasil
 ```fish
 mkdir -p /tmp/leech-fixtures
 head -c 7340032 /dev/urandom > /tmp/leech-fixtures/big.bin
-sed -i 's/SPLIT_SIZE_MB = 1950/SPLIT_SIZE_MB = 2/' telegram_leecher/utility/variables.py
+sed -i 's/SPLIT_SIZE_MB = [0-9]*/SPLIT_SIZE_MB = 2/' telegram_leecher/utility/variables.py
 rm -rf ~/Downloads/Leeched_Files
 rm -f ~/Downloads/Leecher/big.bin*
 ```
@@ -102,7 +102,7 @@ git checkout -- telegram_leecher/utility/variables.py
 grep -n "SPLIT_SIZE_MB =" telegram_leecher/utility/variables.py
 ```
 
-Hasil yang benar: `tidak-ada`, `identik`, dan `SPLIT_SIZE_MB = 1950`. Setelah uji, `pgrep -a aria2c; pgrep -a zip; pgrep -a 7z` harus kosong.
+Hasil yang benar: `tidak-ada`, `identik`, dan `SPLIT_SIZE_MB = 1800`. Setelah uji, `pgrep -a aria2c; pgrep -a zip; pgrep -a 7z` harus kosong.
 
 ### 7.9 `/drupload` ✅
 
@@ -271,7 +271,7 @@ Server HTTP lokal (terminal terpisah): `python3 -m http.server 8000 --bind 127.0
 Uji C butuh batas split diturunkan sementara, **jangan di-commit**:
 
 ```fish
-sed -i 's/SPLIT_SIZE_MB = 1950/SPLIT_SIZE_MB = 2/' telegram_leecher/utility/variables.py
+sed -i 's/SPLIT_SIZE_MB = [0-9]*/SPLIT_SIZE_MB = 2/' telegram_leecher/utility/variables.py
 ```
 
 Uji D dan E butuh bot yang dijalankan tanpa `zip` di PATH: `env PATH=/tmp/nozip-bin ./run.sh`. Untuk uji lainnya jalankan bot seperti biasa.
@@ -514,3 +514,27 @@ Setelah uji, hentikan server dengan Ctrl+C dan pastikan tidak ada proses sisa:
 pgrep -a aria2c; pgrep -a ffmpeg
 git status --short
 ```
+
+### 7.24 Hanya satu prompt mode yang aktif (BUG-020)
+
+Link atau media yang dikirim lagi sebelum memilih mode menggantikan yang sebelumnya. Isi `/tmp` hilang saat PC di-restart, jadi buat ulang fixture dulu:
+
+```fish
+mkdir -p /tmp/leech-fixtures
+printf 'halo\n' > /tmp/leech-fixtures/a.txt
+printf 'dunia\n' > /tmp/leech-fixtures/b.txt
+python3 -m http.server 8000 --bind 127.0.0.1 -d /tmp/leech-fixtures
+```
+
+Link uji: `http://127.0.0.1:8000/a.txt` dan `.../b.txt`.
+
+| Uji | Input | Hasil yang benar |
+|---|---|---|
+| A | `/tupload`, kirim link `a.txt`, lalu link `b.txt` sebelum menekan mode | Prompt pertama terhapus, tinggal satu prompt |
+| B | Lanjutan A, tekan Regular | Satu task, hanya `b.txt` yang terkirim |
+| C | `/tupload`, kirim link, lalu kirim file langsung ke bot | Prompt link diganti prompt media; hanya file itu yang diproses |
+| D | `/tupload`, kirim file langsung, lalu link `a.txt` | Prompt media diganti prompt link; hanya `a.txt` yang diproses |
+| E | Ketuk Regular dua kali secepat mungkin | Hanya satu task dan satu `#LEECH_COMPLETE` |
+| F | Regresi: 7.2 A sampai C, 7.10, media langsung (FEAT-009) | Sama seperti sebelumnya |
+
+Perintah baru (misalnya `/lcupload`) saat prompt mode masih terbuka belum menghapus prompt itu; itu BUG-007 dan bukan bagian uji ini. Setelah tiap uji, `pgrep -a aria2c` harus kosong.

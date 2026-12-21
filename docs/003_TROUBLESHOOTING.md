@@ -12,6 +12,7 @@ Gejala yang pernah muncul selama migrasi beserta solusinya.
 | `ModuleNotFoundError: distutils` | `GPUtil` masih ter-import. Selesaikan patch 4.6 |
 | `tgcrypto` gagal build | Pasang `base-devel`, pakai Python 3.12 |
 | `msg_id is too low/high` | Jam sistem tidak sinkron: `timedatectl set-ntp true` |
+| Menekan tombol mode dibalas `This prompt is no longer valid` | Prompt itu sudah digantikan oleh link atau media yang lebih baru, atau task sudah berjalan. Pakai prompt terbaru, atau kirim ulang perintah dan link |
 | Bot hidup tapi diam | `USER_ID` salah, filter owner menolak Anda |
 | Error session aneh setelah ganti token | Hapus `my_bot.session*`, jalankan ulang |
 | YouTube gagal / "no JS runtime" | Pasang `deno` atau `nodejs`, update `yt-dlp` |

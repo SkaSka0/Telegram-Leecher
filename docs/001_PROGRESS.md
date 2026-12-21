@@ -1,6 +1,6 @@
 # Progress
 
-Terakhir diperbarui: 19 Desember 2026
+Terakhir diperbarui: 22 Desember 2026
 Branch kerja: `lokal`
 
 ## Status
@@ -27,6 +27,7 @@ Berkas ini menyimpan **apa yang sudah dan belum dikerjakan, beserta urutannya**.
 | Metode `reset()` per task (CHORE-008, BUG-014) dan `TaskError` diganti `TaskAbort` (BUG-013), rilis 0.5.2 | ✅ Selesai |
 | `/drupload` dibatasi ke folder home (SEC-002) dan `Disk Free` dari folder home (BUG-019) | ✅ Selesai |
 | Header `referer` dan `origin` untuk unduhan yt-dlp (FEAT-012), rilis 0.6.0 | ✅ Selesai |
+| Hanya satu prompt mode yang aktif, tidak bisa lagi memulai dua task sekaligus (BUG-020), belum dirilis | ✅ Selesai |
 
 ### Dikerjakan (urut dari yang pertama)
 
@@ -138,3 +139,4 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | `/drupload` hanya menerima path di dalam folder home; `..` dan symlink di-resolve, dan pemeriksaan diulang saat task mulai (17 Desember 2026) | Path absolut apa pun dulu diterima, jadi akun owner bisa mengunggah file dari mana saja di disk. Folder home cukup untuk pemakaian harian, dan tilde tidak diterima karena bot hanya menerima path absolut |
 | `Disk Free` dibaca dari folder home lewat `Paths.HOME_DIR` (17 Desember 2026) | `BOT_WORK` ada di bawah home. Pada `/home` terpisah, `/` menampilkan ruang yang salah |
 | Rilis 0.6.0 dipakai untuk FEAT-012 (referer dan origin); rencana antrean (FEAT-011) menyebut rilisnya sebagai `0.x.0`, nomornya ditentukan saat rilis (19 Desember 2026) | Antrean belum dikerjakan dan FEAT-012 sudah teruji lebih dulu. Versi dinaikkan sekali per rilis dan nomor mengikuti urutan rilis, bukan urutan rencana |
+| BUG-020 diperbaiki tanpa menunggu FEAT-011: prompt terbaru menggantikan yang lama, dan slot task diklaim (`claim_prompt`) sebelum `await` pertama (21 Desember 2026) | Dua prompt yang sama-sama hidup menjalankan dua task di atas state global yang sama. Tanpa `await` di antara pemeriksaan dan klaim, dua ketukan cepat tidak bisa sama-sama lolos |
