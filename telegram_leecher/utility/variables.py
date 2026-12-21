@@ -33,6 +33,7 @@ class BOT:
     TASK: Task | None = None
     SPLIT_SIZE_MB = 1800
     SPLIT_SIZE_BYTES = SPLIT_SIZE_MB * 1024 * 1024
+    TG_MAX_BYTES = 2000 * 1024 * 1024  # Telegram max file size for uploads
     
     class Setting:
         stream_upload = "Media"

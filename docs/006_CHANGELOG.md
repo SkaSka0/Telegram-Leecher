@@ -6,6 +6,7 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_V
 
 ### Diperbaiki
 
+- Bagian split video yang melebihi batas upload Telegram kini dipotong ulang dengan durasi lebih pendek, atau dipecah sebagai zip bila tetap tidak muat.
 - Mengirim link atau media lagi sebelum memilih mode kini mengganti prompt lama, sehingga tidak bisa lagi memulai dua task sekaligus (BUG-020).
 
 ### Diubah

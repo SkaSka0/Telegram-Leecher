@@ -351,36 +351,66 @@ async def splitVideo(file_path, max_size, remove: bool):
     # Calculate duration in seconds
     duration = int(target_size_bits / bitrate)
 
-    cmd = [
-        "ffmpeg", "-i", file_path, "-c", "copy",
-        "-f", "segment", "-segment_time", str(duration),
-        "-segment_start_number", "1",
-        "-reset_timestamps", "1",
-        f"{Paths.temp_zpath}/{just_name}.part%03d{extension}",
-    ]
-
     Messages.status_head = f"<b>✂️ SPLITTING » </b>\n\n<code>{filename}</code>\n"
-    BotTimes.task_start = datetime.now()
-
-    proc = _spawn(cmd)
     total_size = getSize(file_path)
     total_in_unit = sizeUnit(total_size)
-    while proc is not None and proc.poll() is None:
-        speed_string, eta, percentage = speedETA(
-            BotTimes.task_start, getSize(Paths.temp_zpath), total_size
-        )
-        await status_bar(
-            Messages.status_head,
-            speed_string,
-            percentage,
-            getTime(eta),
-            sizeUnit(getSize(Paths.temp_zpath)),
-            total_in_unit,
-            "Xr-Split ✂️",
-        )
-        await sleep(1)
+    target_bytes = max_size * 1024 * 1024
+    prefix = f"{just_name}.part"
 
-    _check(proc, cmd)
+    def parts():
+        return [
+            ospath.join(Paths.temp_zpath, f)
+            for f in os.listdir(Paths.temp_zpath)
+            if f.startswith(prefix) and f.endswith(extension)
+        ]
+
+    fits = False
+    for attempt in range(1, 4):
+        duration = max(1, duration)
+        cmd = [
+            "ffmpeg", "-i", file_path, "-c", "copy",
+            "-f", "segment", "-segment_time", str(duration),
+            "-segment_start_number", "1",
+            "-reset_timestamps", "1",
+            f"{Paths.temp_zpath}/{just_name}.part%03d{extension}",
+        ]
+        BotTimes.task_start = datetime.now()
+        proc = _spawn(cmd)
+        while proc is not None and proc.poll() is None:
+            speed_string, eta, percentage = speedETA(
+                BotTimes.task_start, getSize(Paths.temp_zpath), total_size
+            )
+            await status_bar(
+                Messages.status_head,
+                speed_string,
+                percentage,
+                getTime(eta),
+                sizeUnit(getSize(Paths.temp_zpath)),
+                total_in_unit,
+                "Xr-Split ✂️",
+            )
+            await sleep(1)
+
+        _check(proc, cmd)
+
+        biggest = max((getSize(p) for p in parts()), default=0)
+        fits = 0 < biggest <= BOT.TG_MAX_BYTES
+        if fits:
+            break
+
+        logging.warning(
+            f"Split attempt {attempt}: biggest part is {sizeUnit(biggest)}"
+        )
+        for p in parts():
+            os.remove(p)
+        if biggest == 0:
+            break
+        duration = int(duration * target_bytes / biggest * 0.95)
+
+    if not fits:
+        logging.warning("Video split failed to fit, falling back to zip split")
+        await archive(file_path, True, remove)
+        return
 
     if remove:
         os.remove(file_path)
