@@ -387,31 +387,6 @@ async def handle_options(client, callback_query):
             client, callback_query.message, callback_query.message.id, False
         )
 
-    # @main Triggering Actual Leech Functions
-    elif callback_query.data in ["ytdl-true", "ytdl-false"]:
-        BOT.Mode.ytdl = True if callback_query.data == "ytdl-true" else False
-        await callback_query.message.delete()
-        await tg_bot.delete_messages(
-            chat_id=callback_query.message.chat.id,
-            message_ids=callback_query.message.reply_to_message_id,
-        )
-        MSG.status_msg = await tg_bot.send_message(
-            chat_id=OWNER,
-            text="#STARTING_TASK\n\n**Starting your task in a few Seconds...🦐**",
-            reply_markup=InlineKeyboardMarkup(
-                [
-                    [InlineKeyboardButton("Cancel ❌", callback_data="cancel")],
-                ]
-            ),
-        )
-        BOT.State.task_going = True
-        BOT.State.started = False
-        BotTimes.start_time = datetime.now()
-        event_loop = get_event_loop()
-        task = event_loop.create_task(taskScheduler())
-        BOT.TASK = task
-        await task
-        BOT.State.task_going = False
 
     # If user Wants to Stop The Task
     elif callback_query.data == "cancel":
