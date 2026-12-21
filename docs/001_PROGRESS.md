@@ -60,6 +60,7 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | 10 | BUG-010 | `splitVideo` tidak membelah bila `ffprobe` gagal | ⬜ perlu-uji | Video rusak sudah tertangani BUG-008 |
 | 11 | BUG-016 | Nama task magnet menjadi `[METADATA]<hash>` | ⬜ perlu-uji | Konfirmasi di bot dulu; perbaikan kecil di `get_Aria2c_Name` |
 | 12 | BUG-017 | `get_Aria2c_Name` memblokir event loop | ⬜ perlu-uji | Buktikan dengan server yang menahan koneksi; gugur bila FEAT-005 (#17) dikerjakan lebih dulu |
+| - | BUG-021 | Macet di "Merging YTDL Video..." | ⬜ perlu-uji | Menunggu log yt-dlp saat macet terulang |
 | 13 | CHORE-004 | Sisa teks Colab di bot | ✅ selesai | 11 Desember 2026, 39c0418. Teks `caution_msg` sengaja dipertahankan (bukan teks Colab). `colab_bot` diganti `tg_bot` di commit terpisah. Entri di `[Belum dirilis]` |
 | 14 | CHORE-012 | Badge versi di README basi dan melanggar aturan 005 | ✅ selesai | Lihat catatan di bawah |
 
@@ -89,6 +90,7 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | FEAT-001 | Nama file YouTube berupa judul | ide | |
 | FEAT-002 | `/setname`, `/zipaswd`, `/unzipaswd` bertahan antar link | ide | |
 | FEAT-013 | Impersonate browser untuk yt-dlp | ide | Hanya bila ada situs nyata yang butuh; prasyarat FEAT-012 |
+| FEAT-014 | Nilai bawaan `referer`/`origin` di `/settings` | direncanakan | Keputusan 20 Desember 2026; urutan kerja belum ditentukan |
 | Multi-task | Dukungan lebih dari satu task | tidak dikerjakan | Buka lagi hanya bila ada kebutuhan nyata |
 | Format caption video | Caption tetap dari JSON eksternal | ide | Belum ada entri; buat FEAT baru bila dikerjakan |
 

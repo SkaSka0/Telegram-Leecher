@@ -82,6 +82,15 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
   lalu `/tupload` dengan `http://127.0.0.1:8002/x.bin`, Regular. Selagi status `Starting DOWNLOAD`, kirim `/version`. Bila tidak dibalas sampai aria2c menyerah, terbukti.
 - Rencana: ganti `subprocess.run` dengan `asyncio.create_subprocess_exec` dan `asyncio.wait_for` (batas sekitar 15 detik), jadikan `get_Aria2c_Name` async, dan perbarui pemanggilnya. Mitigasi minimal: tambahkan `--timeout=15 --max-tries=1` pada perintah dry-run (membatasi lamanya, tidak menghilangkan pemblokiran). Bila FEAT-005 (satu permintaan `HEAD`, [plans/002_refactor-roadmap.md](plans/002_refactor-roadmap.md)) dikerjakan lebih dulu, entri ini gugur. Kerjakan bersama BUG-016.
 
+### BUG-021 · Status macet di "Merging YTDL Video..."
+
+- Status: perlu-uji (menunggu log yt-dlp)
+- Prioritas: sedang
+- Area: `downlader/manager.py` (`_wait_ytdl_merge`), `utility/helper.py` (`isYtdlComplete`), `downlader/ytdl.py`
+- Detail: setelah `/ytupload` link HLS (m3u8, sekitar 1,4 GB, sekitar 9 menit), status terkadang berhenti di "Merging YTDL Video...". Log menunjukkan koneksi Pyrogram putus (`ConnectionResetError`), retry `EditMessage` timeout, lalu hook yt-dlp `finished` tanpa log lanjutan. Penyebabnya belum diketahui (gagal unduh fragmen atau kegagalan lain).
+- Dugaan dari membaca kode (belum dibuktikan): `_wait_ytdl_merge` menunggu tanpa batas waktu selama masih ada berkas `.part` atau `.ytdl` di folder unduhan. Bila yt-dlp selesai tanpa mengisi `YTDL.error` tetapi meninggalkan berkas itu, loop tidak pernah berakhir.
+- Langkah berikutnya: saat macet lagi, simpan log `yt-dlp:` (warning dan error diteruskan ke log sejak 8b53385) dan jalankan `find ~/.local/share/telegram-leecher/BOT_WORK/Downloads -type f` sebelum menekan Cancel.
+
 ---
 
 ## FEAT
@@ -142,6 +151,19 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Detail: sebagian situs menolak klien berdasarkan sidik jari TLS/HTTP2 (403 atau halaman tantangan) walaupun `referer:` dan `origin:` sudah benar. yt-dlp bisa meniru browser lewat opsi `impersonate`, tetapi butuh `curl_cffi`, yang tidak ada di `yt-dlp[default]`. Tidak diaktifkan permanen: YouTube dan kebanyakan situs tidak membutuhkannya, dan itu menambah dependensi biner pada semua unduhan. Dikerjakan hanya bila ada situs nyata yang terbukti butuh.
 - Bukti sebelum dikerjakan: `.venv/bin/yt-dlp --impersonate chrome --simulate URL` berhasil sedangkan tanpa opsi itu gagal.
 - Rencana: baris argumen opsional `impersonate: chrome` di bawah link, divalidasi di `handle_url` dengan `ImpersonateTarget.from_str`. Satu fungsi `_base_opts()` di `ytdl.py` memuat `http_headers` dan `impersonate`, dipakai oleh `YouTubeDL()` dan `get_YT_Name`. Ganti `requirements.txt` ke `yt-dlp[default,curl-cffi]` dan ikutkan di Docker bila sudah ada. Uji target tidak tersedia (pustaka belum terpasang) agar gagal sebagai kegagalan link, bukan menggantung. Catatan: ffmpeg sebagai downloader eksternal memakai klien HTTP sendiri, jadi efeknya pada sebagian HLS perlu dibuktikan.
+- Prasyarat: FEAT-012.
+
+### FEAT-014 · Nilai bawaan `referer` dan `origin` di `/settings`
+
+- Status: direncanakan
+- Prioritas: rendah
+- Area: `__main__.py` (`/settings`, `handle_url`, handler balasan), `utility/variables.py` (`BOT.Setting`, `BOT.State`), `utility/helper.py` (`send_settings`), `utility/task_manager.py` (ringkasan task)
+- Detail: header bawaan untuk yt-dlp yang melengkapi baris `referer:`/`origin:` per task (FEAT-012).
+- Keputusan (20 Desember 2026):
+  - Nilai bawaan disimpan di `BOT.Setting` dan bisa ditimpa baris `referer:`/`origin:` per task; `-` menonaktifkannya untuk satu task.
+  - Nilai tampil di teks settings, dihapus lewat tombol Clear atau balas `-`, dan header yang aktif tampil di ringkasan task.
+  - Tidak disimpan ke berkas.
+  - Commit pertama: refactor `BOT.State.awaiting`, menggantikan boolean `prefix`/`suffix`.
 - Prasyarat: FEAT-012.
 
 ---
