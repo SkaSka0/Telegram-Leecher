@@ -234,3 +234,4 @@ _(Format: `ID · judul · hash commit(opsional)`)_
 - BUG-019 · `Disk Free` di status kini dibaca dari folder home. c4ff48e
 - FEAT-012 · Argumen `referer:` dan `origin:` untuk unduhan yt-dlp · a478e0a (rilis 0.6.0)
 - BUG-020 · Kirim link dua kali sebelum memilih mode membuat dua task berjalan bersamaan · bd36aee (rilis 0.6.1; uji 7.24)
+- CHORE-011 · Satukan daftar ekstensi arsip dan video, hapus `videoExtFix` · 6b99373, fb5faa5

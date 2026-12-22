@@ -4,6 +4,10 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_V
 
 ## [Belum dirilis]
 
+### Diubah
+
+- Pembersihan internal: daftar ekstensi arsip dan video kini didefinisikan sekali di `helper.py`, dan fungsi `videoExtFix` yang tidak terjangkau dihapus. Tanpa perubahan perilaku (CHORE-011).
+
 ## [0.6.1] - 2026-12-22
 
 ### Diperbaiki
