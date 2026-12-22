@@ -308,15 +308,6 @@ def getSize(path):
         return total_size
 
 
-def videoExtFix(file_path: str):
-    _, f_name = ospath.split(file_path)
-    if f_name.endswith(".mp4") or f_name.endswith(".mkv"):
-        return file_path
-    else:
-        os.rename(file_path, ospath.join(file_path + ".mp4"))
-        return ospath.join(file_path + ".mp4")
-
-
 def thumbMaintainer(file_path):
     if ospath.exists(Paths.VIDEO_FRAME):
         os.remove(Paths.VIDEO_FRAME)

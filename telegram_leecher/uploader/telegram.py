@@ -8,7 +8,7 @@ from os import path as ospath
 from datetime import datetime
 from pyrogram.errors import FloodWait
 from telegram_leecher.utility.variables import BOT, Transfer, BotTimes, Messages, MSG, Paths
-from telegram_leecher.utility.helper import sizeUnit, fileType, getTime, status_bar, thumbMaintainer, videoExtFix
+from telegram_leecher.utility.helper import sizeUnit, fileType, getTime, status_bar, thumbMaintainer
 
 async def progress_bar(current, total):
     upload_speed = 4 * 1024 * 1024
@@ -38,9 +38,6 @@ async def upload_file(file_path, real_name):
     # Upload the file
     try:
         if f_type == "video":
-            # For Renaming to mp4
-            if not BOT.Options.stream_upload:
-                file_path = videoExtFix(file_path)
             # Generate Thumbnail and Get Duration
             thmb_path, seconds = thumbMaintainer(file_path)
             with Image.open(thmb_path) as img:
