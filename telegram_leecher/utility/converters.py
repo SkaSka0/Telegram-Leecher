@@ -14,6 +14,8 @@ from moviepy.editor import VideoFileClip as VideoClip
 from telegram_leecher.utility.errors import TaskAbort
 from telegram_leecher.utility.variables import BOT, MSG, BotTimes, Paths, Messages
 from telegram_leecher.utility.helper import (
+    NATIVE_VIDEO_EXTS,
+    RAW_SPLIT_EXTS,
     getSize,
     fileType,
     keyboard,
@@ -80,7 +82,7 @@ async def videoConverter(file: str):
 
     name, ext = ospath.splitext(file)
 
-    if ext.lower() in [".mkv", ".mp4"]:
+    if ext.lower() in NATIVE_VIDEO_EXTS:
         return file  # Return if It's already mp4 / mkv file
 
     c, out_file, Err = 0, f"{name}.{BOT.Options.video_out}", False
@@ -145,13 +147,7 @@ async def sizeChecker(file_path, remove: bool):
             makedirs(Paths.temp_zpath)
         _, filename = ospath.split(file_path)
         filename = filename.lower()
-        if (
-            filename.endswith(".zip")
-            or filename.endswith(".rar")
-            or filename.endswith(".7z")
-            or filename.endswith(".tar")
-            or filename.endswith(".gz")
-        ):
+        if filename.endswith(RAW_SPLIT_EXTS):
             await splitArchive(file_path, max_size)
         else:
             f_type = fileType(file_path)

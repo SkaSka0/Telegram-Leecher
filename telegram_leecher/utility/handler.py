@@ -32,6 +32,7 @@ from telegram_leecher.utility.converters import (
     sizeChecker,
 )
 from telegram_leecher.utility.helper import (
+    EXTRACTABLE_EXTS,
     fileType,
     getSize,
     getTime,
@@ -229,7 +230,7 @@ async def Unzip_Handler(down_path: str, remove: bool):
         _, ext = ospath.splitext(filename)
         try:
             if ospath.exists(short_path):
-                if ext in [".7z", ".gz", ".zip", ".rar", ".001", ".tar", ".z01"]:
+                if ext in EXTRACTABLE_EXTS:
                     await extract(short_path, remove)
                 else:
                     shutil.copy(short_path, Paths.temp_unzip_path)

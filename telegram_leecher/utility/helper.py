@@ -67,6 +67,16 @@ def is_torrent(link):
 
 UNSUPPORTED_DOMAINS = ("mega.nz", "terabox", "1024tera")
 
+# Archives that sizeChecker cuts into raw chunks when they exceed the split size.
+RAW_SPLIT_EXTS = (".zip", ".rar", ".7z", ".tar", ".gz")
+
+# Archives that Extract can open. It also takes the first volume of a multipart
+# set (.001, .z01). Those two are left out of RAW_SPLIT_EXTS on purpose: an
+# oversized volume is wrapped in a split zip, to avoid names like x.001.001.
+EXTRACTABLE_EXTS = RAW_SPLIT_EXTS + (".001", ".z01")
+
+# Video containers that are uploaded without conversion.
+NATIVE_VIDEO_EXTS = (".mp4", ".mkv")
 
 def drupload_path_error(path: str) -> str | None:
     """Return why `path` cannot be used by /drupload, or None when it is fine.
