@@ -538,3 +538,46 @@ Link uji: `http://127.0.0.1:8000/a.txt` dan `.../b.txt`.
 | F | Regresi: 7.2 A sampai C, 7.10, media langsung (FEAT-009) | Sama seperti sebelumnya |
 
 Perintah baru (misalnya `/lcupload`) saat prompt mode masih terbuka belum menghapus prompt itu; itu BUG-007 dan bukan bagian uji ini. Setelah tiap uji, `pgrep -a aria2c` harus kosong.
+
+### 7.25 Daftar ekstensi arsip dan video (CHORE-011) ✅
+
+Regresi setelah daftar ekstensi disatukan. Isi `/tmp` hilang saat PC di-restart, jadi buat ulang fixture dulu:
+
+```fish
+mkdir -p /tmp/leech-fixtures
+pushd /tmp/leech-fixtures
+printf 'halo\n' > a.txt
+printf 'dunia\n' > b.txt
+rm -f test.zip vol.7z.*
+zip -q test.zip a.txt b.txt
+head -c 6291456 /dev/urandom > big.001
+cp big.001 big.7z
+head -c 5242880 /dev/urandom > isi.bin
+7z a -mx=0 -v2m vol.7z isi.bin
+ffmpeg -y -loglevel error -f lavfi -i testsrc=duration=5:size=640x360:rate=25 -c:v libx264 -pix_fmt yuv420p clip.mov
+ffmpeg -y -loglevel error -i clip.mov -c copy clip.mp4
+popd
+python3 -m http.server 8000 --bind 127.0.0.1 -d /tmp/leech-fixtures
+```
+
+Turunkan batas split sementara, **jangan di-commit**:
+
+```fish
+sed -i 's/SPLIT_SIZE_MB = [0-9]*/SPLIT_SIZE_MB = 2/' telegram_leecher/utility/variables.py
+```
+
+| Uji | Input | Hasil yang benar |
+|---|---|---|
+| A | `big.001`, Regular | Zip split: `big.001.z01`, ..., `big.001.zip` |
+| B | `big.7z`, Regular | Potongan mentah: `big.7z.001`, `.002`, `.003` |
+| C | `test.zip`, Extract | `a.txt` dan `b.txt` |
+| D | `vol.7z.001`, `.002`, `.003` (tiga link), Extract | `isi.bin`, dipecah lagi karena di atas 2 MB |
+| E | `clip.mov` lalu `clip.mp4` (task terpisah), Regular, Convert Yes | `.mov` menjadi `.mp4`; `clip.mp4` tidak dikonversi |
+
+Setelah uji:
+
+```fish
+git checkout -- telegram_leecher/utility/variables.py
+grep -n "SPLIT_SIZE_MB =" telegram_leecher/utility/variables.py
+pgrep -a aria2c; pgrep -a ffmpeg; pgrep -a zip; pgrep -a 7z
+```

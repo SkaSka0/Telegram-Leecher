@@ -1,6 +1,6 @@
 # Progress
 
-Terakhir diperbarui: 22 Desember 2026
+Terakhir diperbarui: 23 Desember 2026
 Branch kerja: `lokal`
 
 ## Status
@@ -28,6 +28,7 @@ Berkas ini menyimpan **apa yang sudah dan belum dikerjakan, beserta urutannya**.
 | `/drupload` dibatasi ke folder home (SEC-002) dan `Disk Free` dari folder home (BUG-019) | ✅ Selesai |
 | Header `referer` dan `origin` untuk unduhan yt-dlp (FEAT-012), rilis 0.6.0 | ✅ Selesai |
 | Hanya satu prompt mode yang aktif, tidak bisa lagi memulai dua task sekaligus (BUG-020), rilis 0.6.1 | ✅ Selesai |
+| Daftar ekstensi arsip dan video disatukan, `videoExtFix` dihapus (CHORE-011) | ✅ Selesai |
 
 ### Dikerjakan (urut dari yang pertama)
 
@@ -43,7 +44,7 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | 4 | BUG-007 | Perintah kedua tidak membatalkan prompt pertama | ⏭ dilewati | Ditutup oleh FEAT-011 (Tahap 1B) |
 | 5 | BUG-013 | `TaskError` tidak pernah dibaca | ✅ selesai | 10 Desember 2026, 5e1750f. Diganti `TaskAbort` lewat pembungkus `taskScheduler()` di atas `_run_task()`; kelas `TaskError` dihapus. Uji 7.20 |
 | 6 | CHORE-009 | Konstanta nama mode dan tipe task | ✅ selesai | 10 Desember 2026, 6be8be4. `StrEnum` `TaskMode` dan `TaskType` di `variables.py`; nilai string tetap sama. Entri di `[Belum dirilis]`, versi belum dinaikkan |
-| 7 | CHORE-011 | Satukan daftar ekstensi arsip dan video | ⬜ direncanakan | 16 Desember 2026: uji `.001`/`.z01` di atas batas split lolos (dibungkus zip split, isi identik; kontrol `.7z` dan Extract juga lolos), jadi perbedaannya disengaja. Uji ini menemukan BUG-NNN (bagian split `/lcupload` keluar dari folder mirror), sudah diperbaiki. Tinggal penyatuan daftar; `videoExtFix` kemungkinan kode mati, hapus di commit terpisah |
+| 7 | CHORE-011 | Satukan daftar ekstensi arsip dan video | ✅ selesai | 23 Desember 2026, 6b99373 dan fb5faa5. `RAW_SPLIT_EXTS`, `EXTRACTABLE_EXTS`, dan `NATIVE_VIDEO_EXTS` di `helper.py`; `videoExtFix` dihapus. Uji 7.25 |
 | 8 | CHORE-010 | Angka dan batas tetap di satu tempat | ⬜ ide | Terakhir; keputusan `variables.py` atau `constants.py` |
 
 **Tahap 1B: antrean task** (prasyarat #2, #3, #5, dan #6 sudah selesai; sengaja tanpa nomor `#` agar rujukan di dokumen lain tidak bergeser)
@@ -142,3 +143,4 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | `Disk Free` dibaca dari folder home lewat `Paths.HOME_DIR` (17 Desember 2026) | `BOT_WORK` ada di bawah home. Pada `/home` terpisah, `/` menampilkan ruang yang salah |
 | Rilis 0.6.0 dipakai untuk FEAT-012 (referer dan origin); rencana antrean (FEAT-011) menyebut rilisnya sebagai `0.x.0`, nomornya ditentukan saat rilis (19 Desember 2026) | Antrean belum dikerjakan dan FEAT-012 sudah teruji lebih dulu. Versi dinaikkan sekali per rilis dan nomor mengikuti urutan rilis, bukan urutan rencana |
 | BUG-020 diperbaiki tanpa menunggu FEAT-011: prompt terbaru menggantikan yang lama, dan slot task diklaim (`claim_prompt`) sebelum `await` pertama (21 Desember 2026) | Dua prompt yang sama-sama hidup menjalankan dua task di atas state global yang sama. Tanpa `await` di antara pemeriksaan dan klaim, dua ketukan cepat tidak bisa sama-sama lolos |
+| `.001` dan `.z01` sengaja tidak masuk `RAW_SPLIT_EXTS` (23 Desember 2026) | Volume yang melebihi batas split dibungkus zip split dan isinya tetap identik (uji 16 Desember), sedangkan potongan mentah `x.001.001` membingungkan |
