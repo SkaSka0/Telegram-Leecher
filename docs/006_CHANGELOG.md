@@ -4,6 +4,10 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_V
 
 ## [Belum dirilis]
 
+### Diperbaiki
+
+- Cancel kini juga mematikan ffmpeg, zip, 7z, dan unrar, serta menghentikan unduhan yt-dlp. Sebelumnya proses itu tetap berjalan di latar belakang (BUG-022).
+
 ### Diubah
 
 - Ikon di teks `/start` diganti dari `◲` menjadi simbol hitam putih yang sesuai isi tiap baris.

@@ -218,3 +218,4 @@ _(Format: `ID · judul · hash commit(opsional)`)_
 - BUG-020 · Kirim link dua kali sebelum memilih mode membuat dua task berjalan bersamaan · bd36aee (rilis 0.6.1; uji 7.24)
 - CHORE-011 · Satukan daftar ekstensi arsip dan video, hapus `videoExtFix` · 6b99373, fb5faa5
 - CHORE-010 · Kumpulkan batas lintas modul di `utility/constants.py` · 51df98c, d2844ea
+- BUG-022 · Cancel tidak menghentikan ffmpeg, alat arsip, dan thread yt-dlp · 24b635d, 4b35ec0
