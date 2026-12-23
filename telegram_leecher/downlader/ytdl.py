@@ -6,7 +6,8 @@ import logging
 import re
 import yt_dlp
 from asyncio import sleep
-from threading import Thread
+from threading import Thread, Event
+from yt_dlp.utils import DownloadCancelled
 from os import makedirs, path as ospath
 from telegram_leecher.utility.errors import LinkError
 from telegram_leecher.utility.variables import YTDL, MSG, Messages, Paths, BOT
@@ -18,32 +19,36 @@ async def YTDL_Status(link, num):
 
     Messages.status_head = f"<b>📥 DOWNLOADING FROM » </b><i>🔗Link {str(num).zfill(2)}</i>\n\n<code>{shown}</code>\n"
     YTDL.error = ""
-    YTDL_Thread = Thread(target=YouTubeDL, name="YouTubeDL", args=(link,))
+    stop = Event()
+    YTDL_Thread = Thread(target=YouTubeDL, name="YouTubeDL", args=(link, stop))
     YTDL_Thread.start()
 
-    while YTDL_Thread.is_alive():  # Until ytdl is downloading
-        if YTDL.header:
-            sys_text = sysINFO()
-            message = YTDL.header
-            try:
-                await MSG.status_msg.edit_text(text=Messages.task_msg + Messages.status_head + message + sys_text, reply_markup=keyboard())
-            except Exception:
-                pass
-        else:
-            try:
-                await status_bar(
-                    down_msg=Messages.status_head,
-                    speed=YTDL.speed,
-                    percentage=float(YTDL.percentage),
-                    eta=YTDL.eta,
-                    done=YTDL.done,
-                    left=YTDL.left,
-                    engine="Xr-YtDL 🏮",
-                )
-            except Exception:
-                pass
+    try:
+        while YTDL_Thread.is_alive():  # Until ytdl is downloading
+            if YTDL.header:
+                sys_text = sysINFO()
+                message = YTDL.header
+                try:
+                    await MSG.status_msg.edit_text(text=Messages.task_msg + Messages.status_head + message + sys_text, reply_markup=keyboard())
+                except Exception:
+                    pass
+            else:
+                try:
+                    await status_bar(
+                        down_msg=Messages.status_head,
+                        speed=YTDL.speed,
+                        percentage=float(YTDL.percentage),
+                        eta=YTDL.eta,
+                        done=YTDL.done,
+                        left=YTDL.left,
+                        engine="Xr-YtDL 🏮",
+                    )
+                except Exception:
+                    pass
 
-        await sleep(2.5)
+            await sleep(2.5)
+    finally:
+        stop.set()  # also runs on CancelledError
 
     if YTDL.error:
         raise LinkError(YTDL.error)
@@ -110,9 +115,11 @@ def _download_one(ydl, ydl_opts, video_url):
         return _clean_error(e)
 
 
-def YouTubeDL(url):
+def YouTubeDL(url, stop: Event):
 
     def my_hook(d):
+        if stop.is_set():
+            raise DownloadCancelled()
 
         if d["status"] == "downloading":
             dl_bytes = d.get("downloaded_bytes") or 0
@@ -190,6 +197,8 @@ def YouTubeDL(url):
                 }
                 total, failures = 0, []
                 for entry in info_dict["entries"]:
+                    if stop.is_set():
+                        return
                     if not entry:
                         continue
                     total += 1
@@ -204,12 +213,17 @@ def YouTubeDL(url):
                 elif failures:
                     logging.warning(f"{len(failures)} of {total} playlist entries failed")
             else:
+                if stop.is_set():
+                    return
                 YTDL.header = ""
                 ydl_opts["outtmpl"] = _id_outtmpl()
                 reason = _download_one(ydl, ydl_opts, url)
                 if reason:
                     YTDL.error = reason
         except Exception as e:
+            if stop.is_set():
+                logging.info("yt-dlp stopped: the task was cancelled")
+                return
             logging.error(f"YTDL ERROR: {e}")
             YTDL.error = _clean_error(e)
 
