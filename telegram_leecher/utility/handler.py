@@ -7,6 +7,8 @@ import logging
 import pathlib
 from asyncio import sleep
 from time import time
+
+import psutil
 from telegram_leecher import OWNER, tg_bot
 from natsort import natsorted
 from datetime import datetime
@@ -243,6 +245,16 @@ async def Unzip_Handler(down_path: str, remove: bool):
     if remove:
         shutil.rmtree(down_path)
 
+
+def kill_children() -> None:
+    """Kill every subprocess of the bot (ffmpeg, zip, 7z, unrar, aria2c)."""
+    for child in psutil.Process().children(recursive=True):
+        try:
+            child.kill()
+        except psutil.NoSuchProcess:
+            pass
+
+
 async def cancelTask(Reason: str):
     """Cancels the on-going task and notifies the owner.
 
@@ -258,6 +270,8 @@ async def cancelTask(Reason: str):
         Reason: Human-readable reason shown to the user.
     """
     text = f"#TASK_STOPPED\n\n**╭🔗 Source » **__[Here]({Messages.src_link})__\n**├🦄 Mode » **__{BOT.Mode.mode.capitalize()}__\n**├🤔 Reason » **__{Reason}__\n**╰🍃 Spent Time » **__{getTime((datetime.now() - BotTimes.start_time).seconds)}__"
+
+    task = BOT.TASK
 
     if BOT.State.task_going:
         try:
@@ -279,11 +293,12 @@ async def cancelTask(Reason: str):
             except Exception as se:
                 logging.error(f"Error sending cancellation notice: {se}")
 
-            # Cancel LAST — everything the user needs to see has already
-            # been sent, so it's now safe to interrupt the remaining
-            # call stack.
-            if BOT.TASK is not None:
-                BOT.TASK.cancel()
+            # No await between these two lines: the task must be marked as
+            # cancelled before it can see that its tool has died, otherwise
+            # videoConverter falls back to Moviepy.
+            if task is not None and task is BOT.TASK:
+                task.cancel()
+                kill_children()
 
 def failed_report(failed):
     """Build the messages that list every failed link, each under TG_TEXT_LIMIT characters."""
