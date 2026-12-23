@@ -6,6 +6,7 @@ Semua perubahan penting pada bot dicatat di sini. Aturan penomoran ada di [005_V
 
 ### Diubah
 
+- Ikon di teks `/start` diganti dari `◲` menjadi simbol hitam putih yang sesuai isi tiap baris.
 - Pembersihan internal: daftar ekstensi arsip dan video kini didefinisikan sekali di `helper.py`, dan fungsi `videoExtFix` yang tidak terjangkau dihapus. Tanpa perubahan perilaku (CHORE-011).
 - Pembersihan internal: batas split, batas upload dan panjang pesan Telegram, panjang nama file, serta jeda hapus pesan dan edit status kini konstanta di `utility/constants.py`. Nilainya tidak berubah (CHORE-010).
 

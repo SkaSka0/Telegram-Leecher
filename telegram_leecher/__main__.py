@@ -79,9 +79,9 @@ async def start(client, message):
     await message.delete()
     text = (
         "**Hey There, 👋🏼 It's Telegram Leecher**\n\n"
-        "◲ I am a Powerful File Transloading Bot 🚀\n"
-        "◲ I can Transfer Files To Telegram or Your Local Disk From Various Sources 🦐\n\n"
-        "◲ Version: <code>v" + __version__ + "</code>"
+        "✦ I am a Powerful File Transloading Bot 🚀\n"
+        "⇅ I can Transfer Files To Telegram or Your Local Disk From Various Sources 🦐\n\n"
+        "⌬ Version: <code>v" + __version__ + "</code>"
     )
     keyboard = InlineKeyboardMarkup(
         [[InlineKeyboardButton("Repository 🦄", url="https://github.com/SkaSka0/Telegram-Leecher")]]
