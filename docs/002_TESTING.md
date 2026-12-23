@@ -582,7 +582,7 @@ grep -n "SPLIT_SIZE_MB =" telegram_leecher/utility/constants.py
 pgrep -a aria2c; pgrep -a ffmpeg; pgrep -a zip; pgrep -a 7z
 ```
 
-### 7.26 Konstanta di `constants.py` (CHORE-010)
+### 7.26 Konstanta di `constants.py` (CHORE-010) ✅
 
 Regresi setelah batas dipindah; perilaku tidak boleh berubah. Isi `/tmp` hilang saat PC di-restart, jadi buat ulang fixture dulu:
 

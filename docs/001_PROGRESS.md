@@ -45,7 +45,7 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | 5 | BUG-013 | `TaskError` tidak pernah dibaca | ✅ selesai | 10 Desember 2026, 5e1750f. Diganti `TaskAbort` lewat pembungkus `taskScheduler()` di atas `_run_task()`; kelas `TaskError` dihapus. Uji 7.20 |
 | 6 | CHORE-009 | Konstanta nama mode dan tipe task | ✅ selesai | 10 Desember 2026, 6be8be4. `StrEnum` `TaskMode` dan `TaskType` di `variables.py`; nilai string tetap sama. Entri di `[Belum dirilis]`, versi belum dinaikkan |
 | 7 | CHORE-011 | Satukan daftar ekstensi arsip dan video | ✅ selesai | 23 Desember 2026, 6b99373 dan fb5faa5. `RAW_SPLIT_EXTS`, `EXTRACTABLE_EXTS`, dan `NATIVE_VIDEO_EXTS` di `helper.py`; `videoExtFix` dihapus. Uji 7.25 |
-| 8 | CHORE-010 | Angka dan batas tetap di satu tempat | ⬜ perlu-uji | `utility/constants.py`; angka dengan satu pemakai tetap di modulnya. Uji 7.26 |
+| 8 | CHORE-010 | Angka dan batas tetap di satu tempat | ✅ selesai | 23 Desember 2026, 51df98c dan d2844ea. `utility/constants.py`; angka dengan satu pemakai tetap di modulnya. Uji 7.26 |
 
 **Tahap 1B: antrean task** (prasyarat #2, #3, #5, dan #6 sudah selesai; sengaja tanpa nomor `#` agar rujukan di dokumen lain tidak bergeser)
 

@@ -176,15 +176,6 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 - Prioritas: rendah
 - Detail: dikerjakan bersama FEAT-004. Langkah di [008_GDRIVE.md](008_GDRIVE.md).
 
-### CHORE-010 · Kumpulkan angka dan batas tetap di satu tempat
-
-- Status: perlu-uji
-- Prioritas: rendah
-- Area: `utility/constants.py` (baru), `variables.py`, `converters.py`, `task_manager.py`, `handler.py`, `helper.py`, `__main__.py`
-- Detail: `utility/constants.py` berisi batas yang dipakai lintas berkas atau diubah saat uji: ukuran split, batas upload dan panjang pesan Telegram, panjang nama file, jeda hapus pesan, dan jeda edit status. Angka dengan satu pemakai (argumen aria2, `270` detik, chunk dan `pageSize` Drive, format yt-dlp, `bar_length`, pemotongan teks laporan) tetap di modulnya.
-- Catatan: modul baru tidak menyelesaikan kendala TEST-004. Path berbasis environment dan kredensial tidak termasuk (rencana Docker dan FEAT-007).
-- Uji: 7.26 di [002_TESTING.md](002_TESTING.md).
-
 ---
 
 ## SEC
@@ -226,3 +217,4 @@ _(Format: `ID · judul · hash commit(opsional)`)_
 - FEAT-012 · Argumen `referer:` dan `origin:` untuk unduhan yt-dlp · a478e0a (rilis 0.6.0)
 - BUG-020 · Kirim link dua kali sebelum memilih mode membuat dua task berjalan bersamaan · bd36aee (rilis 0.6.1; uji 7.24)
 - CHORE-011 · Satukan daftar ekstensi arsip dan video, hapus `videoExtFix` · 6b99373, fb5faa5
+- CHORE-010 · Kumpulkan batas lintas modul di `utility/constants.py` · 51df98c, d2844ea
