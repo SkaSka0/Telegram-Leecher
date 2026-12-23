@@ -94,6 +94,7 @@ telegram_leecher/             => Paket bot
 ├── uploader/
 │   └── telegram.py        => Unggah hasil ke Telegram
 └── utility/
+    ├── constants.py       => Batas tetap (split, Telegram, nama file, jeda)
     ├── converters.py      => Konversi video, zip, split, extract
     ├── errors.py          => LinkError dan TaskAbort
     ├── handler.py         => Leech, zip/unzip, laporan akhir, cancelTask

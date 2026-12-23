@@ -124,6 +124,7 @@ git commit -m "fix(aria2): pass the link as an argument list" -m "get_Aria2c_Nam
 - **Task dibatalkan:** kode yang berjalan lama di dalam `Leech()` harus memeriksa `BOT.State.task_going` setelah tiap langkah yang memakan waktu.
 - **Folder kerja:** apa pun di bawah `Paths.WORK_PATH` dihapus bot. Jangan menyimpan data yang harus bertahan di sana.
 - **Mode dan tipe task:** pakai `TaskMode` dan `TaskType` dari `utility/variables.py`, bukan string (`"leech"`, `"zip"`, dst.). Salah ketik pada konstanta langsung gagal saat import, sedangkan pada string baru ketahuan saat runtime. String `"zip"` pada `multipartArchive` dan `extract` adalah jenis arsip, bukan tipe task, dan tidak perlu diganti.
+- **Konstanta:** batas yang dipakai lebih dari satu modul, atau yang diubah sementara saat uji, ditaruh di `utility/constants.py`. State yang berubah saat bot jalan tetap di `utility/variables.py`, dan angka yang hanya dipakai di satu tempat tetap di dekat kode pemakainya.
 - **Rahasia:** jangan menulis token, hash API, atau ID pribadi di kode, dokumentasi, log contoh, maupun pesan commit.
 - Ikuti gaya berkas di sekitarnya, dan pertahankan baris hak cipta di kepala berkas yang sudah ada.
 

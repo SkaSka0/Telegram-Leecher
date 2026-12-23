@@ -178,21 +178,12 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
 
 ### CHORE-010 · Kumpulkan angka dan batas tetap di satu tempat
 
-- Status: direncanakan
-- Prioritas: rendah
-- Area: `utility/variables.py` atau modul baru `utility/constants.py` (keputusan terbuka), `task_manager.py`, `handler.py`, `helper.py`, `aria2.py`, `gdrive.py`, `ytdl.py`, `__main__.py`
-- Detail: `4096` (batas pesan Telegram, beberapa tempat), `60` (panjang nama file), `sleep(15)` (hapus pesan otomatis), `270` detik, `-x16`, `--max-tries=3` (aria2), `70 * 1024 * 1024` dan `pageSize=200` (Drive), format yt-dlp dan `4` fragmen konkuren, `bar_length = 12`. Parameter yang sering diutak-atik saat uji (seperti `SPLIT_SIZE_MB`) lebih aman bila berkumpul.
-- Keputusan terbuka: tetap di `variables.py` atau modul `constants.py` terpisah (memisahkan konstanta dari state). Perlu dicatat: modul baru tidak menyelesaikan kendala TEST-004, karena semua modul di bawah `telegram_leecher` tetap memicu `__init__.py` yang membaca `credentials.json`.
-- Catatan: path berbasis environment (`DATA_DIR`, `MIRROR_DIR`) dan kredensial **tidak** termasuk, karena ditangani rencana Docker dan FEAT-007.
-- Rencana: uji 16 Desember 2026 menunjukkan perbedaannya disengaja: `.001` dan `.z01` di atas `SPLIT_SIZE_MB` dibungkus zip split lewat `archive()` dan isinya identik setelah diekstrak, sedangkan potongan mentah `x.001.001` justru membingungkan. Tinggal satu definisi per daftar (arsip yang bisa diekstrak, arsip yang dipecah mentah, video bawaan) di `helper.py` dengan komentar alasan. `videoExtFix` tampaknya tak terjangkau (hanya dipanggil bila `not stream_upload`, padahal cabang video butuh `stream_upload`); hapus di commit terpisah bila terbukti.
-
-### CHORE-011 · Satukan daftar ekstensi arsip, video, dan tipe file
-
 - Status: perlu-uji
 - Prioritas: rendah
-- Area: `utility/converters.py` (`sizeChecker`, `videoConverter`), `utility/handler.py` (`Unzip_Handler`), `utility/helper.py` (`fileType`, `videoExtFix`)
-- Detail: ekstensi arsip didefinisikan dua kali dan berbeda: `sizeChecker` memakai `.zip .rar .7z .tar .gz`, `Unzip_Handler` menambah `.001` dan `.z01`. Mungkin disengaja (bagian split tidak perlu dipecah lagi), tetapi belum didokumentasikan, dan `.001` atau `.z01` di atas batas ukuran akan masuk jalur `archive`. `[".mkv", ".mp4"]` juga diulang di dua fungsi.
-- Rencana: tentukan dulu apakah perbedaannya disengaja (uji file `.001` di atas `SPLIT_SIZE_MB`), lalu satu definisi dengan komentar alasan.
+- Area: `utility/constants.py` (baru), `variables.py`, `converters.py`, `task_manager.py`, `handler.py`, `helper.py`, `__main__.py`
+- Detail: `utility/constants.py` berisi batas yang dipakai lintas berkas atau diubah saat uji: ukuran split, batas upload dan panjang pesan Telegram, panjang nama file, jeda hapus pesan, dan jeda edit status. Angka dengan satu pemakai (argumen aria2, `270` detik, chunk dan `pageSize` Drive, format yt-dlp, `bar_length`, pemotongan teks laporan) tetap di modulnya.
+- Catatan: modul baru tidak menyelesaikan kendala TEST-004. Path berbasis environment dan kredensial tidak termasuk (rencana Docker dan FEAT-007).
+- Uji: 7.26 di [002_TESTING.md](002_TESTING.md).
 
 ---
 

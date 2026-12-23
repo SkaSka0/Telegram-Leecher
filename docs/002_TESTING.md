@@ -581,3 +581,38 @@ git checkout -- telegram_leecher/utility/constants.py
 grep -n "SPLIT_SIZE_MB =" telegram_leecher/utility/constants.py
 pgrep -a aria2c; pgrep -a ffmpeg; pgrep -a zip; pgrep -a 7z
 ```
+
+### 7.26 Konstanta di `constants.py` (CHORE-010)
+
+Regresi setelah batas dipindah; perilaku tidak boleh berubah. Isi `/tmp` hilang saat PC di-restart, jadi buat ulang fixture dulu:
+
+```fish
+mkdir -p /tmp/leech-fixtures
+set nama (string repeat -n 80 a).txt
+printf 'halo\n' > /tmp/leech-fixtures/$nama
+printf 'halo\n' > /tmp/leech-fixtures/a.txt
+head -c 6291456 /dev/urandom > /tmp/leech-fixtures/big.bin
+echo "http://127.0.0.1:8000/$nama"
+python3 -m http.server 8000 --bind 127.0.0.1 -d /tmp/leech-fixtures
+```
+
+Uji A butuh batas split diturunkan sementara, **jangan di-commit**:
+
+```fish
+sed -i 's/SPLIT_SIZE_MB = [0-9]*/SPLIT_SIZE_MB = 2/' telegram_leecher/utility/constants.py
+```
+
+| Uji | Input | Hasil yang benar |
+|---|---|---|
+| A | `big.bin`, Regular | Bagian `.z01`, `.z02`, `.zip` |
+| B | Link bernama panjang (dicetak `echo` di atas), Regular | Nama file terkirim dipotong menjadi 60 karakter, ekstensi `.txt` tetap ada |
+| C | 100 baris `http://127.0.0.1:8000/a.txt`, Compress | Ringkasan sumber terpecah menjadi 2 pesan |
+| D | `/help`, tunggu | Balasan terhapus sendiri setelah sekitar 15 detik |
+
+Setelah uji:
+
+```fish
+git checkout -- telegram_leecher/utility/constants.py
+grep -n "SPLIT_SIZE_MB =" telegram_leecher/utility/constants.py
+pgrep -a aria2c; pgrep -a zip
+```

@@ -45,7 +45,7 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | 5 | BUG-013 | `TaskError` tidak pernah dibaca | ✅ selesai | 10 Desember 2026, 5e1750f. Diganti `TaskAbort` lewat pembungkus `taskScheduler()` di atas `_run_task()`; kelas `TaskError` dihapus. Uji 7.20 |
 | 6 | CHORE-009 | Konstanta nama mode dan tipe task | ✅ selesai | 10 Desember 2026, 6be8be4. `StrEnum` `TaskMode` dan `TaskType` di `variables.py`; nilai string tetap sama. Entri di `[Belum dirilis]`, versi belum dinaikkan |
 | 7 | CHORE-011 | Satukan daftar ekstensi arsip dan video | ✅ selesai | 23 Desember 2026, 6b99373 dan fb5faa5. `RAW_SPLIT_EXTS`, `EXTRACTABLE_EXTS`, dan `NATIVE_VIDEO_EXTS` di `helper.py`; `videoExtFix` dihapus. Uji 7.25 |
-| 8 | CHORE-010 | Angka dan batas tetap di satu tempat | ⬜ ide | Terakhir; keputusan `variables.py` atau `constants.py` |
+| 8 | CHORE-010 | Angka dan batas tetap di satu tempat | ⬜ perlu-uji | `utility/constants.py`; angka dengan satu pemakai tetap di modulnya. Uji 7.26 |
 
 **Tahap 1B: antrean task** (prasyarat #2, #3, #5, dan #6 sudah selesai; sengaja tanpa nomor `#` agar rujukan di dokumen lain tidak bergeser)
 
@@ -144,3 +144,4 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | Rilis 0.6.0 dipakai untuk FEAT-012 (referer dan origin); rencana antrean (FEAT-011) menyebut rilisnya sebagai `0.x.0`, nomornya ditentukan saat rilis (19 Desember 2026) | Antrean belum dikerjakan dan FEAT-012 sudah teruji lebih dulu. Versi dinaikkan sekali per rilis dan nomor mengikuti urutan rilis, bukan urutan rencana |
 | BUG-020 diperbaiki tanpa menunggu FEAT-011: prompt terbaru menggantikan yang lama, dan slot task diklaim (`claim_prompt`) sebelum `await` pertama (21 Desember 2026) | Dua prompt yang sama-sama hidup menjalankan dua task di atas state global yang sama. Tanpa `await` di antara pemeriksaan dan klaim, dua ketukan cepat tidak bisa sama-sama lolos |
 | `.001` dan `.z01` sengaja tidak masuk `RAW_SPLIT_EXTS` (23 Desember 2026) | Volume yang melebihi batas split dibungkus zip split dan isinya tetap identik (uji 16 Desember), sedangkan potongan mentah `x.001.001` membingungkan |
+| Konstanta dipisah ke `utility/constants.py` hanya bila dipakai lintas modul atau diubah saat uji (23 Desember 2026) | `variables.py` tetap untuk state; angka dengan satu pemakai lebih mudah dibaca di tempatnya |
