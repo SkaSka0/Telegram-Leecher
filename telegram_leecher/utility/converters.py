@@ -11,6 +11,11 @@ from threading import Thread
 from datetime import datetime
 from os import makedirs, path as ospath
 from moviepy.editor import VideoFileClip as VideoClip
+from telegram_leecher.utility.constants import (
+    SPLIT_SIZE_BYTES,
+    SPLIT_SIZE_MB,
+    TG_MAX_BYTES,
+)
 from telegram_leecher.utility.errors import TaskAbort
 from telegram_leecher.utility.variables import BOT, MSG, BotTimes, Paths, Messages
 from telegram_leecher.utility.helper import (
@@ -139,7 +144,7 @@ async def videoConverter(file: str):
 
 async def sizeChecker(file_path, remove: bool):
     # max_size = 2097152000  # 2 GB
-    max_size = BOT.SPLIT_SIZE_BYTES
+    max_size = SPLIT_SIZE_BYTES
     file_size = os.stat(file_path).st_size
 
     if file_size > max_size:
@@ -152,8 +157,7 @@ async def sizeChecker(file_path, remove: bool):
         else:
             f_type = fileType(file_path)
             if f_type == "video" and BOT.Options.is_split:
-                # TODO: Store the size in a constant variable
-                await splitVideo(file_path, BOT.SPLIT_SIZE_MB, remove)
+                await splitVideo(file_path, SPLIT_SIZE_MB, remove)
             else:
                 await archive(file_path, True, remove)
             await sleep(2)
@@ -180,13 +184,13 @@ async def archive(path, is_split, remove: bool):
         if ospath.isdir(path):
             cmd.append("-r")
         if is_split:
-            cmd += ["-s", f"{BOT.SPLIT_SIZE_MB}m"]
+            cmd += ["-s", f"{SPLIT_SIZE_MB}m"]
         cmd += ["-0", out_zip, p_name]
         proc = _spawn(cmd, cwd=dir_p or None)
     else:
         cmd = ["7z", "a", "-mx=0", "-tzip", f"-p{BOT.Options.zip_pswd}"]
         if is_split:
-            cmd.append(f"-v{BOT.SPLIT_SIZE_MB}m")
+            cmd.append(f"-v{SPLIT_SIZE_MB}m")
         cmd += [out_zip, path]
         proc = _spawn(cmd)
     total_size = getSize(path)
@@ -390,7 +394,7 @@ async def splitVideo(file_path, max_size, remove: bool):
         _check(proc, cmd)
 
         biggest = max((getSize(p) for p in parts()), default=0)
-        fits = 0 < biggest <= BOT.TG_MAX_BYTES
+        fits = 0 < biggest <= TG_MAX_BYTES
         if fits:
             break
 
