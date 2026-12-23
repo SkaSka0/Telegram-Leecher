@@ -11,6 +11,7 @@ from os import makedirs, path as ospath, system
 from html import escape as html_escape
 from telegram_leecher import OWNER, tg_bot, DUMP_ID
 from telegram_leecher.downlader.manager import calDownSize, get_d_name, downloadManager
+from telegram_leecher.utility.constants import AUTO_DELETE_SECONDS, TG_TEXT_LIMIT
 from telegram_leecher.utility.errors import TaskAbort
 from telegram_leecher.utility.helper import (
     drupload_path_error,
@@ -57,7 +58,7 @@ async def task_starter(message, text):
         msg = await message.reply_text(
             "I am already working ! Please wait until I finish !!"
         )
-        await sleep(15)
+        await sleep(AUTO_DELETE_SECONDS)
         await msg.delete()
         return None
 
@@ -124,7 +125,7 @@ async def _run_task():
                 code_link = f"\n\n{ida} Link    : <code>{shown}</code>\n🏷️ Name : <code>{html_escape(name)}</code>"
             else:
                 code_link = f"\n\n{ida} <code>{shown}</code>"
-            if len(Messages.dump_task + code_link) >= 4096:
+            if len(Messages.dump_task + code_link) >= TG_TEXT_LIMIT:
                 src_text.append(Messages.dump_task)
                 Messages.dump_task = code_link
             else:

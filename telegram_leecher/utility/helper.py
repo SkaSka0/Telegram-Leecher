@@ -16,6 +16,7 @@ from telegram_leecher import tg_bot
 from pyrogram.errors import BadRequest
 from moviepy.video.io.VideoFileClip import VideoFileClip
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, InputMediaPhoto
+from telegram_leecher.utility.constants import MAX_NAME_LEN, STATUS_REFRESH_SECONDS
 from telegram_leecher.utility.variables import (
     BOT,
     MSG,
@@ -288,21 +289,21 @@ def fileType(file_path: str):
 def shortFileName(path):
     if ospath.isfile(path):
         dir_path, filename = ospath.split(path)
-        if len(filename) > 60:
+        if len(filename) > MAX_NAME_LEN:
             basename, ext = ospath.splitext(filename)
-            basename = basename[: 60 - len(ext)]
+            basename = basename[: MAX_NAME_LEN - len(ext)]
             filename = basename + ext
             path = ospath.join(dir_path, filename)
         return path
     elif ospath.isdir(path):
         dir_path, dirname = ospath.split(path)
-        if len(dirname) > 60:
-            dirname = dirname[:60]
+        if len(dirname) > MAX_NAME_LEN:
+            dirname = dirname[:MAX_NAME_LEN]
             path = ospath.join(dir_path, dirname)
         return path
     else:
-        if len(path) > 60:
-            path = path[:60]
+        if len(path) > MAX_NAME_LEN:
+            path = path[:MAX_NAME_LEN]
         return path
 
 
@@ -444,7 +445,7 @@ def multipartArchive(path: str, type: str, remove: bool):
 
 
 def isTimeOver():
-    ten_sec_passed = time() - BotTimes.current_time >= BotTimes.telegram_refresh_interval
+    ten_sec_passed = time() - BotTimes.current_time >= STATUS_REFRESH_SECONDS
     if ten_sec_passed:
         BotTimes.current_time = time()
     return ten_sec_passed

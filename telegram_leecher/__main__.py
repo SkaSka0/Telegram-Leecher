@@ -7,6 +7,7 @@ from datetime import datetime
 from asyncio import sleep, get_event_loop
 from telegram_leecher import tg_bot, OWNER
 from telegram_leecher.utility.handler import cancelTask
+from .utility.constants import AUTO_DELETE_SECONDS
 from .utility.variables import BOT, MSG, BotTimes, Paths, TaskMode, TaskType
 from .utility.task_manager import taskScheduler, task_starter
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
@@ -507,7 +508,7 @@ async def handle_image(client, message):
         await msg.edit_text(
             "🥲 **Couldn't Set Thumbnail, Please Try Again !**", quote=True
         )
-    await sleep(15)
+    await sleep(AUTO_DELETE_SECONDS)
     await message_deleter(message, msg)
 
 
@@ -524,7 +525,7 @@ async def custom_name(client, message):
             "Custom Name Has Been Successfully Set !", quote=True
         )
 
-    await sleep(15)
+    await sleep(AUTO_DELETE_SECONDS)
     await message_deleter(message, msg)
 
 
@@ -541,7 +542,7 @@ async def zip_pswd(client, message):
             "Zip Password Has Been Successfully Set !", quote=True
         )
 
-    await sleep(15)
+    await sleep(AUTO_DELETE_SECONDS)
     await message_deleter(message, msg)
 
 
@@ -558,7 +559,7 @@ async def unzip_pswd(client, message):
             "Unzip Password Has Been Successfully Set !", quote=True
         )
 
-    await sleep(15)
+    await sleep(AUTO_DELETE_SECONDS)
     await message_deleter(message, msg)
 
 
@@ -575,7 +576,7 @@ async def help_command(client, message):
         "⚠️ **You can ALWAYS SEND an image To Set it as THUMBNAIL for your files 🌄**",
         quote=True,
     )
-    await sleep(15)
+    await sleep(AUTO_DELETE_SECONDS)
     await message_deleter(message, msg)
 
 logging.info(f"Bot Started ! {version_text()}")

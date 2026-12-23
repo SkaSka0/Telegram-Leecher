@@ -14,6 +14,7 @@ from os import makedirs, path as ospath
 from telegram_leecher.uploader.telegram import upload_file
 from html import escape as html_escape
 from pyrogram.enums import ParseMode
+from telegram_leecher.utility.constants import TG_TEXT_LIMIT
 from telegram_leecher.utility.errors import TaskAbort
 from telegram_leecher.utility.variables import (
     BOT,
@@ -285,14 +286,14 @@ async def cancelTask(Reason: str):
                 BOT.TASK.cancel()
 
 def failed_report(failed):
-    """Build the messages that list every failed link, each under 4096 characters."""
+    """Build the messages that list every failed link, each under TG_TEXT_LIMIT characters."""
     head = f"<b>⚠️ Failed Links » {len(failed)}</b>"
     texts, current = [], head
     for n, (link, reason) in enumerate(failed, 1):
         link = link if len(link) <= 400 else link[:397] + "..."
         reason = reason if len(reason) <= 400 else reason[:397] + "..."
         entry = f"\n\n({str(n).zfill(2)}) <code>{html_escape(link)}</code>\n<i>{html_escape(reason)}</i>"
-        if len(current) + len(entry) >= 4096:
+        if len(current) + len(entry) >= TG_TEXT_LIMIT:
             texts.append(current)
             current = entry.lstrip("\n")
         else:
@@ -358,7 +359,7 @@ async def SendLogs(is_leech: bool):
                     fileText = (
                         f"\n({str(i+1).zfill(2)}) <a href={file_link}>{fileName}</a>"
                     )
-                    if len(final_text + fileText) >= 4096:
+                    if len(final_text + fileText) >= TG_TEXT_LIMIT:
                         final_texts.append(final_text)
                         final_text = fileText
                     else:
