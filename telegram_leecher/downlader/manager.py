@@ -5,7 +5,6 @@ import os
 import logging
 from natsort import natsorted
 from datetime import datetime
-from asyncio import sleep, get_running_loop
 from telegram_leecher.utility.handler import cancelTask
 from telegram_leecher.utility.errors import LinkError, TaskAbort
 from telegram_leecher.downlader.ytdl import YTDL_Status, get_YT_Name
@@ -24,7 +23,6 @@ from telegram_leecher.utility.variables import (
     LinkResults,
 )
 from telegram_leecher.utility.helper import (
-    isYtdlComplete,
     keyboard,
     sysINFO,
     is_google_drive,
@@ -134,31 +132,27 @@ def apply_link_name(before: set, name: str, num: int) -> None:
     )
 
 
-async def _wait_ytdl_merge():
-    message = "\n<b>Please Wait...</b> ⏳\n<i>Merging YTDL Video...</i> 🐬"
-    try:
-        await MSG.status_msg.edit_text(
-            text=Messages.task_msg + Messages.status_head + message + sysINFO(),
-            reply_markup=keyboard(),
-        )
-    except Exception:
-        pass
-    while not isYtdlComplete():
-        await sleep(2)
+def check_ytdl_leftovers(path: str) -> None:
+    left = [
+        n for _, _, names in os.walk(path) for n in names
+        if ".part-Frag" in n or n.endswith((".part", ".ytdl"))
+    ]
+    if left:
+        raise LinkError(f"Download incomplete: {len(left)} temp file(s) left behind.")
 
 
 async def download_one(link: str, num: int, is_ytdl: bool):
     """Download a single link. Raises LinkError or TaskAbort on failure."""
     if is_ytdl:
         await YTDL_Status(link, num)
-        await _wait_ytdl_merge()
+        check_ytdl_leftovers(Paths.down_path)
     elif is_google_drive(link):
         await g_DownLoad(link, num)
     elif is_telegram(link):
         await TelegramDownload(link, num)
     elif is_ytdl_link(link):
         await YTDL_Status(link, num)
-        await _wait_ytdl_merge()
+        check_ytdl_leftovers(Paths.down_path)
     else:
         aria2_dn = f"<b>PLEASE WAIT ⌛</b>\n\n__Getting Download Info For__\n\n<code>{link}</code>"
         try:
