@@ -179,6 +179,10 @@ def YouTubeDL(url, stop: Event):
         "logger": MyLogger(),
         "http_headers": ytdl_headers(),
         "noprogress": True,
+        "skip_unavailable_fragments": False,
+        "fragment_retries": 30,
+        "retries": 10,
+        "retry_sleep_functions": {"fragment": lambda n: min(2 ** n, 30)},
     }
 
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
