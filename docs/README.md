@@ -309,6 +309,7 @@ Setiap kali Anda mengirim link, bot **mengosongkan** nama kustom dan kedua passw
 - Link magnet tanpa peer tidak menampilkan progres: status tertahan di `Getting Download Info` sampai ada peer atau sampai Anda menekan Cancel (langsung berhenti).
 - `/drupload` hanya menerima path di dalam folder home. Path di luar home (termasuk symlink di dalam home yang menunjuk ke luar, dan path dengan `..` yang keluar dari home) dilewati dengan pemberitahuan `path is outside the home folder`. Tilde (`~`) tidak dikenali; kirim path absolut.
 - `DISK Free` di status menunjukkan ruang kosong partisi tempat folder home berada.
+- Unduhan streaming (HLS) yang koneksinya putus mencoba ulang tiap fragmen. Bila tetap gagal, link ditandai gagal di laporan akhir; bot tidak mengunggah video yang berlubang. Untuk unduhan yang sangat panjang, pastikan koneksi stabil.
 
 ## Struktur proyek
 

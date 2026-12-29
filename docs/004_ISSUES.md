@@ -82,15 +82,6 @@ Pelacak tunggal untuk **bug**, **fitur**, dan **perbaikan** yang sudah teridenti
   lalu `/tupload` dengan `http://127.0.0.1:8002/x.bin`, Regular. Selagi status `Starting DOWNLOAD`, kirim `/version`. Bila tidak dibalas sampai aria2c menyerah, terbukti.
 - Rencana: ganti `subprocess.run` dengan `asyncio.create_subprocess_exec` dan `asyncio.wait_for` (batas sekitar 15 detik), jadikan `get_Aria2c_Name` async, dan perbarui pemanggilnya. Mitigasi minimal: tambahkan `--timeout=15 --max-tries=1` pada perintah dry-run (membatasi lamanya, tidak menghilangkan pemblokiran). Bila FEAT-005 (satu permintaan `HEAD`, [plans/002_refactor-roadmap.md](plans/002_refactor-roadmap.md)) dikerjakan lebih dulu, entri ini gugur. Kerjakan bersama BUG-016.
 
-### BUG-021 · Status macet di "Merging YTDL Video..."
-
-- Status: perlu-uji (menunggu log yt-dlp)
-- Prioritas: sedang
-- Area: `downlader/manager.py` (`_wait_ytdl_merge`), `utility/helper.py` (`isYtdlComplete`), `downlader/ytdl.py`
-- Detail: setelah `/ytupload` link HLS (m3u8, sekitar 1,4 GB, sekitar 9 menit), status terkadang berhenti di "Merging YTDL Video...". Log menunjukkan koneksi Pyrogram putus (`ConnectionResetError`), retry `EditMessage` timeout, lalu hook yt-dlp `finished` tanpa log lanjutan. Penyebabnya belum diketahui (gagal unduh fragmen atau kegagalan lain).
-- Dugaan dari membaca kode (belum dibuktikan): `_wait_ytdl_merge` menunggu tanpa batas waktu selama masih ada berkas `.part` atau `.ytdl` di folder unduhan. Bila yt-dlp selesai tanpa mengisi `YTDL.error` tetapi meninggalkan berkas itu, loop tidak pernah berakhir.
-- Langkah berikutnya: saat macet lagi, simpan log `yt-dlp:` (warning dan error diteruskan ke log sejak 8b53385) dan jalankan `find ~/.local/share/telegram-leecher/BOT_WORK/Downloads -type f` sebelum menekan Cancel.
-
 ---
 
 ## FEAT
@@ -219,3 +210,4 @@ _(Format: `ID · judul · hash commit(opsional)`)_
 - CHORE-011 · Satukan daftar ekstensi arsip dan video, hapus `videoExtFix` · 6b99373, fb5faa5
 - CHORE-010 · Kumpulkan batas lintas modul di `utility/constants.py` · 51df98c, d2844ea
 - BUG-022 · Cancel tidak menghentikan ffmpeg, alat arsip, dan thread yt-dlp · 24b635d, 4b35ec0
+- BUG-021 · Unduhan yt-dlp melewati fragmen yang gagal saat koneksi putus, dan status macet di "Merging YTDL Video..." · 09843a3 (rilis 0.6.2)

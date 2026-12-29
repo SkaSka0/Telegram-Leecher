@@ -1,6 +1,6 @@
 # Progress
 
-Terakhir diperbarui: 23 Desember 2026
+Terakhir diperbarui: 29 Desember 2026
 Branch kerja: `lokal`
 
 ## Status
@@ -29,6 +29,7 @@ Berkas ini menyimpan **apa yang sudah dan belum dikerjakan, beserta urutannya**.
 | Header `referer` dan `origin` untuk unduhan yt-dlp (FEAT-012), rilis 0.6.0 | ✅ Selesai |
 | Hanya satu prompt mode yang aktif, tidak bisa lagi memulai dua task sekaligus (BUG-020), rilis 0.6.1 | ✅ Selesai |
 | Daftar ekstensi arsip dan video disatukan, `videoExtFix` dihapus (CHORE-011) | ✅ Selesai |
+| Fragmen yt-dlp yang gagal tidak lagi dilewati diam-diam, dan status tidak macet di "Merging YTDL Video..." (BUG-021) | ✅ Selesai |
 
 ### Dikerjakan (urut dari yang pertama)
 
@@ -61,7 +62,7 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | 10 | BUG-010 | `splitVideo` tidak membelah bila `ffprobe` gagal | ⬜ perlu-uji | Video rusak sudah tertangani BUG-008 |
 | 11 | BUG-016 | Nama task magnet menjadi `[METADATA]<hash>` | ⬜ perlu-uji | Konfirmasi di bot dulu; perbaikan kecil di `get_Aria2c_Name` |
 | 12 | BUG-017 | `get_Aria2c_Name` memblokir event loop | ⬜ perlu-uji | Buktikan dengan server yang menahan koneksi; gugur bila FEAT-005 (#17) dikerjakan lebih dulu |
-| - | BUG-021 | Macet di "Merging YTDL Video..." | ⬜ perlu-uji | Menunggu log yt-dlp saat macet terulang |
+| - | BUG-021 | Macet di "Merging YTDL Video..." | ✅ selesai | 29 Desember 2026, 09843a3. Penyebab: koneksi putus, fragmen dilewati yt-dlp. Uji 7.27 |
 | 13 | CHORE-004 | Sisa teks Colab di bot | ✅ selesai | 11 Desember 2026, 39c0418. Teks `caution_msg` sengaja dipertahankan (bukan teks Colab). `colab_bot` diganti `tg_bot` di commit terpisah. Entri di `[Belum dirilis]` |
 | 14 | CHORE-012 | Badge versi di README basi dan melanggar aturan 005 | ✅ selesai | Lihat catatan di bawah |
 
@@ -145,3 +146,6 @@ Kerjakan dari atas ke bawah, satu entri per langkah, dan uji sebelum lanjut. Ver
 | BUG-020 diperbaiki tanpa menunggu FEAT-011: prompt terbaru menggantikan yang lama, dan slot task diklaim (`claim_prompt`) sebelum `await` pertama (21 Desember 2026) | Dua prompt yang sama-sama hidup menjalankan dua task di atas state global yang sama. Tanpa `await` di antara pemeriksaan dan klaim, dua ketukan cepat tidak bisa sama-sama lolos |
 | `.001` dan `.z01` sengaja tidak masuk `RAW_SPLIT_EXTS` (23 Desember 2026) | Volume yang melebihi batas split dibungkus zip split dan isinya tetap identik (uji 16 Desember), sedangkan potongan mentah `x.001.001` membingungkan |
 | Konstanta dipisah ke `utility/constants.py` hanya bila dipakai lintas modul atau diubah saat uji (23 Desember 2026) | `variables.py` tetap untuk state; angka dengan satu pemakai lebih mudah dibaca di tempatnya |
+| `skip_unavailable_fragments` dimatikan dan `fragment_retries` dinaikkan (29 Desember 2026) | API Python yt-dlp melewati fragmen yang gagal secara bawaan dan tetap melapor sukses, jadi video berlubang terunggah tanpa peringatan. Lebih baik link gagal dengan alasan jelas |
+| `_wait_ytdl_merge` diganti pengecekan sekali jalan (29 Desember 2026) | yt-dlp sudah selesai saat `YTDL_Status` kembali, jadi menunggu file sementara hilang tidak ada gunanya dan bisa menggantung selamanya. Sisa file berarti unduhan tidak lengkap |
+| Log yt-dlp diteruskan ke `logging`, hook progres tidak mencetak `info_dict` (29 Desember 2026) | Kegagalan fragmen tidak meninggalkan jejak di terminal, dan `info_dict` memuat cookie serta header |

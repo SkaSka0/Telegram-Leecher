@@ -616,3 +616,64 @@ git checkout -- telegram_leecher/utility/constants.py
 grep -n "SPLIT_SIZE_MB =" telegram_leecher/utility/constants.py
 pgrep -a aria2c; pgrep -a zip
 ```
+
+### 7.27 Fragmen yt-dlp yang gagal (BUG-021)
+
+Fragmen yang tidak bisa diunduh tidak boleh dilewati diam-diam. Isi `/tmp` hilang saat PC di-restart, jadi buat ulang fixture dulu (playlist `ep.m3u8` dari 7.13 dan `big.m3u8` dari 7.17):
+
+```fish
+mkdir -p /tmp/leech-fixtures
+pushd /tmp/leech-fixtures
+ffmpeg -y -loglevel error -f lavfi -i testsrc=duration=6:size=320x240:rate=25 -c:v libx264 -pix_fmt yuv420p -hls_time 2 -hls_playlist_type vod -hls_segment_filename '/tmp/leech-fixtures/ep%d.ts' /tmp/leech-fixtures/ep.m3u8
+popd
+```
+
+Simpan server ini sebagai `/tmp/test_frag_server.py` dan jalankan di terminal terpisah. `/ep1.ts` selalu 404 bila jalur diawali `/hilang/`, dan gagal dua kali dengan 503 lalu berhasil bila diawali `/goyah/`:
+
+    import functools
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+    fails = {}
+
+
+    class H(SimpleHTTPRequestHandler):
+        def do_GET(self):
+            path = self.path
+            if path.startswith("/hilang/"):
+                path = path[len("/hilang"):]
+                if path.endswith("ep1.ts"):
+                    self.send_error(404)
+                    return
+            elif path.startswith("/goyah/"):
+                path = path[len("/goyah"):]
+                if path.endswith("ep1.ts"):
+                    fails["n"] = fails.get("n", 0) + 1
+                    if fails["n"] <= 2:
+                        self.send_error(503)
+                        return
+            self.path = path
+            super().do_GET()
+
+
+    handler = functools.partial(H, directory="/tmp/leech-fixtures")
+    ThreadingHTTPServer(("127.0.0.1", 8004), handler).serve_forever()
+
+Playlist memakai jalur relatif, jadi segmennya ikut diminta lewat awalan yang sama. Jalankan bot dengan `./run.sh 2>&1 | tee /tmp/leecher.log`.
+
+| Uji | Input | Hasil yang benar |
+|---|---|---|
+| A | `/ytupload`, `http://127.0.0.1:8004/hilang/ep.m3u8`, Regular | Link gagal, `#TASK_STOPPED` dengan alasan yang menyebut fragmen; tidak ada file yang terunggah; tidak ada `.part-Frag*` tersisa; tidak menggantung |
+| B | `/ytupload`, `http://127.0.0.1:8004/goyah/ep.m3u8`, Regular | Setelah dua kali 503 fragmen dicoba ulang dan `ep.mp4` terkirim utuh; durasi sama dengan `ffprobe` pada `ep.m3u8` asli |
+| C | `big.m3u8` (7.17), matikan Wi-Fi sekitar 20 detik di tengah unduhan | Unduhan lanjut setelah koneksi kembali dan hasilnya utuh |
+| D | Sama seperti C, tetapi putus lebih lama dari batas retry | Link gagal dengan alasan jelas, tanpa file sampah, tanpa status macet |
+| E | Regresi: 7.13 I, 7.17 A, 7.3 | Sama seperti sebelumnya |
+
+Tambahan: `grep -n "yt-dlp:" /tmp/leecher.log` harus menampilkan pesan yt-dlp, dan log tidak boleh memuat `__cf_bm` atau `Cookie`. Perilaku uji A (404 tidak dicoba ulang, lalu gagal) belum saya verifikasi di versi yt-dlp yang terpasang; kalau hasilnya berbeda, catat dan sesuaikan.
+
+Setelah uji:
+
+```fish
+pgrep -a ffmpeg; pgrep -a aria2c
+find ~/.local/share/telegram-leecher/BOT_WORK -name '*.part*'
+git status --short
+```
