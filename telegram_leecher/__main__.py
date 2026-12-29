@@ -4,7 +4,7 @@
 import logging, os
 from pyrogram import filters
 from datetime import datetime
-from asyncio import sleep, get_event_loop
+from asyncio import sleep, get_event_loop, wait
 from telegram_leecher import tg_bot, OWNER
 from telegram_leecher.utility.handler import cancelTask
 from .utility.constants import AUTO_DELETE_SECONDS
@@ -271,8 +271,10 @@ async def handle_options(client, callback_query):
                 ),
             )
             BotTimes.start_time = datetime.now()
-            BOT.TASK = get_event_loop().create_task(taskScheduler())
-            await BOT.TASK
+            task = BOT.TASK = get_event_loop().create_task(taskScheduler())
+            await wait({task})  # a cancelled task must not kill this worker
+            if not task.cancelled():
+                task.result()  # surface real errors to the dispatcher log
         finally:
             # Without this, a failed send would leave the bot "busy" forever.
             BOT.State.task_going = False
